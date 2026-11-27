@@ -860,6 +860,7 @@ export const routes: Routes = [
 					permissionMode: 'all',
 				},
 			},
+
 			//production-request
 			{
 				path: 'production-request',
@@ -870,6 +871,22 @@ export const routes: Routes = [
 					permissions: [
 						PERMISSIONS.productionRequest.view,
 						PERMISSIONS.productionRequestItem.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+
+			//production-plan
+			{
+				path: 'production-plan',
+				loadComponent: () =>
+					import('./pages/production-plan/production-plan.component').then(m => m.ProductionPlanComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.productionPlan.view,
+						PERMISSIONS.productionPlanDetail.view,
+						PERMISSIONS.productionPlanDemand.view,
 					],
 					permissionMode: 'all',
 				},

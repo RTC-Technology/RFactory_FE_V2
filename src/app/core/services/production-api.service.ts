@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { SalesOrderDto, SalesOrderRequest, SalesOrderItemDto, SalesOrderItemRequest, SalesOrderPaymentScheduleDto, SalesOrderPaymentScheduleRequest, ProductionRequestDto, ProductionRequestItemDto, ProductionRequestItemRequest, ProductionRequestRequest } from '../../domain/models/production.model';
+import { SalesOrderDto, SalesOrderRequest, SalesOrderItemDto, SalesOrderItemRequest, SalesOrderPaymentScheduleDto, SalesOrderPaymentScheduleRequest, ProductionRequestDto, ProductionRequestItemDto, ProductionRequestItemRequest, ProductionRequestRequest, ProductionPlanDto, ProductionPlanRequest, ProductionPlanDetailDto, ProductionPlanDetailRequest, ProductionPlanDemandDto, ProductionPlanDemandRequest } from '../../domain/models/production.model';
 import { CrudApiService } from './crud-api.service';
 
 //#region Sale order
@@ -29,5 +29,23 @@ export class ProductionRequestApiService extends CrudApiService<ProductionReques
 @Injectable({ providedIn: 'root' })
 export class ProductionRequestItemApiService extends CrudApiService<ProductionRequestItemDto, ProductionRequestItemRequest> {
 	protected readonly baseUrl = `${environment.apiUrl}/production/request/items`;
+}
+//#endregion
+
+
+//#region Production plan
+@Injectable({ providedIn: 'root' })
+export class ProductionPlanApiService extends CrudApiService<ProductionPlanDto, ProductionPlanRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production/plan`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class ProductionPlanDetailApiService extends CrudApiService<ProductionPlanDetailDto, ProductionPlanDetailRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production/plan/details`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class ProductionPlanDemandApiService extends CrudApiService<ProductionPlanDemandDto, ProductionPlanDemandRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production/plan/detail-demands`;
 }
 //#endregion

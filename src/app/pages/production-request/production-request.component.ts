@@ -27,25 +27,15 @@ import { SaleOrderApiService, SaleOrderItemApiService, SaleOrderPaymentScheduleA
 import { SplitStateService } from '../../core/services/split-state.service';
 import { CurrencyApiService, CustomerApiService } from '../../core/services/master-data-api.service';
 import { WarehouseApiService } from '../../core/services/warehouse-api.service';
-import { getItemStatusOf, getPriorityOf, getStatusOf, PRODUCTION_REQUEST_ITEM_STATUS_ENUM, PRODUCTION_REQUEST_ITEM_STATUSES, PRODUCTION_REQUEST_PRIORITIES, PRODUCTION_REQUEST_PRIORITY_ENUM, PRODUCTION_REQUEST_STATUSES, PRODUCTION_REQUEST_STATUSES_ENUM, ProductionRequestDto, ProductionRequestItemDto, ProductionRequestItemRequest, ProductionRequestRequest, SalesOrderDto } from '../../domain/models/production.model';
-import { productStatusOf } from '../../domain/models/product.model';
+import { getProductionRequestItemStatusOf, getProductionRequestPriorityOf, getProductionRequestStatusOf, PRODUCTION_REQUEST_ITEM_STATUS_ENUM, PRODUCTION_REQUEST_ITEM_STATUSES, PRODUCTION_REQUEST_PRIORITIES, PRODUCTION_REQUEST_PRIORITY_ENUM, PRODUCTION_REQUEST_STATUSES, PRODUCTION_REQUEST_STATUSES_ENUM, ProductionRequestDto, ProductionRequestItemDto, ProductionRequestItemRequest, ProductionRequestRequest, SalesOrderDto } from '../../domain/models/production.model';
+import { ProductOption, productStatusOf } from '../../domain/models/product.model';
 import { PERMISSIONS } from '../../core/auth/permissions';
 import { forkJoin, Observable } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ProductionPlanComponent } from '../production-plan/production-plan.component';
 
 type EntityKind = 'productionRequest' | 'productionRequestItem';
 const DATETIME_LOCAL = "yyyy-MM-dd";
-
-interface ProductOption {
-	value: number;
-	label: string;
-	code: string;
-	name: string;
-	unit: string;
-	drawingNo: string;
-	statusLabel: string;
-	statusSeverity: 'success' | 'danger' | undefined;
-}
 
 @Component({
 	selector: 'app-production-request',
@@ -69,7 +59,8 @@ interface ProductOption {
 		TabsModule,
 		CheckboxModule,
 		ToggleButtonModule,
-		ProductionOrderComponent
+		ProductionOrderComponent,
+		ProductionPlanComponent,
 	],
 	providers: [MessageService, ConfirmationService],
 	standalone: true,
@@ -96,9 +87,9 @@ export class ProductionRequestComponent extends PermissionAwarePage implements O
 	readonly split = inject(SplitStateService);
 	readonly loading = computed(() => false);
 
-	statusSeverity = getStatusOf;
-	prioritySeverity = getPriorityOf;
-	itemStatusSeverity = getItemStatusOf;
+	statusSeverity = getProductionRequestStatusOf;
+	prioritySeverity = getProductionRequestPriorityOf;
+	itemStatusSeverity = getProductionRequestItemStatusOf;
 
 	// ─── Lookups ────────────────────────────────────────────────────────────────
 	saleOrderLabel(id?: number | null): string {
@@ -191,6 +182,7 @@ export class ProductionRequestComponent extends PermissionAwarePage implements O
 	// ─── Selection ──────────────────────────────────────────────────────────────
 	readonly selectedRequest = signal<ProductionRequestDto | null>(null);
 	readonly selectedItem = signal<ProductionRequestItemDto | null>(null);
+	readonly selectedRequests = signal<ProductionRequestDto[]>([]);
 
 	readonly productionRequests = computed(() => {
 		const all = this.productionRequestApi.items();
@@ -278,6 +270,7 @@ export class ProductionRequestComponent extends PermissionAwarePage implements O
 	// ─── Dialog ─────────────────────────────────────────────────────────────────
 	readonly dialogOpen = signal(false);
 	readonly orderOpen = signal(false);
+	readonly planOpen = signal(false);
 	readonly editingId = signal<number | null>(null);
 	readonly saving = signal(false);
 	readonly formError = signal('');
@@ -333,6 +326,7 @@ export class ProductionRequestComponent extends PermissionAwarePage implements O
 	}
 
 	openOrder(): void {
+
 		const req = this.selectedRequest();
 		if (!req) {
 			this.messages.add({
@@ -381,6 +375,19 @@ export class ProductionRequestComponent extends PermissionAwarePage implements O
 				this._fail('Không thể tạo Lệnh sản xuất từ Yêu cầu sản xuất.', err);
 			},
 		});
+	}
+
+	openPlan() {
+		const selectedRequests = this.selectedRequests()
+			.map(r => ({
+				...r,
+				productionRequestItems: this.productionRequestItemApi.items().filter(e => e.productionRequestId === r.id),
+			}))
+
+
+		this.selectedRequests.set(selectedRequests);
+
+		this.planOpen.set(true);
 	}
 
 	openEdit(): void {
@@ -465,6 +472,15 @@ export class ProductionRequestComponent extends PermissionAwarePage implements O
 			}),
 		});
 	}
+
+	// onCheckInventory() {
+	// 	const checkRequests = this.selectedRequests()
+	// 		.map(r => ({
+	// 			...r,
+	// 			productionRequestItems: this.productionRequestItemApi.items().filter(e => e.productionRequestId === r.id),
+	// 		}))
+	// 	console.log('checkRequests:', checkRequests);
+	// }
 
 
 	// ─── item grid ────────────────────────────────────────────────────────────

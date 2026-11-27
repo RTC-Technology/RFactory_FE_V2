@@ -73,13 +73,13 @@ export const SALES_ORDER_TYPES = [
 ];
 
 export const SALES_ORDER_STATUSES = [
-    { labelKey: 'salesOrder.status.draft', value: 1 },
-    { labelKey: 'salesOrder.status.confirmed', value: 2 },
-    { labelKey: 'salesOrder.status.inProgress', value: 3 },
-    { labelKey: 'salesOrder.status.partiallyCompleted', value: 4 },
-    { labelKey: 'salesOrder.status.completed', value: 5 },
-    { labelKey: 'salesOrder.status.cancelled', value: 6 },
-    { labelKey: 'salesOrder.status.closed', value: 7 },
+    { labelKey: 'salesOrder.status.draft', value: 1, severity: 'secondary' as const },
+    { labelKey: 'salesOrder.status.confirmed', value: 2, severity: 'success' as const },
+    { labelKey: 'salesOrder.status.inProgress', value: 3, severity: 'warn' as const },
+    { labelKey: 'salesOrder.status.partiallyCompleted', value: 4, severity: 'warn' as const },
+    { labelKey: 'salesOrder.status.completed', value: 5, severity: 'success' as const },
+    { labelKey: 'salesOrder.status.cancelled', value: 6, severity: 'danger' as const },
+    { labelKey: 'salesOrder.status.closed', value: 7, severity: 'contrast' as const },
 ];
 
 export const SALES_ORDER_EXECUTION_STATUSES = [
@@ -114,6 +114,32 @@ export const SALES_ORDER_PAYMENT_SCHEDULE_STATUSES_ENUM = {
     OVERDUE: 5,
     CANCELLED: 6,
 };
+
+// Helper functions
+export function getSalesOrderStatusOf(value: number) {
+    return SALES_ORDER_STATUSES.find(x => x.value === value);
+}
+
+export interface SaleOrderOption {
+    value: number;
+    label: string;
+    code: string;
+    name: string;
+    date: string;
+    statusLabel: string;
+    statusSeverity: 'secondary' | 'success ' | 'warn' | 'warn' | 'success' | 'danger' | 'contrast' | undefined;
+}
+
+export interface SaleOrderItemOption {
+    value: number;
+    label: string;
+    productId: number;
+    productCode: string;
+    productName: string;
+    unit: string;
+    quantity: number; // = orderedQuantity - deliveredQuantity - cancelledQuantity 
+}
+
 //#endregion
 
 //#region Production Request
@@ -130,7 +156,7 @@ export interface ProductionRequestDto {
     status: number;
     description?: string | null;
     remark?: string | null;
-
+    productionRequestItems?: ProductionRequestItemDto[] | null;
 }
 
 export interface ProductionRequestItemDto {
@@ -227,15 +253,258 @@ export const PRODUCTION_REQUEST_ITEM_STATUSES_ENUM = {
 };
 
 // Helper functions
-export function getStatusOf(value: number) {
+export function getProductionRequestStatusOf(value: number) {
     return PRODUCTION_REQUEST_STATUSES.find(x => x.value === value);
 }
 
-export function getPriorityOf(value: number) {
+export function getProductionRequestPriorityOf(value: number) {
     return PRODUCTION_REQUEST_PRIORITIES.find(s => s.value === value);
 }
 
-export function getItemStatusOf(value: number) {
+export function getProductionRequestItemStatusOf(value: number) {
     return PRODUCTION_REQUEST_ITEM_STATUSES.find(s => s.value === value);
+}
+
+export interface ProductionRequestOption {
+    value: number;
+    label: string;
+    code: string;
+    name: string;
+    requiredDate: string;
+    statusLabel: string;
+    statusSeverity: 'secondary' | 'warn' | 'success' | 'danger' | 'danger' | 'contrast' | undefined;
+    priorityLabel: string;
+    prioritySeverity: 'danger' | 'warn' | 'info' | 'secondary' | undefined;
+}
+
+export interface ProductionRequestItemOption {
+    value: number;
+    label: string;
+    productId: number;
+    productCode: string;
+    productName: string;
+    unit: string;
+    quantity: number; // = Planned quantity
+    requiredDate: string;
+    statusLabel: string;
+    statusSeverity: 'secondary' | 'info' | 'warn' | 'warn' | 'success' | 'danger' | undefined;
+}
+
+//#endregion
+
+
+//#region Production Plan
+export interface ProductionPlanDto {
+    id: number;
+    planNo: string;
+    planName: string;
+    planType?: number | null;
+    factoryId?: number | null;
+    planDate: string;
+    startDate: string;
+    endDate?: string | null;
+    priority?: number | null;
+    status?: number | null;
+    fgstatus?: number | null;
+    materialStatus?: number | null;
+    description?: string | null;
+    remark?: string | null;
+}
+
+export interface ProductionPlanDetailDto {
+    id: number;
+    productionPlanId: number;
+    productId: number;
+    unitId: number;
+    grossDemandQty?: number | null;
+    onHandQty?: number | null;
+    reservedQty?: number | null;
+    blockedQty?: number | null;
+    availableQty?: number | null;
+    allocatedFgqty?: number | null;
+    plannedQty?: number | null;
+    releasedQty?: number | null;
+    producedQty?: number | null;
+    remainingQty?: number | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    status?: number | null;
+    remark?: string | null;
+}
+
+export interface ProductionPlanDemandDto {
+    id: number;
+    productionPlanDetailId: number;
+    demandSourceType?: number | null;
+    demandSourceId?: number | null;
+    demandSourceDetailId?: number | null;
+    demandNo?: string | null;
+    demandQty: number;
+    allocatedQty: number;
+    remark?: string | null;
+    productId: number;
+}
+
+export type ProductionPlanRequest = Omit<ProductionPlanDto, 'id'> & {
+    productionPlanDetails?: ProductionPlanDetailRequest[] | null;
+};
+
+export type ProductionPlanDetailRequest = Omit<ProductionPlanDetailDto, 'id'> & {
+    productionPlanDemands?: ProductionPlanDemandRequest[] | null;
+};
+
+export type ProductionPlanDemandRequest = Omit<ProductionPlanDemandDto, 'id'>;
+
+// Enums
+export enum PRODUCTION_PLAN_TYPE_ENUM {
+    MTO = 1,
+    MTS = 2,
+    MIXED = 3,
+    INTERNAL = 4,
+}
+
+export enum PRODUCTION_PLAN_PRIORITY_ENUM {
+    URGENT = 1,
+    HIGH = 2,
+    NORMAL = 3,
+    LOW = 4,
+}
+
+export enum PRODUCTION_PLAN_STATUS_ENUM {
+    DRAFT = 1,
+    CALCULATING = 2,
+    CALCULATED = 3,
+    PENDING_APPROVAL = 4,
+    APPROVED = 5,
+    IN_PROGRESS = 6,
+    PARTIALLY_COMPLETED = 7,
+    COMPLETED = 8,
+    CANCELLED = 9,
+}
+
+export enum PRODUCTION_PLAN_FG_STATUS_ENUM {
+    NOT_CHECKED = 1,
+    AVAILABLE = 2,
+    PARTIALLY_AVAILABLE = 3,
+    UNAVAILABLE = 4,
+}
+
+export enum PRODUCTION_PLAN_MATERIAL_STATUS_ENUM {
+    NOT_CALCULATED = 1,
+    INSUFFICIENT = 2,
+    PARTIALLY_AVAILABLE = 3,
+    AVAILABLE = 4,
+    RESERVED = 5,
+    PARTIALLY_ISSUED = 6,
+    FULLY_ISSUED = 7,
+}
+
+export enum PRODUCTION_PLAN_DETAIL_STATUS_ENUM {
+    PENDING = 1,
+    READY = 2,
+    PARTIALLY_RELEASED = 3,
+    FULLY_RELEASED = 4,
+    IN_PROGRESS = 5,
+    PARTIALLY_COMPLETED = 6,
+    COMPLETED = 7,
+    CANCELLED = 8,
+}
+
+export enum PRODUCTION_PLAN_DEMAND_SOURCE_TYPE_ENUM {
+    PRODUCTION_REQUEST = 1,
+    SALES_ORDER = 2,
+    MTS = 3,
+    INTERNAL = 4,
+}
+
+// Status & Priority Select Options
+export const PRODUCTION_PLAN_TYPES = [
+    { labelKey: 'productionPlan.type.mto', value: 1, severity: 'info' as const },
+    { labelKey: 'productionPlan.type.mts', value: 2, severity: 'success' as const },
+    { labelKey: 'productionPlan.type.mixed', value: 3, severity: 'warn' as const },
+    { labelKey: 'productionPlan.type.internal', value: 4, severity: 'secondary' as const },
+];
+
+export const PRODUCTION_PLAN_PRIORITIES = [
+    { labelKey: 'productionPlan.priority.urgent', value: 1, severity: 'danger' as const },
+    { labelKey: 'productionPlan.priority.high', value: 2, severity: 'warn' as const },
+    { labelKey: 'productionPlan.priority.normal', value: 3, severity: 'info' as const },
+    { labelKey: 'productionPlan.priority.low', value: 4, severity: 'secondary' as const },
+];
+
+export const PRODUCTION_PLAN_STATUSES = [
+    { labelKey: 'productionPlan.status.draft', value: 1, severity: 'secondary' as const },
+    { labelKey: 'productionPlan.status.calculating', value: 2, severity: 'info' as const },
+    { labelKey: 'productionPlan.status.calculated', value: 3, severity: 'info' as const },
+    { labelKey: 'productionPlan.status.pendingApproval', value: 4, severity: 'warn' as const },
+    { labelKey: 'productionPlan.status.approved', value: 5, severity: 'success' as const },
+    { labelKey: 'productionPlan.status.inProgress', value: 6, severity: 'warn' as const },
+    { labelKey: 'productionPlan.status.partiallyCompleted', value: 7, severity: 'info' as const },
+    { labelKey: 'productionPlan.status.completed', value: 8, severity: 'success' as const },
+    { labelKey: 'productionPlan.status.cancelled', value: 9, severity: 'danger' as const },
+];
+
+export const PRODUCTION_PLAN_FG_STATUSES = [
+    { labelKey: 'productionPlan.fgStatus.notChecked', value: 1, severity: 'secondary' as const },
+    { labelKey: 'productionPlan.fgStatus.available', value: 2, severity: 'success' as const },
+    { labelKey: 'productionPlan.fgStatus.partiallyAvailable', value: 3, severity: 'warn' as const },
+    { labelKey: 'productionPlan.fgStatus.unavailable', value: 4, severity: 'danger' as const },
+];
+
+export const PRODUCTION_PLAN_MATERIAL_STATUSES = [
+    { labelKey: 'productionPlan.materialStatus.notCalculated', value: 1, severity: 'secondary' as const },
+    { labelKey: 'productionPlan.materialStatus.insufficient', value: 2, severity: 'danger' as const },
+    { labelKey: 'productionPlan.materialStatus.partiallyAvailable', value: 3, severity: 'warn' as const },
+    { labelKey: 'productionPlan.materialStatus.available', value: 4, severity: 'success' as const },
+    { labelKey: 'productionPlan.materialStatus.reserved', value: 5, severity: 'info' as const },
+    { labelKey: 'productionPlan.materialStatus.partiallyIssued', value: 6, severity: 'warn' as const },
+    { labelKey: 'productionPlan.materialStatus.fullyIssued', value: 7, severity: 'success' as const },
+];
+
+export const PRODUCTION_PLAN_DETAIL_STATUSES = [
+    { labelKey: 'productionPlanDetail.status.pending', value: 1, severity: 'secondary' as const },
+    { labelKey: 'productionPlanDetail.status.ready', value: 2, severity: 'info' as const },
+    { labelKey: 'productionPlanDetail.status.partiallyReleased', value: 3, severity: 'warn' as const },
+    { labelKey: 'productionPlanDetail.status.fullyReleased', value: 4, severity: 'info' as const },
+    { labelKey: 'productionPlanDetail.status.inProgress', value: 5, severity: 'warn' as const },
+    { labelKey: 'productionPlanDetail.status.partiallyCompleted', value: 6, severity: 'info' as const },
+    { labelKey: 'productionPlanDetail.status.completed', value: 7, severity: 'success' as const },
+    { labelKey: 'productionPlanDetail.status.cancelled', value: 8, severity: 'danger' as const },
+];
+
+export const PRODUCTION_PLAN_DEMAND_SOURCE_TYPES = [
+    { labelKey: 'productionPlanDemand.sourceType.productionRequest', value: 1, severity: 'info' as const },
+    { labelKey: 'productionPlanDemand.sourceType.salesOrder', value: 2, severity: 'success' as const },
+    { labelKey: 'productionPlanDemand.sourceType.mts', value: 3, severity: 'warn' as const },
+    { labelKey: 'productionPlanDemand.sourceType.internal', value: 4, severity: 'secondary' as const },
+];
+
+// Helper functions
+export function getProductionPlanTypeOf(value: number) {
+    return PRODUCTION_PLAN_TYPES.find(x => x.value === value);
+}
+
+export function getProductionPlanPriorityOf(value: number) {
+    return PRODUCTION_PLAN_PRIORITIES.find(x => x.value === value);
+}
+
+export function getProductionPlanStatusOf(value: number) {
+    return PRODUCTION_PLAN_STATUSES.find(x => x.value === value);
+}
+
+export function getProductionPlanFgStatusOf(value: number) {
+    return PRODUCTION_PLAN_FG_STATUSES.find(x => x.value === value);
+}
+
+export function getProductionPlanMaterialStatusOf(value: number) {
+    return PRODUCTION_PLAN_MATERIAL_STATUSES.find(x => x.value === value);
+}
+
+export function getProductionPlanDetailStatusOf(value: number) {
+    return PRODUCTION_PLAN_DETAIL_STATUSES.find(x => x.value === value);
+}
+
+export function getProductionPlanDemandSourceTypeOf(value: number) {
+    return PRODUCTION_PLAN_DEMAND_SOURCE_TYPES.find(x => x.value === value);
 }
 //#endregion

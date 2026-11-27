@@ -2,7 +2,7 @@
 <ng-template #toolbar let-kind="kind" let-perms="perms" let-canAdd="canAdd" let-hasSelection="hasSelection"
              let-showReload="showReload">
     <div class="toolbar">
-        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!hasSelection"
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!canAdd"
                 (click)="openCreate()">
             <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <rect x="3" y="3" width="12" height="14" rx="1.5" />
@@ -41,6 +41,15 @@
         </button>
         }
 
+        <!-- <span class="tool__sep"></span>
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!hasSelection"
+                (click)="onCheckInventory()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="6 3 20 12 6 21 6 3" />
+            </svg>
+            <span>{{ i18n.t('productionRequest.checkInventory') }}</span>
+        </button>
+
         <span class="tool__sep"></span>
         <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!hasSelection"
                 (click)="openOrder()">
@@ -48,6 +57,15 @@
                 <polygon points="6 3 20 12 6 21 6 3" />
             </svg>
             <span>{{ i18n.t('productionOrder.title') }}</span>
+        </button> -->
+
+        <span class="tool__sep"></span>
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!hasSelection"
+                (click)="openPlan()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="6 3 20 12 6 21 6 3" />
+            </svg>
+            <span>{{ i18n.t('productionPlan.title') }}</span>
         </button>
 
         <input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
@@ -77,12 +95,16 @@
                     <p-table #requestTable [value]="productionRequests()" [showGridlines]="true"
                              class="grid" [globalFilterFields]="filterFields.productionRequest"
                              (onFilter)="onFiltered('productionRequest', $event.filteredValue)"
-                             [scrollable]="true" scrollHeight="flex">
+                             [scrollable]="true" scrollHeight="flex"
+                             rowGroupMode="subheader" groupRowsBy="customerId"
+                             [selection]="selectedRequests()"
+                             (selectionChange)="selectedRequests.set($event)">
                         <ng-template #header>
                             <tr>
+                                <th style="width: 4rem"><p-tableHeaderCheckbox /></th>
                                 <th class="col-code">{{ i18n.t('productionRequest.requestNo') }}</th>
                                 <th class="col-code">{{ i18n.t('productionRequest.salesOrderNo') }}</th>
-                                <th class="col-customer">{{ i18n.t('productionRequest.customer') }}</th>
+                                <!-- <th class="col-customer">{{ i18n.t('productionRequest.customer') }}</th> -->
                                 <th class="col-requestDate">{{ i18n.t('productionRequest.requestDate') }}</th>
                                 <th class="col-requiredDate">{{ i18n.t('productionRequest.requiredDate') }}</th>
                                 <th class="col-receiptMaterialDate">{{ i18n.t('productionRequest.receiptMaterialDate') }}</th>
@@ -92,21 +114,37 @@
                                 <th class="col-remark">{{ i18n.t('productionRequest.remark') }}</th>
                             </tr>
                         </ng-template>
-                        <!-- <ng-template #groupheader let-row>
+                        <ng-template #groupheader let-row let-expanded="expanded">
                             <tr pRowGroupHeader>
-                                <td colspan="16">
-                                    <div class="flex items-center gap-2">
-                                        <span class="font-bold"> {{i18n.t('customer.title')}}: {{ customerLabel(row.customerId) || '—' }}</span>
-                                    </div>
+                                <td colspan="10">
+                                    <button
+                                            type="button"
+                                            pButton
+                                            pRipple
+                                            [pRowToggler]="row"
+                                            text
+                                            rounded
+                                            plain
+                                            class="mr-2"
+                                            [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'">
+                                    </button>
+                                    <span class="font-bold"> {{i18n.t('customer.title')}}: {{ customerLabel(row.customerId) || '—' }}</span>
+                                    <!-- <div class="flex items-center gap-2">
+                                    </div> -->
                                 </td>
                             </tr>
-                        </ng-template> -->
-                        <ng-template #body let-row>
+                        </ng-template>
+                        <!-- <ng-template #body let-row> -->
+                        <ng-template #expandedrow let-row>
                             <tr class="row" [class.row--selected]="selectedRequest()?.id === row.id"
                                 (click)="selectRequest(row)" (dblclick)="openEdit()">
+
+                                <td>
+                                    <p-tableCheckbox [value]="row" />
+                                </td>
                                 <td class="col-code">{{ row.requestNo || '—' }}</td>
                                 <td class="col-code">{{ row.salesOrderNo || '—' }}</td>
-                                <td class="col-customer">{{ customerLabel(row.customerId) || '—' }}</td>
+                                <!-- <td class="col-customer">{{ customerLabel(row.customerId) || '—' }}</td> -->
                                 <td class="col-requestDate">{{ (row.requestDate|date) || '—' }}</td>
                                 <td class="col-requiredDate">{{ (row.requiredDate|date) || '—' }}</td>
                                 <td class="col-receiptMaterialDate">{{ (row.receiptMaterialDate|date) || '—' }}</td>
@@ -556,6 +594,16 @@
     </ng-template>
     @if (orderOpen()) {
     <app-production-order [_productionRequestDto]="selectedRequest()" (closeDialog)="orderOpen.set(false)"></app-production-order>
+    }
+</p-dialog>
+
+<p-dialog [visible]="planOpen()" (visibleChange)="planOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false"
+          [style]="{ width: '100vw', height: '100vh', margin: '0' }"
+          [maximizable]="true"
+          [contentStyle]="{ height: 'calc(100vh - 65px)', padding: '0', display: 'flex', 'flex-direction': 'column', overflow: 'hidden' }">
+    @if (planOpen()) {
+    <app-production-plan [_productionRequestDto]="selectedRequests()" (closeDialog)="planOpen.set(false)"></app-production-plan>
     }
 </p-dialog>
 
