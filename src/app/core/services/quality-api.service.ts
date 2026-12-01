@@ -63,6 +63,17 @@ export class InspectionItemApiService extends CrudApiService<InspectionItemDto, 
 @Injectable({ providedIn: 'root' })
 export class InspectionExecutionApiService extends CrudApiService<InspectionExecutionDto, InspectionExecutionRequest> {
 	protected readonly baseUrl = `${environment.apiUrl}/inspection/executions`;
+
+	exportExcel(inspectionPlanId?: number | null, executionId?: number | null): Observable<Blob> {
+		let params = new HttpParams();
+		if (inspectionPlanId != null && inspectionPlanId > 0) {
+			params = params.set('inspectionPlanId', inspectionPlanId.toString());
+		}
+		if (executionId != null && executionId > 0) {
+			params = params.set('executionId', executionId.toString());
+		}
+		return this.http.get(`${this.baseUrl}/export`, { params, responseType: 'blob' });
+	}
 }
 
 @Injectable({ providedIn: 'root' })
@@ -160,6 +171,15 @@ export class QualityInspectionRequestApiService {
 			.pipe(map(res => res.data));
 	}
 
+	exportExcel(filter?: QualityInspectionRequestFilter): Observable<Blob> {
+		const params = this._buildParams(filter, true);
+		return this.http.get(`${this.baseUrl}/export`, { params, responseType: 'blob' });
+	}
+
+	exportDetailExcel(id: number): Observable<Blob> {
+		return this.http.get(`${this.baseUrl}/${id}/export`, { responseType: 'blob' });
+	}
+
 	private _buildParams(filter?: QualityInspectionRequestFilter, includeStatus = true): HttpParams {
 		let params = new HttpParams();
 		if (!filter) return params;
@@ -172,4 +192,15 @@ export class QualityInspectionRequestApiService {
 		if (filter.toDate) params = params.set('toDate', filter.toDate);
 		return params;
 	}
+}
+
+export function triggerExcelDownload(blob: Blob, fileName: string): void {
+	const url = URL.createObjectURL(blob);
+	const link = document.createElement('a');
+	link.href = url;
+	link.download = fileName;
+	document.body.appendChild(link);
+	link.click();
+	document.body.removeChild(link);
+	URL.revokeObjectURL(url);
 }

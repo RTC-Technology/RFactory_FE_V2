@@ -3346,6 +3346,7 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'inspectionRequest.statisticTicket': { vi: 'Phiếu thống kê', en: 'Statistical Ticket' },
 	'inspectionRequest.createExecution': { vi: 'Tạo phiếu kiểm tra', en: 'Create Inspection Ticket' },
 	'inspectionRequest.allowMultiple': { vi: 'YC kiểm tra nhiều lần', en: 'Allow multiple inspections' },
+	'common.exportExcel': { vi: 'Xuất Excel', en: 'Export Excel' },
 
 	// ─── Inspection Result ─────────────────────────────────────────────────────
 	'inspectionResult.title': { vi: 'Kết quả kiểm tra', en: 'Inspection Results' },

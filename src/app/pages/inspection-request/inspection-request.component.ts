@@ -27,7 +27,7 @@ import { I18nService } from '../../core/services/i18n.service';
 import { DepartmentApiService } from '../../core/services/organization-api.service';
 import { ProductApiService, UnitApiService, UnitConversionApiService } from '../../core/services/product-api.service';
 import { ProductionOrderApiService } from '../../core/services/production-order-api.service';
-import { InspectionPlanApiService, QualityInspectionRequestApiService } from '../../core/services/quality-api.service';
+import { InspectionPlanApiService, QualityInspectionRequestApiService, triggerExcelDownload } from '../../core/services/quality-api.service';
 import { ProductionOrderOperationDto } from '../../domain/models/production-order.model';
 import {
   CreateExecutionFromInspectionRequestDto,
@@ -91,6 +91,7 @@ export class InspectionRequestComponent extends PermissionAwarePage implements O
 
   readonly requests = this.api.items;
   readonly loading = this.api.loading;
+  readonly exporting = signal(false);
 
   // Status counts for AMIS tabs
   readonly statusCounts = signal<QualityInspectionRequestStatusCounts>({
@@ -290,6 +291,37 @@ export class InspectionRequestComponent extends PermissionAwarePage implements O
       next: ({ counts }) => this.statusCounts.set(counts),
       error: (err: HttpErrorResponse) =>
         this._fail('Không thể tải danh sách yêu cầu kiểm tra chất lượng.', err),
+    });
+  }
+
+  exportExcel(): void {
+    this.exporting.set(true);
+    this.api.exportExcel(this._buildFilter()).subscribe({
+      next: blob => {
+        this.exporting.set(false);
+        const stamp = formatDate(new Date(), 'yyyyMMdd_HHmm', 'en-US');
+        triggerExcelDownload(blob, `YeuCauKiemTraChatLuong_${stamp}.xlsx`);
+        this._ok('Đã xuất danh sách yêu cầu kiểm tra ra file Excel.');
+      },
+      error: (err: HttpErrorResponse) => {
+        this.exporting.set(false);
+        this._fail('Không thể xuất file Excel.', err);
+      },
+    });
+  }
+
+  exportDetailExcel(row: QualityInspectionRequestDto): void {
+    this.exporting.set(true);
+    this.api.exportDetailExcel(row.id).subscribe({
+      next: blob => {
+        this.exporting.set(false);
+        triggerExcelDownload(blob, `YeuCauKTCL_${row.requestNo}.xlsx`);
+        this._ok(`Đã xuất phiếu ${row.requestNo} ra file Excel.`);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.exporting.set(false);
+        this._fail('Không thể xuất file Excel.', err);
+      },
     });
   }
 

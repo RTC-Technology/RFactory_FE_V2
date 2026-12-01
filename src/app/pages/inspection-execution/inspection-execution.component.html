@@ -31,6 +31,10 @@
 
         @if (showReload) {
         <span class="tool__sep"></span>
+        <button type="button" class="tool" [disabled]="exporting()" (click)="exportExcel(false)">
+            <i class="pi pi-file-excel tool__ico"></i>
+            <span>{{ i18n.t('common.exportExcel') }}</span>
+        </button>
         <button type="button" class="tool" [disabled]="loading()" (click)="reload()">
             <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <polyline points="23 4 23 10 17 10" />

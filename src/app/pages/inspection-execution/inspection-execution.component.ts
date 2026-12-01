@@ -19,7 +19,7 @@ import { ToastModule } from 'primeng/toast';
 import { ToggleButtonModule } from 'primeng/togglebutton';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
-import { DefectApiService, InspectionExecutionApiService, InspectionItemApiService, InspectionPlanApiService, InspectionResultApiService, QualityInspectionRequestApiService } from '../../core/services/quality-api.service';
+import { DefectApiService, InspectionExecutionApiService, InspectionItemApiService, InspectionPlanApiService, InspectionResultApiService, QualityInspectionRequestApiService, triggerExcelDownload } from '../../core/services/quality-api.service';
 import { ProductionOrderApiService } from '../../core/services/production-order-api.service';
 import { ProductApiService, UnitApiService } from '../../core/services/product-api.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -95,6 +95,7 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 	readonly i18n = inject(I18nService);
 	readonly split = inject(SplitStateService);
 	readonly loading = computed(() => false);
+	readonly exporting = signal(false);
 	readonly currentUser = computed(() => this.authService.currentUser());
 	readonly resultOf = inspectionResultOf;
 
@@ -301,6 +302,26 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 		});
 	}
 
+	exportExcel(onlySelected = false): void {
+		const selected = onlySelected ? this.selectedExecution() : null;
+		const planId = this.inspectionPlanDto()?.id ?? null;
+		this.exporting.set(true);
+		this.inspectionExecutionApi.exportExcel(planId, selected?.id ?? null).subscribe({
+			next: blob => {
+				this.exporting.set(false);
+				const name = selected
+					? `PhieuKiemTra_${selected.executionNo}.xlsx`
+					: `PhieuKiemTraChatLuong_${formatDate(new Date(), 'yyyyMMdd_HHmm', 'en-US')}.xlsx`;
+				triggerExcelDownload(blob, name);
+				this._ok('Đã xuất dữ liệu kiểm tra chất lượng ra file Excel.');
+			},
+			error: (err: HttpErrorResponse) => {
+				this.exporting.set(false);
+				this._fail('Không thể xuất file Excel.', err);
+			},
+		});
+	}
+
 	// ─── Dialog ─────────────────────────────────────────────────────────────────
 	readonly dialogOpen = signal(false);
 	readonly resultOpen = signal(false);
@@ -448,7 +469,7 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 		if (req.productionOrderOperationId) this.form.productionOrderOperationId = req.productionOrderOperationId;
 		if (req.lotNo && !this.form.lotNo) this.form.lotNo = req.lotNo;
 		if (req.requestedQuantity && !this.form.sampleSize) this.form.sampleSize = req.requestedQuantity;
-		if (req.assigneeId && !this.form.inspectorId) this.form.inspectorId = req.assigneeId;
+		if (req.assigneeId && (!this.form.inspectorId || !this.editingId())) this.form.inspectorId = req.assigneeId;
 		this.form.inspectionType = req.inspectionObject === 2 ? 2 : 4;
 	}
 

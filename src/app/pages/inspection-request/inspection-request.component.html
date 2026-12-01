@@ -70,6 +70,9 @@
       <div class="toolbar-right">
         <button pButton type="button" icon="pi pi-search" severity="secondary" outlined
                 label="Tìm" (click)="reload()"></button>
+        <button pButton type="button" icon="pi pi-file-excel" severity="success" outlined
+                [loading]="exporting()" [label]="i18n.t('common.exportExcel')"
+                (click)="exportExcel()"></button>
         <button pButton type="button" icon="pi pi-refresh" severity="secondary" outlined
                 [loading]="loading()" (click)="reload()" pTooltip="Tải lại"></button>
       </div>
@@ -411,11 +414,16 @@
           <p-tag [severity]="st.severity" [value]="i18n.t(st.labelKey)" [rounded]="true" />
         }
       </div>
-      @if (authService.hasPermission(PERMISSIONS.inspectionExecution.add) && req.status !== 4) {
-        <button pButton type="button" icon="pi pi-file-plus" label="Tạo phiếu kiểm tra"
-                [disabled]="!req.allowMultipleExecutions && req.activeExecutionCount > 0"
-                (click)="openCreateExecution(req)"></button>
-      }
+      <div class="detail-actions">
+        <button pButton type="button" icon="pi pi-file-excel" severity="success" outlined
+                [loading]="exporting()" [label]="i18n.t('common.exportExcel')"
+                (click)="exportDetailExcel(req)"></button>
+        @if (authService.hasPermission(PERMISSIONS.inspectionExecution.add) && req.status !== 4) {
+          <button pButton type="button" icon="pi pi-file-plus" label="Tạo phiếu kiểm tra"
+                  [disabled]="!req.allowMultipleExecutions && req.activeExecutionCount > 0"
+                  (click)="openCreateExecution(req)"></button>
+        }
+      </div>
     </div>
 
     <div class="detail-grid">
