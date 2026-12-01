@@ -77,6 +77,7 @@
                         <ng-template #header>
                             <tr>
                                 <th class="col-code">{{ i18n.t('inspectionExecution.executionNo') }}</th>
+                                <th class="col-code">{{ i18n.t('inspectionExecution.inspectionRequest') }}</th>
                                 <th class="col-product">{{ i18n.t('inspectionExecution.product') }}</th>
                                 <th class="col-lotNo">{{ i18n.t('inspectionExecution.lotNo') }}</th>
                                 <th class="col-serialNo">{{ i18n.t('inspectionExecution.serialNo') }}</th>
@@ -92,7 +93,7 @@
                         </ng-template>
                         <ng-template #groupheader let-row let-expanded="expanded">
                             <tr pRowGroupHeader>
-                                <td colspan="12">
+                                <td colspan="13">
                                     <button
                                             type="button"
                                             pButton
@@ -115,10 +116,11 @@
                             <tr class="row" [class.row--selected]="selectedExecution()?.id === row.id"
                                 (click)="selectExecution(row)" (dblclick)="openEdit()">
                                 <td class="col-code">{{ row.executionNo || '—' }}</td>
+                                <td class="col-code">{{ inspectionRequestLabel(row.inspectionRequestId, row.inspectionRequestNo) || '—' }}</td>
                                 <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
                                 <td class="col-lotNo">{{ row.lotNo || '—' }}</td>
                                 <td class="col-serialNo">{{ row.serialNo || '—' }}</td>
-                                <td class="col-productionOrder">{{ row.productionOrderId || '—' }}</td>
+                                <td class="col-productionOrder">{{ productionOrderLabel(row.productionOrderId) || '—' }}</td>
                                 <td class="col-inspectionType">{{ typeLabel(row.inspectionType) || '—' }}</td>
                                 <td class="col-status">{{ statusLabel(row.status) || '—' }}</td>
                                 <td class="col-sampleSize">{{ row.sampleSize || '—' }}</td>
@@ -130,7 +132,7 @@
                         </ng-template>
                         <ng-template #emptymessage>
                             <tr>
-                                <td colspan="12">
+                                <td colspan="13">
                                     <p class="empty">
                                         {{ selectedExecution() ? i18n.t('inspectionExecution.empty') :
                                         i18n.t('inspectionExecution.emptyHint') }}
@@ -231,6 +233,16 @@
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="e-executionNo" name="executionNo" [(ngModel)]="form.executionNo" autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="e-inspectionRequestId">
+                    {{ i18n.t('inspectionExecution.inspectionRequest') }}
+                </label>
+                <p-select [options]="inspectionRequestOptions()" optionLabel="label" optionValue="value"
+                          [(ngModel)]="form.inspectionRequestId"
+                          (ngModelChange)="onInspectionRequestChange($event)"
+                          [filter]="true" filterBy="label" [showClear]="true"
+                          appendTo="body" class="w-full" [placeholder]="i18n.t('inspectionExecution.inspectionRequest.unset')" />
             </div>
             <div class="field">
                 <label for="e-inspectionPlanId">

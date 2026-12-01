@@ -770,6 +770,12 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 		});
 	}
 
+	requestQualityInspection(order: ProductionOrderDto): void {
+		this.router.navigate(['/inspection-request'], {
+			queryParams: { productionOrderId: order.id },
+		});
+	}
+
 	cancel(order: ProductionOrderDto): void {
 		this.confirm.confirm({
 			header: this.i18n.t('productionOrder.dialog.cancel'),

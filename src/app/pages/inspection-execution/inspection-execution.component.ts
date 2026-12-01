@@ -19,7 +19,8 @@ import { ToastModule } from 'primeng/toast';
 import { ToggleButtonModule } from 'primeng/togglebutton';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
-import { DefectApiService, InspectionExecutionApiService, InspectionItemApiService, InspectionPlanApiService, InspectionResultApiService } from '../../core/services/quality-api.service';
+import { DefectApiService, InspectionExecutionApiService, InspectionItemApiService, InspectionPlanApiService, InspectionResultApiService, QualityInspectionRequestApiService } from '../../core/services/quality-api.service';
+import { ProductionOrderApiService } from '../../core/services/production-order-api.service';
 import { ProductApiService, UnitApiService } from '../../core/services/product-api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { I18nService } from '../../core/services/i18n.service';
@@ -27,7 +28,7 @@ import { SplitStateService } from '../../core/services/split-state.service';
 import { productStatusOf } from '../../domain/models/product.model';
 import { PermissionAwarePage } from '../../core/auth/permission-aware-page';
 import { PERMISSIONS } from '../../core/auth/permissions';
-import { forkJoin, Observable } from 'rxjs';
+import { catchError, forkJoin, Observable, of } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { EmployeeApiService } from '../../core/services/employee-api.service';
 
@@ -78,8 +79,10 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 
 	private readonly inspectionPlanApi = inject(InspectionPlanApiService);
 	private readonly inspectionItemApi = inject(InspectionItemApiService);
+	private readonly inspectionRequestApi = inject(QualityInspectionRequestApiService);
 	private readonly inspectionExecutionApi = inject(InspectionExecutionApiService);
 	private readonly inspectionResultApi = inject(InspectionResultApiService);
+	private readonly productionOrderApi = inject(ProductionOrderApiService);
 
 	private readonly productApi = inject(ProductApiService);
 	private readonly unitApi = inject(UnitApiService);
@@ -144,6 +147,19 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 		return defect ? `${defect.defectCode} · ${defect.defectName}` : '';
 	}
 
+	productionOrderLabel(id?: number | null): string {
+		if (id == null) return '';
+		const po = this.productionOrderApi.items().find(u => u.id === id);
+		return po ? po.orderNo : `#${id}`;
+	}
+
+	inspectionRequestLabel(id?: number | null, fallbackNo?: string | null): string {
+		if (fallbackNo) return fallbackNo;
+		if (id == null) return '';
+		const req = this.inspectionRequestApi.items().find(u => u.id === id);
+		return req ? req.requestNo : `#${id}`;
+	}
+
 	readonly typeOptions = computed(() =>
 		INSPECTION_EXECUTION_TYPE.map(u => ({ label: `${this.i18n.t(u.labelKey)}`, value: u.value })));
 
@@ -162,8 +178,13 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 			.map(r => ({ label: `${r.sequenceNo} · ${r.inspectionMethod}`, value: r.id })));
 
 	readonly productionOrderOptions = computed(() =>
-		this.inspectionItemApi.items()
-			.map(r => ({ label: `${r.sequenceNo} · ${r.inspectionMethod}`, value: r.id })));
+		this.productionOrderApi.items()
+			.map(po => ({ label: `${po.orderNo} · ${po.productCode ?? ''} ${po.productName ?? ''}`.trim(), value: po.id })));
+
+	readonly inspectionRequestOptions = computed(() =>
+		this.inspectionRequestApi.items()
+			.filter(r => r.status !== 4)
+			.map(r => ({ label: `${r.requestNo} · ${r.productCode ?? ''} ${r.productName ?? ''}`.trim(), value: r.id })));
 
 	readonly employeeOptions = computed(() =>
 		this.employeeApi.items()
@@ -212,7 +233,7 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 	private readonly resultTable = viewChild<Table>('resultTable');
 
 	readonly filterFields: Record<EntityKind, string[]> = {
-		inspectionExecution: ['executionNo'],
+		inspectionExecution: ['executionNo', 'inspectionRequestNo'],
 		inspectionResult: ['actualValue'],
 	};
 
@@ -269,6 +290,8 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 			inspectionItems: this.inspectionItemApi.load(),
 			inspectionExecutions: this.inspectionExecutionApi.load(),
 			inspectionResults: this.inspectionResultApi.load(),
+			inspectionRequests: this.inspectionRequestApi.load().pipe(catchError(() => of([]))),
+			productionOrders: this.productionOrderApi.load().pipe(catchError(() => of([]))),
 			products: this.productApi.load(),
 			employees: this.employeeApi.load(),
 			units: this.unitApi.load(),
@@ -326,7 +349,9 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 			productId: row.productId ?? 0,
 			lotNo: row.lotNo ?? null,
 			serialNo: row.serialNo ?? null,
-			productionOrderId: row.productionOrderId ?? 0,
+			productionOrderId: row.productionOrderId ?? null,
+			inspectionRequestId: row.inspectionRequestId ?? null,
+			productionOrderOperationId: row.productionOrderOperationId ?? null,
 			inspectionType: row.inspectionType,
 			status: row.status,
 			sampleSize: row.sampleSize ?? 0,
@@ -360,13 +385,30 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 		// One call carrying the header and every line: the backend writes them in a single
 		// transaction, so a rejected line cannot leave a receipt behind.
 		this._saveExecution(id).subscribe({
-			next: () => {
+			next: saved => {
 				this.saving.set(false);
 				this.dialogOpen.set(false);
 				this.reload();
 				this._ok(this.i18n.t(id ? 'plant.ok.updated' : 'plant.ok.created', {
 					entity: this.i18n.t('inspectionExecution.lower'),
 				}));
+
+				if (saved.inspectionRequestId && saved.suggestedRequestStatus && saved.suggestedRequestStatusReason) {
+					const reqId = saved.inspectionRequestId;
+					const targetStatus = saved.suggestedRequestStatus;
+					this.confirm.confirm({
+						header: 'Cập nhật trạng thái Yêu cầu kiểm tra',
+						message: saved.suggestedRequestStatusReason,
+						acceptLabel: 'Đồng ý chuyển',
+						rejectLabel: 'Giữ nguyên',
+						accept: () => this.inspectionRequestApi.changeStatus(reqId, targetStatus).subscribe({
+							next: () => {
+								this.reload();
+								this._ok('Đã cập nhật trạng thái Yêu cầu kiểm tra.');
+							},
+						}),
+					});
+				}
 			},
 			error: (err: HttpErrorResponse) => {
 				this.saving.set(false);
@@ -394,6 +436,20 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 					this._fail(this.i18n.t('plant.err.deleteFailed', { entity: this.i18n.t('inspectionExecution.lower') }), err),
 			}),
 		});
+	}
+
+	onInspectionRequestChange(reqId: number | null): void {
+		this.form.inspectionRequestId = reqId;
+		if (!reqId) return;
+		const req = this.inspectionRequestApi.items().find(r => r.id === reqId);
+		if (!req) return;
+		if (req.productId) this.form.productId = req.productId;
+		if (req.productionOrderId) this.form.productionOrderId = req.productionOrderId;
+		if (req.productionOrderOperationId) this.form.productionOrderOperationId = req.productionOrderOperationId;
+		if (req.lotNo && !this.form.lotNo) this.form.lotNo = req.lotNo;
+		if (req.requestedQuantity && !this.form.sampleSize) this.form.sampleSize = req.requestedQuantity;
+		if (req.assigneeId && !this.form.inspectorId) this.form.inspectorId = req.assigneeId;
+		this.form.inspectionType = req.inspectionObject === 2 ? 2 : 4;
 	}
 
 	onPlanChange(planId: number | null) {
@@ -427,6 +483,8 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 			lotNo: null as string | null,
 			serialNo: null as string | null,
 			productionOrderId: null as number | null,
+			inspectionRequestId: null as number | null,
+			productionOrderOperationId: null as number | null,
 			inspectionType: 1,
 			status: 1,
 			sampleSize: null as number | null,
@@ -484,6 +542,8 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 			lotNo: this.form.lotNo ?? null,
 			serialNo: this.form.serialNo ?? null,
 			productionOrderId: this.form.productionOrderId ?? null,
+			inspectionRequestId: this.form.inspectionRequestId ?? null,
+			productionOrderOperationId: this.form.productionOrderOperationId ?? null,
 			inspectionType: this.form.inspectionType,
 			status: this.form.status,
 			sampleSize: this.form.sampleSize ?? null,

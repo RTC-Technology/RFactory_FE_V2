@@ -96,6 +96,17 @@
 				</svg>
 				<span>{{ i18n.t('productionOrder.action.complete') }}</span>
 			</button>
+			<ng-container *appHasPermission="perms.inspectionRequest.add">
+				<button *ngIf="ord.status === 2 || ord.status === 3 || ord.status === 4 || ord.status === 7"
+						type="button" class="tool" (click)="requestQualityInspection(ord)"
+						title="Lập Yêu cầu kiểm tra chất lượng cho lệnh sản xuất này">
+					<svg class="tool__ico text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<path d="M9 11l3 3L22 4" />
+						<path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+					</svg>
+					<span>Yêu cầu KTCL</span>
+				</button>
+			</ng-container>
 			<button *appHasPermission="perms.productionOrder.add" type="button" class="tool" (click)="duplicate(ord)"
 					title="{{ i18n.t('productionOrder.action.duplicate') }}">
 				<svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">

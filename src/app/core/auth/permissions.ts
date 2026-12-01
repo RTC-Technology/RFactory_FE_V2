@@ -91,6 +91,7 @@ export const PERMISSIONS = {
 
   inspectionPlan: crud('inspection-plan'),
   inspectionItem: crud('inspection-item'),
+  inspectionRequest: crud('inspection-request'),
   inspectionExecution: crud('inspection-execution'),
   inspectionResult: crud('inspection-result'),
 
