@@ -41,23 +41,14 @@
         </button>
         }
 
-        <!-- <span class="tool__sep"></span>
-        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!hasSelection"
-                (click)="onCheckInventory()">
-            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <polygon points="6 3 20 12 6 21 6 3" />
-            </svg>
-            <span>{{ i18n.t('productionRequest.checkInventory') }}</span>
-        </button>
-
         <span class="tool__sep"></span>
-        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!hasSelection"
-                (click)="openOrder()">
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="isCalculate() || !hasSelection"
+                (click)="onCalculate()">
             <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <polygon points="6 3 20 12 6 21 6 3" />
             </svg>
-            <span>{{ i18n.t('productionOrder.title') }}</span>
-        </button> -->
+            <span>{{ i18n.t('productionPlanCalculation.title') }}</span>
+        </button>
 
         <input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
                [attr.aria-label]="i18n.t('common.search')" (input)="applyFilter(kind, $any($event.target).value)" />
@@ -78,13 +69,16 @@
                               *ngTemplateOutlet="toolbar; context: { kind: 'productionPlan', perms: perms.productionPlan, canAdd: true, hasSelection: !!selectedPlan(), showReload: true }" />
 
                 <div class="table-scroll">
-                    <p-table #planTable [value]="productionPlans()" [showGridlines]="true"
+                    <p-table #planTable [value]="productionPlans()" [showGridlines]="true" [loading]="isCalculate()"
                              class="grid" [globalFilterFields]="filterFields.productionPlan"
                              (onFilter)="onFiltered('productionPlan', $event.filteredValue)"
                              [scrollable]="true" scrollHeight="flex"
-                             rowGroupMode="subheader" groupRowsBy="factoryId">
+                             rowGroupMode="subheader" groupRowsBy="factoryId"
+                             [selection]="selectedPlans()"
+                             (selectionChange)="selectedPlans.set($event)">
                         <ng-template #header>
                             <tr>
+                                <th style="width: 4rem"><p-tableHeaderCheckbox /></th>
                                 <th class="col-code">{{ i18n.t('productionPlan.planNo') }}</th>
                                 <th class="col-name">{{ i18n.t('productionPlan.planName') }}</th>
                                 <th class="col-planType">{{ i18n.t('productionPlan.planType') }}</th>
@@ -122,6 +116,7 @@
                         <ng-template #expandedrow let-row>
                             <tr class="row" [class.row--selected]="selectedPlan()?.id === row.id"
                                 (click)="selectPlan(row)" (dblclick)="openEdit()">
+                                <td><p-tableCheckbox [value]="row" /></td>
                                 <td class="col-code">{{ row.planNo || '—' }}</td>
                                 <td class="col-name">{{ row.planName || '—' }}</td>
                                 <td class="col-planType">

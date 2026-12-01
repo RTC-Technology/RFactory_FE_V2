@@ -18,7 +18,7 @@ import { ToggleButtonModule } from 'primeng/togglebutton';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
 import { ConfirmationService, MessageService } from 'primeng/api';
-import { ProductionPlanApiService, ProductionPlanDemandApiService, ProductionPlanDetailApiService, ProductionRequestApiService, ProductionRequestItemApiService, SaleOrderApiService, SaleOrderItemApiService } from '../../core/services/production-api.service';
+import { ProductionPlanApiService, ProductionPlanCalculationApiService, ProductionPlanDemandApiService, ProductionPlanDetailApiService, ProductionRequestApiService, ProductionRequestItemApiService, SaleOrderApiService, SaleOrderItemApiService } from '../../core/services/production-api.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { SplitStateService } from '../../core/services/split-state.service';
 import { FactoryApiService } from '../../core/services/master-data-api.service';
@@ -49,6 +49,7 @@ import {
 	PRODUCTION_PLAN_STATUSES,
 	PRODUCTION_PLAN_TYPE_ENUM,
 	PRODUCTION_PLAN_TYPES,
+	ProductionPlanCalculationDto,
 	ProductionPlanDemandDto,
 	ProductionPlanDetailDto,
 	ProductionPlanDto,
@@ -64,7 +65,7 @@ import { ProductOption, productStatusOf } from '../../domain/models/product.mode
 import { HttpErrorResponse } from '@angular/common/http';
 import { PermissionAwarePage } from '../../core/auth/permission-aware-page';
 import { PERMISSIONS } from '../../core/auth/permissions';
-import { forkJoin, Observable } from 'rxjs';
+import { finalize, forkJoin, Observable } from 'rxjs';
 
 type EntityKind = 'productionPlan' | 'productionPlanDetail' | 'productionPlanDemand';
 const DATETIME_LOCAL = "yyyy-MM-dd";
@@ -103,6 +104,8 @@ export class ProductionPlanComponent extends PermissionAwarePage implements OnIn
 	private readonly productionPlanApi = inject(ProductionPlanApiService);
 	private readonly productionPlanDetailApi = inject(ProductionPlanDetailApiService);
 	private readonly productionPlanDemandApi = inject(ProductionPlanDemandApiService);
+
+	private readonly productionPlanCalApi = inject(ProductionPlanCalculationApiService);
 
 	private readonly factoryApi = inject(FactoryApiService);
 	private readonly productionRequestApi = inject(ProductionRequestApiService);
@@ -386,6 +389,8 @@ export class ProductionPlanComponent extends PermissionAwarePage implements OnIn
 	readonly selectedDetail = signal<ProductionPlanDetailDto | null>(null);
 	readonly selectedDemand = signal<ProductionPlanDemandDto | null>(null);
 
+	readonly selectedPlans = signal<ProductionPlanDto[]>([]);
+
 	readonly productionPlans = computed(() => {
 		const all = this.productionPlanApi.items();
 		return all;
@@ -504,6 +509,7 @@ export class ProductionPlanComponent extends PermissionAwarePage implements OnIn
 	readonly editingId = signal<number | null>(null);
 	readonly saving = signal(false);
 	readonly formError = signal('');
+	readonly isCalculate = signal(false);
 
 	form = this._emptyForm();
 
@@ -656,6 +662,38 @@ export class ProductionPlanComponent extends PermissionAwarePage implements OnIn
 					this._fail(this.i18n.t('plant.err.deleteFailed', { entity: this.i18n.t('productionPlan.lower') }), err),
 			}),
 		});
+	}
+
+	onCalculate() {
+
+		this.isCalculate.set(true);
+
+		const cals: ProductionPlanCalculationDto[] = this.selectedPlans().map(p => ({
+			id: 0,
+			productionPlanId: p.id,
+		}));
+
+		console.log('cals:', cals);
+
+		this.productionPlanCalApi.calculate(cals)
+			.pipe(finalize(() => {
+				this.isCalculate.set(false);
+			}))
+			.subscribe({
+				next: () => {
+					this.saving.set(false);
+					this.dialogOpen.set(false);
+					this.reload();
+					this._ok(this.i18n.t('plant.ok.created', {
+						entity: this.i18n.t('productionPlanCalculation.lower'),
+					}));
+				},
+				error: (err: HttpErrorResponse) => {
+					this.saving.set(false);
+					this.formError.set(err.error?.message
+						|| this.i18n.t('plant.err.saveFailed', { entity: this.i18n.t('productionPlanCalculation.lower') }));
+				},
+			})
 	}
 
 	// ─── item grid ────────────────────────────────────────────────────────────

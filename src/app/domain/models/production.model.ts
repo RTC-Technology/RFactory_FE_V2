@@ -508,3 +508,18 @@ export function getProductionPlanDemandSourceTypeOf(value: number) {
     return PRODUCTION_PLAN_DEMAND_SOURCE_TYPES.find(x => x.value === value);
 }
 //#endregion
+
+
+//#region Production Plan Calculation
+export interface ProductionPlanCalculationDto {
+    id: number;
+    productionPlanId: number;
+    calculationNo?: string | null;
+    calculationDate?: string | null;
+    status?: number | null;
+    bomversionInfo?: string | null;
+    inventorySnapshotDate?: string | null;
+    remark?: string | null;
+}
+export type ProductionPlanCalculationRequest = Omit<ProductionPlanCalculationDto, 'id'>;
+//#endregion
