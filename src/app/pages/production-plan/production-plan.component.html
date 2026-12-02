@@ -50,6 +50,15 @@
             <span>{{ i18n.t('productionPlanCalculation.title') }}</span>
         </button>
 
+        <span class="tool__sep"></span>
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!hasSelection"
+                (click)="openMaterial()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="6 3 20 12 6 21 6 3" />
+            </svg>
+            <span>{{ i18n.t('productionPlanMaterial.title') }}</span>
+        </button>
+
         <input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
                [attr.aria-label]="i18n.t('common.search')" (input)="applyFilter(kind, $any($event.target).value)" />
     </div>
@@ -96,7 +105,7 @@
                         </ng-template>
                         <ng-template #groupheader let-row let-expanded="expanded">
                             <tr pRowGroupHeader>
-                                <td colspan="12">
+                                <td colspan="13">
                                     <button
                                             type="button"
                                             pButton
@@ -168,7 +177,7 @@
                         </ng-template>
                         <ng-template #emptymessage>
                             <tr>
-                                <td colspan="12">
+                                <td colspan="13">
                                     <p class="empty">
                                         {{ selectedPlan() ? i18n.t('productionPlan.empty') :
                                         i18n.t('productionPlan.emptyHint') }}
@@ -932,6 +941,16 @@
             <span pButtonLabel>{{ saving() ? i18n.t('common.saving') : i18n.t('common.save') }}</span>
         </button>
     </ng-template>
+</p-dialog>
+
+<p-dialog [visible]="materialOpen()" (visibleChange)="materialOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false"
+          [style]="{ width: '100vw', height: '100vh', margin: '0' }"
+          [maximizable]="true"
+          [contentStyle]="{ height: 'calc(100vh - 65px)', padding: '0', display: 'flex', 'flex-direction': 'column', overflow: 'hidden' }">
+    @if (materialOpen()) {
+    <app-production-plan-material [_productionPlanDto]="selectedPlan()" (closeDialog)="materialOpen.set(false)"></app-production-plan-material>
+    }
 </p-dialog>
 
 <p-confirmDialog />

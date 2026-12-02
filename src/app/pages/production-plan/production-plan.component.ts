@@ -66,6 +66,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { PermissionAwarePage } from '../../core/auth/permission-aware-page';
 import { PERMISSIONS } from '../../core/auth/permissions';
 import { finalize, forkJoin, Observable } from 'rxjs';
+import { ProductionPlanMaterialComponent } from '../production-plan-material/production-plan-material.component';
 
 type EntityKind = 'productionPlan' | 'productionPlanDetail' | 'productionPlanDemand';
 const DATETIME_LOCAL = "yyyy-MM-dd";
@@ -92,6 +93,7 @@ const DATETIME_LOCAL = "yyyy-MM-dd";
 		TabsModule,
 		CheckboxModule,
 		ToggleButtonModule,
+		ProductionPlanMaterialComponent
 	],
 	providers: [MessageService, ConfirmationService],
 	standalone: true,
@@ -506,6 +508,7 @@ export class ProductionPlanComponent extends PermissionAwarePage implements OnIn
 	// ─── Dialog ─────────────────────────────────────────────────────────────────
 	readonly dialogOpen = signal(false);
 	readonly orderOpen = signal(false);
+	readonly materialOpen = signal(false);
 	readonly editingId = signal<number | null>(null);
 	readonly saving = signal(false);
 	readonly formError = signal('');
@@ -612,6 +615,10 @@ export class ProductionPlanComponent extends PermissionAwarePage implements OnIn
 		this.dialogOpen.set(true);
 	}
 
+	openMaterial() {
+		this.materialOpen.set(true);
+	}
+
 	save(): void {
 		this.onSummaryPlanDetail();
 		const error = this._validate();
@@ -690,8 +697,7 @@ export class ProductionPlanComponent extends PermissionAwarePage implements OnIn
 				},
 				error: (err: HttpErrorResponse) => {
 					this.saving.set(false);
-					this.formError.set(err.error?.message
-						|| this.i18n.t('plant.err.saveFailed', { entity: this.i18n.t('productionPlanCalculation.lower') }));
+					this._fail(this.i18n.t('plant.err.saveFailed', { entity: this.i18n.t('productionPlanCalculation.lower') }), err);
 				},
 			})
 	}

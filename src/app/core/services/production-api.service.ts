@@ -1,6 +1,37 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { SalesOrderDto, SalesOrderRequest, SalesOrderItemDto, SalesOrderItemRequest, SalesOrderPaymentScheduleDto, SalesOrderPaymentScheduleRequest, ProductionRequestDto, ProductionRequestItemDto, ProductionRequestItemRequest, ProductionRequestRequest, ProductionPlanDto, ProductionPlanRequest, ProductionPlanDetailDto, ProductionPlanDetailRequest, ProductionPlanDemandDto, ProductionPlanDemandRequest, ProductionPlanCalculationDto, ProductionPlanCalculationRequest } from '../../domain/models/production.model';
+import {
+	SalesOrderDto,
+	SalesOrderRequest,
+	SalesOrderItemDto,
+	SalesOrderItemRequest,
+	SalesOrderPaymentScheduleDto,
+	SalesOrderPaymentScheduleRequest,
+	ProductionRequestDto,
+	ProductionRequestItemDto,
+	ProductionRequestItemRequest,
+	ProductionRequestRequest,
+	ProductionPlanDto,
+	ProductionPlanRequest,
+	ProductionPlanDetailDto,
+	ProductionPlanDetailRequest,
+	ProductionPlanDemandDto,
+	ProductionPlanDemandRequest,
+	ProductionPlanCalculationDto,
+	ProductionPlanCalculationRequest,
+	ProductionPlanFgBalanceDto,
+	ProductionPlanFgBalanceRequest,
+	ProductionPlanMaterialDto,
+	ProductionPlanMaterialRequest,
+	ProductionPlanMaterialBalanceDto,
+	ProductionPlanMaterialBalanceRequest,
+	ProductionPlanMaterialSourceDto,
+	ProductionPlanMaterialSourceRequest,
+	ProductionPlanMaterialReservationDto,
+	ProductionPlanMaterialReservationRequest,
+	ProductionPlanMaterialReservationDetailDto,
+	ProductionPlanMaterialReservationDetailRequest,
+} from '../../domain/models/production.model';
 import { CrudApiService } from './crud-api.service';
 import { map, Observable } from 'rxjs';
 import { ApiResponse } from '../../domain/models/api-response.model';
@@ -38,27 +69,67 @@ export class ProductionRequestItemApiService extends CrudApiService<ProductionRe
 //#region Production plan
 @Injectable({ providedIn: 'root' })
 export class ProductionPlanApiService extends CrudApiService<ProductionPlanDto, ProductionPlanRequest> {
-	protected readonly baseUrl = `${environment.apiUrl}/production/plan`;
+	protected readonly baseUrl = `${environment.apiUrl}/production-plan`;
 }
 
 @Injectable({ providedIn: 'root' })
 export class ProductionPlanDetailApiService extends CrudApiService<ProductionPlanDetailDto, ProductionPlanDetailRequest> {
-	protected readonly baseUrl = `${environment.apiUrl}/production/plan/details`;
+	protected readonly baseUrl = `${environment.apiUrl}/production-plan/details`;
 }
 
 @Injectable({ providedIn: 'root' })
 export class ProductionPlanDemandApiService extends CrudApiService<ProductionPlanDemandDto, ProductionPlanDemandRequest> {
-	protected readonly baseUrl = `${environment.apiUrl}/production/plan/detail-demands`;
+	protected readonly baseUrl = `${environment.apiUrl}/production-plan/detail-demands`;
 }
 //#endregion
 
 //#region Production Plan Calculation
 @Injectable({ providedIn: 'root' })
 export class ProductionPlanCalculationApiService extends CrudApiService<ProductionPlanCalculationDto, ProductionPlanCalculationRequest> {
-	protected readonly baseUrl = `${environment.apiUrl}/production/calculation/execute`;
+	protected readonly baseUrl = `${environment.apiUrl}/production-plan/calculation`;
 
 	calculate(body: ProductionPlanCalculationRequest[]): Observable<ProductionPlanCalculationDto[]> {
-		return this.http.post<ApiResponse<ProductionPlanCalculationDto[]>>(this.baseUrl, body).pipe(map(res => res.data));
+		return this.http.post<ApiResponse<ProductionPlanCalculationDto[]>>(this.baseUrl + '/execute', body).pipe(map(res => res.data));
 	}
+}
+//#endregion
+
+//#region Production Plan FG Balance
+@Injectable({ providedIn: 'root' })
+export class ProductionPlanFgBalanceApiService extends CrudApiService<ProductionPlanFgBalanceDto, ProductionPlanFgBalanceRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production-plan/fg-balance`;
+}
+//#endregion
+
+//#region Production Plan Material
+@Injectable({ providedIn: 'root' })
+export class ProductionPlanMaterialApiService extends CrudApiService<ProductionPlanMaterialDto, ProductionPlanMaterialRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production-plan/material`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class ProductionPlanMaterialBalanceApiService extends CrudApiService<ProductionPlanMaterialBalanceDto, ProductionPlanMaterialBalanceRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production-plan/material-balance`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class ProductionPlanMaterialSourceApiService extends CrudApiService<ProductionPlanMaterialSourceDto, ProductionPlanMaterialSourceRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production-plan/material-source`;
+}
+//#endregion
+
+//#region Production Plan Material Reservation
+@Injectable({ providedIn: 'root' })
+export class ProductionPlanMaterialReservationApiService extends CrudApiService<ProductionPlanMaterialReservationDto, ProductionPlanMaterialReservationRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production-plan/material-reservation`;
+
+	reserve(body: ProductionPlanMaterialReservationRequest): Observable<ProductionPlanMaterialReservationDto> {
+		return this.http.post<ApiResponse<ProductionPlanMaterialReservationDto>>(this.baseUrl + '/reserve', body).pipe(map(res => res.data));
+	}
+}
+
+@Injectable({ providedIn: 'root' })
+export class ProductionPlanMaterialReservationDetailApiService extends CrudApiService<ProductionPlanMaterialReservationDetailDto, ProductionPlanMaterialReservationDetailRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production-plan/material-reservation/details`;
 }
 //#endregion

@@ -382,6 +382,13 @@ export enum PRODUCTION_PLAN_STATUS_ENUM {
     CANCELLED = 9,
 }
 
+export enum PRODUCTION_PLAN_CALCULATION_STATUS_ENUM {
+    PROCESSING = 1,
+    COMPLETED = 2,
+    FAILED = 3,
+    SUPERSEDED = 4,
+}
+
 export enum PRODUCTION_PLAN_FG_STATUS_ENUM {
     NOT_CHECKED = 1,
     AVAILABLE = 2,
@@ -442,6 +449,13 @@ export const PRODUCTION_PLAN_STATUSES = [
     { labelKey: 'productionPlan.status.partiallyCompleted', value: 7, severity: 'info' as const },
     { labelKey: 'productionPlan.status.completed', value: 8, severity: 'success' as const },
     { labelKey: 'productionPlan.status.cancelled', value: 9, severity: 'danger' as const },
+];
+
+export const PRODUCTION_PLAN_CALCULATION_STATUSES = [
+    { labelKey: 'productionPlanCalculation.status.processing', value: 1, severity: 'info' as const },
+    { labelKey: 'productionPlanCalculation.status.completed', value: 2, severity: 'success' as const },
+    { labelKey: 'productionPlanCalculation.status.failed', value: 3, severity: 'danger' as const },
+    { labelKey: 'productionPlanCalculation.status.superseded', value: 4, severity: 'secondary' as const },
 ];
 
 export const PRODUCTION_PLAN_FG_STATUSES = [
@@ -507,6 +521,10 @@ export function getProductionPlanDetailStatusOf(value: number) {
 export function getProductionPlanDemandSourceTypeOf(value: number) {
     return PRODUCTION_PLAN_DEMAND_SOURCE_TYPES.find(x => x.value === value);
 }
+
+export function getProductionPlanCalculationStatusOf(value: number) {
+    return PRODUCTION_PLAN_CALCULATION_STATUSES.find(x => x.value === value);
+}
 //#endregion
 
 
@@ -520,6 +538,164 @@ export interface ProductionPlanCalculationDto {
     bomversionInfo?: string | null;
     inventorySnapshotDate?: string | null;
     remark?: string | null;
+    calculationGroupId?: number | null
 }
 export type ProductionPlanCalculationRequest = Omit<ProductionPlanCalculationDto, 'id'>;
+
+//#region Production Plan FG Balance
+export interface ProductionPlanFgBalanceDto {
+    id: number;
+    productionPlanDetailId: number;
+    productionPlanCalculationId: number;
+    warehouseId: number;
+    productId: number;
+    onHandQty: number;
+    reservedQty: number;
+    blockedQty: number;
+    availableQty: number;
+    allocatedQty: number;
+}
+
+export type ProductionPlanFgBalanceRequest = Omit<ProductionPlanFgBalanceDto, 'id'>;
+//#endregion
+
+
+//#region Production Plan Material
+export interface ProductionPlanMaterialDto {
+    id: number;
+    productionPlanId?: number | null;
+    productionPlanCalculationId?: number | null;
+    productId: number;
+    unitId: number;
+    requiredQty: number;
+    reservedQty: number;
+    onHandQty: number;
+    blockedQty: number;
+    availableQty: number;
+    incomingQty: number;
+    shortageQty: number;
+    status?: number | null;
+    remark?: string | null;
+    calculationGroupId?: number | null;
+}
+
+export interface ProductionPlanMaterialBalanceDto {
+    id: number;
+    productionPlanMaterialId: number;
+    productionPlanCalculationId?: number | null;
+    warehouseId: number;
+    productId: number;
+    onHandQty: number;
+    reservedQty: number;
+    blockedQty: number;
+    availableQty: number;
+    incomingQty: number;
+    allocatedQty: number;
+    shortageQty: number;
+}
+
+export interface ProductionPlanMaterialSourceDto {
+    id: number;
+    productionPlanMaterialId?: number | null;
+    productionPlanDetailId?: number | null;
+    productionPlanCalculationId?: number | null;
+    bomid: number;
+    bomversion?: string | null;
+    bomdetailId: number;
+    parentProductId: number;
+    productId: number;
+    parentSourceId?: number | null;
+    level: number;
+    path?: string | null;
+    qtyPer: number;
+    scrapRate: number;
+    requiredQty: number;
+    unitId: number;
+    fixedScrapQty?: number | null;
+    parentRequiredQty?: number | null;
+}
+
+export type ProductionPlanMaterialRequest = Omit<ProductionPlanMaterialDto, 'id'>;
+export type ProductionPlanMaterialBalanceRequest = Omit<ProductionPlanMaterialBalanceDto, 'id'>;
+export type ProductionPlanMaterialSourceRequest = Omit<ProductionPlanMaterialSourceDto, 'id'>;
+//#endregion
+
+
+//#region Production Plan Material Reservation
+export interface ProductionPlanMaterialReservationDto {
+    id: number;
+    reservationNo?: string | null;
+    calculationGroupId: number;
+    reservationDate?: string | null;
+    status?: number;
+    remark?: string | null;
+    totalRequestedQty?: number | null;
+    totalReservedQty?: number | null;
+    totalReleasedQty?: number | null;
+    details?: ProductionPlanMaterialReservationDetailDto[] | null;
+}
+
+export interface ProductionPlanMaterialReservationDetailDto {
+    id: number;
+    productionPlanMaterialReservationId: number;
+    productionPlanMaterialId: number;
+    inventoryReservationId?: number | null;
+    inventoryLotId: number;
+    warehouseId: number;
+    productId: number;
+    requestedQty: number;
+    reservedQty: number;
+    releasedQty: number;
+    activeReservedQty?: number;
+    status: number;
+    remark?: string | null;
+}
+
+export type ProductionPlanMaterialReservationRequest = Omit<ProductionPlanMaterialReservationDto, 'id'> & {
+    details?: ProductionPlanMaterialReservationDetailRequest[] | null;
+};
+export type ProductionPlanMaterialReservationDetailRequest = Omit<ProductionPlanMaterialReservationDetailDto, 'id'>;
+
+// Enums
+export enum PRODUCTION_PLAN_MATERIAL_RESERVATION_STATUS_ENUM {
+    DRAFT = 1,
+    PARTIALLY_RESERVED = 2,
+    RESERVED = 3,
+    PARTIALLY_RELEASED = 4,
+    RELEASED = 5,
+    CANCELLED = 6,
+}
+
+export enum PRODUCTION_PLAN_MATERIAL_RESERVATION_DETAIL_STATUS_ENUM {
+    RESERVED = 1,
+    PARTIALLY_RELEASED = 2,
+    RELEASED = 3,
+    CANCELLED = 4,
+}
+
+// Status Select Options
+export const PRODUCTION_PLAN_MATERIAL_RESERVATION_STATUSES = [
+    { labelKey: 'productionPlanMaterialReservation.status.draft', value: 1, severity: 'secondary' as const },
+    { labelKey: 'productionPlanMaterialReservation.status.partiallyReserved', value: 2, severity: 'warn' as const },
+    { labelKey: 'productionPlanMaterialReservation.status.reserved', value: 3, severity: 'info' as const },
+    { labelKey: 'productionPlanMaterialReservation.status.partiallyReleased', value: 4, severity: 'warn' as const },
+    { labelKey: 'productionPlanMaterialReservation.status.released', value: 5, severity: 'success' as const },
+    { labelKey: 'productionPlanMaterialReservation.status.cancelled', value: 6, severity: 'danger' as const },
+];
+
+export const PRODUCTION_PLAN_MATERIAL_RESERVATION_DETAIL_STATUSES = [
+    { labelKey: 'productionPlanMaterialReservationDetail.status.reserved', value: 1, severity: 'info' as const },
+    { labelKey: 'productionPlanMaterialReservationDetail.status.partiallyReleased', value: 2, severity: 'warn' as const },
+    { labelKey: 'productionPlanMaterialReservationDetail.status.released', value: 3, severity: 'success' as const },
+    { labelKey: 'productionPlanMaterialReservationDetail.status.cancelled', value: 4, severity: 'danger' as const },
+];
+
+// Helper functions
+export function getProductionPlanMaterialReservationStatusOf(value: number) {
+    return PRODUCTION_PLAN_MATERIAL_RESERVATION_STATUSES.find(x => x.value === value);
+}
+
+export function getProductionPlanMaterialReservationDetailStatusOf(value: number) {
+    return PRODUCTION_PLAN_MATERIAL_RESERVATION_DETAIL_STATUSES.find(x => x.value === value);
+}
 //#endregion

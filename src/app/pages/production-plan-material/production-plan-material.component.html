@@ -1,0 +1,403 @@
+<!-- Toolbar shared by material list -->
+<ng-template #toolbar let-kind="kind" let-perms="perms" let-canAdd="canAdd" let-hasSelection="hasSelection"
+             let-showReload="showReload">
+    <div class="toolbar">
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!canAdd"
+                (click)="openCreate()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="12" height="14" rx="1.5" />
+                <line x1="19" y1="9" x2="19" y2="17" />
+                <line x1="15" y1="13" x2="23" y2="13" />
+            </svg>
+            <span>{{ i18n.t('common.add') }}</span>
+        </button>
+        <button *appHasPermission="perms.edit" type="button" class="tool" [disabled]="!hasSelection"
+                (click)="openEdit()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 3h9l4 4v3" />
+                <path d="M4 3v18h13v-6" />
+                <path d="M20.5 12.5a1.6 1.6 0 0 1 2.3 2.3L18 19.5l-3 .8.8-3z" />
+            </svg>
+            <span>{{ i18n.t('common.edit') }}</span>
+        </button>
+        <button *appHasPermission="perms.delete" type="button" class="tool tool--danger" [disabled]="!hasSelection"
+                (click)="askDelete()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="6" y1="6" x2="18" y2="18" />
+                <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+            <span>{{ i18n.t('common.delete') }}</span>
+        </button>
+
+        @if (showReload) {
+        <span class="tool__sep"></span>
+        <button type="button" class="tool" [disabled]="loading()" (click)="reload()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="23 4 23 10 17 10" />
+                <polyline points="1 20 1 14 7 14" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>{{ i18n.t('common.reload') }}</span>
+        </button>
+        }
+
+        <span class="tool__sep"></span>
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="isReserve() || !hasSelection"
+                (click)="onReserve()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="6 3 20 12 6 21 6 3" />
+            </svg>
+            <span>{{ i18n.t('productionPlanMaterial.reserve') }}</span>
+        </button>
+
+        <span class="tool__sep"></span>
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!hasSelection"
+                (click)="openMaterialReserve()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="6 3 20 12 6 21 6 3" />
+            </svg>
+            <span>{{ i18n.t('productionPlanMaterialReservation.title') }}</span>
+        </button>
+
+        <input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
+               [attr.aria-label]="i18n.t('common.search')" (input)="applyFilter(kind, $any($event.target).value)" />
+    </div>
+</ng-template>
+
+<div class="page">
+    <p-splitter class="workspace__right" layout="vertical" [panelSizes]="split.sizes('production-plan-material:split-y', [45, 55])"
+                [minSizes]="[20, 20]" [gutterSize]="6" (onResizeEnd)="split.save('production-plan-material:split-y', $event.sizes)">
+
+        <ng-template #panel>
+            <section class="panel">
+                <div class="panel__head">
+                    <h2 class="panel__title">{{ i18n.t('productionPlanMaterial.title') }}</h2>
+                    @if (_productionPlanDto(); as plan) {
+                    <span class="panel__scope">
+                        {{ i18n.t('productionPlanMaterial.scopeOf', { name: plan.planNo || '—' }) }}
+                    </span>
+                    }
+                    <span class="panel__count">{{ materials().length }}</span>
+                </div>
+                <ng-container
+                              *ngTemplateOutlet="toolbar; context: { kind: 'material', perms: perms, canAdd: true, hasSelection: !!selectedMaterial(), showReload: true }" />
+
+                <div class="table-scroll">
+                    <p-table #materialTable [value]="materials()" [showGridlines]="true"
+                             class="grid" [globalFilterFields]="filterFields.material"
+                             (onFilter)="onFiltered('material', $event.filteredValue)"
+                             [scrollable]="true" scrollHeight="flex"
+                             rowGroupMode="subheader" groupRowsBy="calculationGroupId"
+                             [selection]="selectedMaterials()"
+                             (selectionChange)="selectedMaterials.set($event)">
+                        <ng-template #header>
+                            <tr>
+                                <th style="width: 4rem"><p-tableHeaderCheckbox /></th>
+                                <th class="col-code">{{ i18n.t('productionPlanMaterial.calculation') }}</th>
+                                <th class="col-product">{{ i18n.t('productionPlanMaterial.product') }}</th>
+                                <th class="col-unit">{{ i18n.t('productionPlanMaterial.unit') }}</th>
+                                <th class="col-qty text-right">{{ i18n.t('productionPlanMaterial.requiredQty') }}</th>
+                                <th class="col-qty text-right">{{ i18n.t('productionPlanMaterial.reservedQty') }}</th>
+                                <th class="col-qty text-right">{{ i18n.t('productionPlanMaterial.onHandQty') }}</th>
+                                <th class="col-qty text-right">{{ i18n.t('productionPlanMaterial.blockedQty') }}</th>
+                                <th class="col-qty text-right">{{ i18n.t('productionPlanMaterial.availableQty') }}</th>
+                                <th class="col-qty text-right">{{ i18n.t('productionPlanMaterial.incomingQty') }}</th>
+                                <th class="col-qty text-right">{{ i18n.t('productionPlanMaterial.shortageQty') }}</th>
+                                <th class="col-status">{{ i18n.t('productionPlanMaterial.status') }}</th>
+                                <th class="col-remark">{{ i18n.t('productionPlanMaterial.remark') }}</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #groupheader let-row let-expanded="expanded">
+                            <tr pRowGroupHeader>
+                                <td colspan="13">
+                                    <button
+                                            type="button"
+                                            pButton
+                                            pRipple
+                                            [pRowToggler]="row"
+                                            text
+                                            rounded
+                                            plain
+                                            class="mr-2"
+                                            [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'">
+                                    </button>
+                                    <span class="font-bold"> {{i18n.t('productionPlanCalculation.title')}}: {{ row.calculationGroupId || '—' }}</span>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <!-- <ng-template #body let-row> -->
+                        <ng-template #expandedrow let-row>
+                            <tr class="row" [class.row--selected]="selectedMaterial()?.id === row.id"
+                                (click)="selectMaterial(row)" (dblclick)="openEdit()">
+                                <td>
+                                    <p-tableCheckbox [value]="row" />
+                                </td>
+                                <td class="col-code">{{ calculationLabel(row.productionPlanCalculationId) || '—' }}</td>
+                                <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
+                                <td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
+                                <td class="col-qty text-right">{{ row.requiredQty | number:'1.0-2' }}</td>
+                                <td class="col-qty text-right">{{ row.reservedQty | number:'1.0-2' }}</td>
+                                <td class="col-qty text-right">{{ row.onHandQty | number:'1.0-2' }}</td>
+                                <td class="col-qty text-right">{{ row.blockedQty | number:'1.0-2' }}</td>
+                                <td class="col-qty text-right">{{ row.availableQty | number:'1.0-2' }}</td>
+                                <td class="col-qty text-right">{{ row.incomingQty | number:'1.0-2' }}</td>
+                                <td class="col-qty text-right">{{ row.shortageQty | number:'1.0-2' }}</td>
+                                <td class="col-status">
+                                    @if (row.status) {
+                                    <p-tag [severity]="materialStatusSeverity(row.status)?.severity" [value]="materialStatusLabel(row.status)" [rounded]="true" />
+                                    } @else {
+                                    <span class="muted">—</span>
+                                    }
+                                </td>
+                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                            </tr>
+                        </ng-template>
+                        <ng-template #emptymessage>
+                            <tr>
+                                <td colspan="13">
+                                    <p class="empty">{{ i18n.t('productionPlanMaterial.empty') }}</p>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </section>
+        </ng-template>
+
+        <ng-template #panel>
+            <section class="panel">
+                <p-splitter class="workspace__right" layout="horizontal" [panelSizes]="split.sizes('product:split-y', [42,58])"
+                            [minSizes]="[20, 20]" [gutterSize]="6" (onResizeEnd)="split.save('product:split-y', $event.sizes)">
+                    <ng-template #panel>
+                        <section class="panel">
+                            <div class="panel__head">
+                                <h2 class="panel__title">{{ i18n.t('productionPlanMaterialSource.title') }}</h2>
+                                @if (selectedMaterial(); as m) {
+                                <span class="panel__scope">
+                                    {{ i18n.t('productionPlanMaterialSource.scopeOf', { name: productLabel(m.productId)|| '—' }) }}
+                                </span>
+                                }
+                                <span class="panel__count">{{ materialSources().length }}</span>
+                            </div>
+                            <div class="table-scroll">
+                                <p-table #materialSourceTable [value]="materialSources()" [showGridlines]="true"
+                                         class="grid" [globalFilterFields]="filterFields.materialSource"
+                                         (onFilter)="onFiltered('materialSource', $event.filteredValue)"
+                                         [scrollable]="true" scrollHeight="flex">
+                                    <ng-template #header>
+                                        <tr>
+                                            <th class="col-code">{{ i18n.t('productionPlanMaterialSource.calculation') }}</th>
+                                            <th class="col-product">{{ i18n.t('productionPlan.title') }}</th>
+                                            <th class="col-product">{{ i18n.t('productionPlanMaterialSource.planDetail') }}</th>
+                                            <th class="col-code">{{ i18n.t('productionPlanMaterialSource.bom') }}</th>
+                                            <th class="col-code">{{ i18n.t('productionPlanMaterialSource.bomVersion') }}</th>
+                                            <th class="col-product">{{ i18n.t('productionPlanMaterialSource.parentProduct') }}</th>
+                                            <th class="col-product">{{ i18n.t('productionPlanMaterialSource.product') }}</th>
+                                            <th class="col-unit">{{ i18n.t('productionPlanMaterialSource.unit') }}</th>
+                                            <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialSource.level') }}</th>
+                                            <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialSource.qtyPer') }}</th>
+                                            <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialSource.scrapRate') }}</th>
+                                            <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialSource.requiredQty') }}</th>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template #body let-row>
+                                        <tr class="row" [class.row--selected]="selectedMaterialSource()?.id === row.id"
+                                            (click)="selectMaterialSource(row)">
+                                            <td class="col-code">{{ calculationLabel(row.productionPlanCalculationId) || '—' }}</td>
+                                            <td class="col-product">{{ productionPlanLabel(row.productionPlanDetailId) || '—' }}</td>
+                                            <td class="col-product">{{ productionPlanDetailLabel(row.productionPlanDetailId) || '—' }}</td>
+                                            <td class="col-code">{{ bomLabel(row.bomid) || '—' }}</td>
+                                            <td class="col-code">{{ row.bomversion || '—' }}</td>
+                                            <td class="col-product">{{ productLabel(row.parentProductId) || '—' }}</td>
+                                            <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
+                                            <td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
+                                            <td class="col-qty text-right">{{ row.level }}</td>
+                                            <td class="col-qty text-right">{{ row.qtyPer | number:'1.0-4' }}</td>
+                                            <td class="col-qty text-right">{{ row.scrapRate | number:'1.0-2' }}</td>
+                                            <td class="col-qty text-right">{{ row.requiredQty | number:'1.0-2' }}</td>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template #emptymessage>
+                                        <tr>
+                                            <td colspan="11">
+                                                <p class="empty">
+                                                    {{ selectedMaterial() ? i18n.t('productionPlanMaterialSource.empty') :
+                                                    i18n.t('productionPlanMaterialSource.emptyHint') }}
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
+                        </section>
+                    </ng-template>
+
+                    <ng-template #panel>
+                        <section class="panel">
+                            <div class="panel__head">
+                                <h2 class="panel__title">{{ i18n.t('productionPlanMaterialBalance.title') }}</h2>
+                                @if (selectedMaterial(); as m) {
+                                <span class="panel__scope">
+                                    {{ i18n.t('productionPlanMaterialBalance.scopeOf', { name: productLabel(m.productId)|| '—' }) }}
+                                </span>
+                                }
+                                <span class="panel__count">{{ materialBalances().length }}</span>
+                            </div>
+                            <div class="table-scroll">
+                                <p-table #materialBalanceTable [value]="materialBalances()" [showGridlines]="true"
+                                         class="grid" [globalFilterFields]="filterFields.materialBalance"
+                                         (onFilter)="onFiltered('materialBalance', $event.filteredValue)"
+                                         [scrollable]="true" scrollHeight="flex">
+                                    <ng-template #header>
+                                        <tr>
+                                            <!-- <th class="col-code">{{ i18n.t('productionPlanMaterialBalance.calculation') }}</th> -->
+                                            <th class="col-warehouse">{{ i18n.t('productionPlanMaterialBalance.warehouse') }}</th>
+                                            <!-- <th class="col-product">{{ i18n.t('productionPlanMaterialBalance.product') }}</th> -->
+                                            <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialBalance.onHandQty') }}</th>
+                                            <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialBalance.reservedQty') }}</th>
+                                            <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialBalance.blockedQty') }}</th>
+                                            <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialBalance.availableQty') }}</th>
+                                            <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialBalance.incomingQty') }}</th>
+                                            <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialBalance.allocatedQty') }}</th>
+                                            <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialBalance.shortageQty') }}</th>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template #body let-row>
+                                        <tr class="row" [class.row--selected]="selectedMaterialBalance()?.id === row.id"
+                                            (click)="selectMaterialBalance(row)">
+                                            <!-- <td class="col-code">{{ calculationLabel(row.productionPlanCalculationId) || '—' }}</td> -->
+                                            <td class="col-warehouse">{{ warehouseLabel(row.warehouseId) || '—' }}</td>
+                                            <!-- <td class="col-product">{{ productLabel(row.productId) || '—' }}</td> -->
+                                            <td class="col-qty text-right">{{ row.onHandQty | number:'1.0-2' }}</td>
+                                            <td class="col-qty text-right">{{ row.reservedQty | number:'1.0-2' }}</td>
+                                            <td class="col-qty text-right">{{ row.blockedQty | number:'1.0-2' }}</td>
+                                            <td class="col-qty text-right">{{ row.availableQty | number:'1.0-2' }}</td>
+                                            <td class="col-qty text-right">{{ row.incomingQty | number:'1.0-2' }}</td>
+                                            <td class="col-qty text-right">{{ row.allocatedQty | number:'1.0-2' }}</td>
+                                            <td class="col-qty text-right">{{ row.shortageQty | number:'1.0-2' }}</td>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template #emptymessage>
+                                        <tr>
+                                            <td colspan="8">
+                                                <p class="empty">
+                                                    {{ selectedMaterial() ? i18n.t('productionPlanMaterialBalance.empty') :
+                                                    i18n.t('productionPlanMaterialBalance.emptyHint') }}
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
+                        </section>
+                    </ng-template>
+
+
+                </p-splitter>
+            </section>
+        </ng-template>
+    </p-splitter>
+</div>
+
+<p-dialog [header]="dialogTitle()" [visible]="dialogOpen()" (visibleChange)="dialogOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false" [style]="{ width: '64rem', maxWidth: '95vw' }">
+    <div class="form">
+        @if (formError()) {
+        <div class="form__error">{{ formError() }}</div>
+        }
+
+        <div class="field-row">
+            <div class="field">
+                <label for="ppm-calculationId">{{ i18n.t('productionPlanMaterial.calculation') }}</label>
+                <p-select id="ppm-calculationId" [options]="calculationOptions()" optionLabel="label" optionValue="value"
+                          [(ngModel)]="form.productionPlanCalculationId" [filter]="true" filterBy="label" [showClear]="true"
+                          appendTo="body" class="w-full" [placeholder]="i18n.t('productionPlanMaterial.calculation.unset')" />
+            </div>
+            <div class="field">
+                <label for="ppm-productId">
+                    {{ i18n.t('productionPlanMaterial.product') }}
+                    <span class="req">*</span>
+                </label>
+                <p-select id="ppm-productId" [options]="productOptions()" optionLabel="label" optionValue="value"
+                          [(ngModel)]="form.productId" (ngModelChange)="onProductChange($event)"
+                          [filter]="true" filterBy="label" [showClear]="false"
+                          appendTo="body" class="w-full" [placeholder]="i18n.t('productionPlanMaterial.product.unset')" />
+            </div>
+            <div class="field">
+                <label for="ppm-unitId">
+                    {{ i18n.t('productionPlanMaterial.unit') }}
+                    <span class="req">*</span>
+                </label>
+                <p-select id="ppm-unitId" [options]="unitOptions()" optionLabel="label" optionValue="value"
+                          [(ngModel)]="form.unitId" [filter]="true" filterBy="label" [showClear]="false"
+                          appendTo="body" class="w-full" [placeholder]="i18n.t('productionPlanMaterial.unit.unset')" />
+            </div>
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label for="ppm-requiredQty">{{ i18n.t('productionPlanMaterial.requiredQty') }}</label>
+                <p-inputnumber id="ppm-requiredQty" [(ngModel)]="form.requiredQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
+            </div>
+            <div class="field">
+                <label for="ppm-reservedQty">{{ i18n.t('productionPlanMaterial.reservedQty') }}</label>
+                <p-inputnumber id="ppm-reservedQty" [(ngModel)]="form.reservedQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
+            </div>
+            <div class="field">
+                <label for="ppm-onHandQty">{{ i18n.t('productionPlanMaterial.onHandQty') }}</label>
+                <p-inputnumber id="ppm-onHandQty" [(ngModel)]="form.onHandQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
+            </div>
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label for="ppm-blockedQty">{{ i18n.t('productionPlanMaterial.blockedQty') }}</label>
+                <p-inputnumber id="ppm-blockedQty" [(ngModel)]="form.blockedQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
+            </div>
+            <div class="field">
+                <label for="ppm-availableQty">{{ i18n.t('productionPlanMaterial.availableQty') }}</label>
+                <p-inputnumber id="ppm-availableQty" [(ngModel)]="form.availableQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
+            </div>
+            <div class="field">
+                <label for="ppm-incomingQty">{{ i18n.t('productionPlanMaterial.incomingQty') }}</label>
+                <p-inputnumber id="ppm-incomingQty" [(ngModel)]="form.incomingQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
+            </div>
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label for="ppm-shortageQty">{{ i18n.t('productionPlanMaterial.shortageQty') }}</label>
+                <p-inputnumber id="ppm-shortageQty" [(ngModel)]="form.shortageQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
+            </div>
+            <div class="field">
+                <label for="ppm-status">{{ i18n.t('productionPlanMaterial.status') }}</label>
+                <p-select id="ppm-status" [options]="materialStatusOptions()" optionLabel="label" optionValue="value"
+                          [(ngModel)]="form.status" [filter]="true" filterBy="label" [showClear]="false"
+                          appendTo="body" class="w-full" [placeholder]="i18n.t('productionPlanMaterial.status.unset')" />
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="ppm-remark">{{ i18n.t('productionPlanMaterial.remark') }}</label>
+            <textarea pTextarea id="ppm-remark" rows="2" [(ngModel)]="form.remark" class="w-full"></textarea>
+        </div>
+    </div>
+
+    <ng-template #footer>
+        <p-button [label]="i18n.t('common.cancel')" severity="secondary" [text]="true" (onClick)="dialogOpen.set(false)" />
+        <p-button [label]="i18n.t('common.save')" [loading]="saving()" (onClick)="save()" />
+    </ng-template>
+</p-dialog>
+
+<p-dialog [visible]="materialReserveOpen()" (visibleChange)="materialReserveOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false"
+          [style]="{ width: '100vw', height: '100vh', margin: '0' }"
+          [maximizable]="true"
+          [contentStyle]="{ height: 'calc(100vh - 65px)', padding: '0', display: 'flex', 'flex-direction': 'column', overflow: 'hidden' }">
+    @if (materialReserveOpen()) {
+    <app-production-plan-material-reservation [_productionPlanMaterialDto]="selectedMaterial()" (closeDialog)="materialReserveOpen.set(false)"></app-production-plan-material-reservation>
+    }
+</p-dialog>
+
+<p-confirmDialog />
+<p-toast />

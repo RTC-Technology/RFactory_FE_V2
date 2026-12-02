@@ -37,6 +37,19 @@ export interface InventoryTransactionDto {
     actionType?: number | null;
 }
 
+export interface InventoryReservationDto {
+    id: number;
+    productId?: number | null;
+    warehouseId?: number | null;
+    inventoryLotId?: number | null;
+    quantity?: number | null;
+    referenceType?: string | null;
+    referenceId?: number | null;
+    status?: string | null;
+}
+
+export type InventoryReservationRequest = Omit<InventoryReservationDto, 'id'>;
+
 export const INVENTORY_TRANSACTION_TYPES = [
     {
         labelKey: 'inventoryTransaction.transactionType.receipt',

@@ -891,6 +891,35 @@ export const routes: Routes = [
 					permissionMode: 'all',
 				},
 			},
+			//production-pla-material
+			{
+				path: 'production-plan-material',
+				loadComponent: () =>
+					import('./pages/production-plan-material/production-plan-material.component').then(m => m.ProductionPlanMaterialComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.productionPlanMaterial.view,
+						PERMISSIONS.productionPlanMaterialBalance.view,
+						PERMISSIONS.productionPlanMaterialSource.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+			//production-pla-material-Reservation
+			{
+				path: 'production-plan-material-reservation',
+				loadComponent: () =>
+					import('./pages/production-plan-material-reservation/production-plan-material-reservation.component').then(m => m.ProductionPlanMaterialReservationComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.productionPlanMaterialReservation.view,
+						PERMISSIONS.productionPlanMaterialReservationDetail.view,
+					],
+					permissionMode: 'all',
+				},
+			},
 
 			{
 				path: 'forbidden',

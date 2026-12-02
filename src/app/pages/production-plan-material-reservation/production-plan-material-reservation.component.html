@@ -1,0 +1,300 @@
+<!-- Toolbar shared by material reservation list -->
+<ng-template #toolbar let-kind="kind" let-perms="perms" let-canAdd="canAdd" let-hasSelection="hasSelection"
+             let-showReload="showReload">
+    <div class="toolbar">
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!canAdd"
+                (click)="openCreate()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="12" height="14" rx="1.5" />
+                <line x1="19" y1="9" x2="19" y2="17" />
+                <line x1="15" y1="13" x2="23" y2="13" />
+            </svg>
+            <span>{{ i18n.t('common.add') }}</span>
+        </button>
+        <button *appHasPermission="perms.edit" type="button" class="tool" [disabled]="!hasSelection"
+                (click)="openEdit()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 3h9l4 4v3" />
+                <path d="M4 3v18h13v-6" />
+                <path d="M20.5 12.5a1.6 1.6 0 0 1 2.3 2.3L18 19.5l-3 .8.8-3z" />
+            </svg>
+            <span>{{ i18n.t('common.edit') }}</span>
+        </button>
+        <button *appHasPermission="perms.delete" type="button" class="tool tool--danger" [disabled]="!hasSelection"
+                (click)="askDelete()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="6" y1="6" x2="18" y2="18" />
+                <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+            <span>{{ i18n.t('common.delete') }}</span>
+        </button>
+
+        @if (showReload) {
+        <span class="tool__sep"></span>
+        <button type="button" class="tool" [disabled]="loading()" (click)="reload()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="23 4 23 10 17 10" />
+                <polyline points="1 20 1 14 7 14" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>{{ i18n.t('common.reload') }}</span>
+        </button>
+        }
+
+        <input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
+               [attr.aria-label]="i18n.t('common.search')" (input)="applyFilter(kind, $any($event.target).value)" />
+    </div>
+</ng-template>
+
+<div class="page">
+    <p-splitter class="workspace__right" layout="vertical"
+                [panelSizes]="split.sizes('production-plan-material-reservation:split-y', [42, 58])"
+                [minSizes]="[20, 20]" [gutterSize]="6"
+                (onResizeEnd)="split.save('production-plan-material-reservation:split-y', $event.sizes)">
+
+        <ng-template #panel>
+            <section class="panel">
+                <div class="panel__head">
+                    <h2 class="panel__title">{{ i18n.t('productionPlanMaterialReservation.title') }}</h2>
+                    <span class="panel__count">{{ reservations().length }}</span>
+                </div>
+                <ng-container
+                    *ngTemplateOutlet="toolbar; context: { kind: 'reservation', perms: perms, canAdd: true, hasSelection: !!selectedReservation(), showReload: true }" />
+
+                <div class="table-scroll">
+                    <p-table #reservationTable [value]="reservations()" [showGridlines]="true"
+                             class="grid" [globalFilterFields]="filterFields.reservation"
+                             (onFilter)="onFiltered('reservation', $event.filteredValue)"
+                             [scrollable]="true" scrollHeight="flex"
+                             [selection]="selectedReservations()"
+                             (selectionChange)="selectedReservations.set($event)">
+                        <ng-template #header>
+                            <tr>
+                                <th style="width: 4rem"><p-tableHeaderCheckbox /></th>
+                                <th class="col-code">{{ i18n.t('productionPlanMaterialReservation.reservationNo') }}</th>
+                                <th class="col-code">{{ i18n.t('productionPlanMaterialReservation.calculationGroup') }}</th>
+                                <th class="col-date">{{ i18n.t('productionPlanMaterialReservation.reservationDate') }}</th>
+                                <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialReservation.totalRequestedQty') }}</th>
+                                <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialReservation.totalReservedQty') }}</th>
+                                <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialReservation.totalReleasedQty') }}</th>
+                                <th class="col-status">{{ i18n.t('productionPlanMaterialReservation.status') }}</th>
+                                <th class="col-remark">{{ i18n.t('productionPlanMaterialReservation.remark') }}</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-row>
+                            <tr class="row" [class.row--selected]="selectedReservation()?.id === row.id"
+                                (click)="selectReservation(row)" (dblclick)="openEdit()">
+                                <td>
+                                    <p-tableCheckbox [value]="row" />
+                                </td>
+                                <td class="col-code">{{ row.reservationNo || '—' }}</td>
+                                <td class="col-code">{{ calculationGroupLabel(row.calculationGroupId) || '—' }}</td>
+                                <td class="col-date">{{ (row.reservationDate | date) || '—' }}</td>
+                                <td class="col-qty text-right">{{ row.totalRequestedQty | number:'1.0-2' }}</td>
+                                <td class="col-qty text-right">{{ row.totalReservedQty | number:'1.0-2' }}</td>
+                                <td class="col-qty text-right">{{ row.totalReleasedQty | number:'1.0-2' }}</td>
+                                <td class="col-status">
+                                    @if (row.status) {
+                                    <p-tag [severity]="materialReservationStatusSeverity(row.status)?.severity"
+                                           [value]="reservationStatusLabel(row.status)" [rounded]="true" />
+                                    } @else {
+                                    <span class="muted">—</span>
+                                    }
+                                </td>
+                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                            </tr>
+                        </ng-template>
+                        <ng-template #emptymessage>
+                            <tr>
+                                <td colspan="9">
+                                    <p class="empty">{{ i18n.t('productionPlanMaterialReservation.empty') }}</p>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </section>
+        </ng-template>
+
+        <ng-template #panel>
+            <section class="panel">
+                <div class="panel__head">
+                    <h2 class="panel__title">{{ i18n.t('productionPlanMaterialReservationDetail.title') }}</h2>
+                    @if (selectedReservation(); as r) {
+                    <span class="panel__scope">
+                        {{ i18n.t('productionPlanMaterialReservationDetail.scopeOf', { name: r.reservationNo || '—' }) }}
+                    </span>
+                    <span class="panel__count">{{ reservationDetails().length }}</span>
+                    }
+                </div>
+
+                <div class="table-scroll">
+                    <p-table #detailTable [value]="reservationDetails()" [showGridlines]="true"
+                             class="grid" [globalFilterFields]="filterFields.reservationDetail"
+                             (onFilter)="onFiltered('reservationDetail', $event.filteredValue)"
+                             [scrollable]="true" scrollHeight="flex">
+                        <ng-template #header>
+                            <tr>
+                                <th class="col-product">{{ i18n.t('productionPlanMaterialReservationDetail.product') }}</th>
+                                <th class="col-warehouse">{{ i18n.t('productionPlanMaterialReservationDetail.warehouse') }}</th>
+                                <th class="col-code">{{ i18n.t('productionPlanMaterialReservationDetail.inventoryLot') }}</th>
+                                <th class="col-code">{{ i18n.t('productionPlanMaterialReservationDetail.inventoryReservation') }}</th>
+                                <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialReservationDetail.requestedQty') }}</th>
+                                <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialReservationDetail.reservedQty') }}</th>
+                                <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialReservationDetail.releasedQty') }}</th>
+                                <th class="col-qty text-right">{{ i18n.t('productionPlanMaterialReservationDetail.activeReservedQty') }}</th>
+                                <th class="col-status">{{ i18n.t('productionPlanMaterialReservationDetail.status') }}</th>
+                                <th class="col-remark">{{ i18n.t('productionPlanMaterialReservationDetail.remark') }}</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-row>
+                            <tr class="row" [class.row--selected]="selectedDetail()?.id === row.id"
+                                (click)="selectDetail(row)" (dblclick)="openEdit()">
+                                <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
+                                <td class="col-warehouse">{{ warehouseLabel(row.warehouseId) || '—' }}</td>
+                                <td class="col-code">{{ inventoryLotLabel(row.inventoryLotId) || '—' }}</td>
+                                <td class="col-code">{{ inventoryReservationLabel(row.inventoryReservationId) || '—' }}</td>
+                                <td class="col-qty text-right">{{ row.requestedQty | number:'1.0-2' }}</td>
+                                <td class="col-qty text-right">{{ row.reservedQty | number:'1.0-2' }}</td>
+                                <td class="col-qty text-right">{{ row.releasedQty | number:'1.0-2' }}</td>
+                                <td class="col-qty text-right">{{ (row.activeReservedQty ?? 0) | number:'1.0-2' }}</td>
+                                <td class="col-status">
+                                    @if (row.status) {
+                                    <p-tag [severity]="materialReservationDetailStatusSeverity(row.status)?.severity"
+                                           [value]="reservationDetailStatusLabel(row.status)" [rounded]="true" />
+                                    } @else {
+                                    <span class="muted">—</span>
+                                    }
+                                </td>
+                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                            </tr>
+                        </ng-template>
+                        <ng-template #emptymessage>
+                            <tr>
+                                <td colspan="10">
+                                    <p class="empty">
+                                        {{ selectedReservation() ? i18n.t('productionPlanMaterialReservationDetail.empty') :
+                                        i18n.t('productionPlanMaterialReservationDetail.emptyHint') }}
+                                    </p>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </section>
+        </ng-template>
+    </p-splitter>
+</div>
+
+<p-dialog [header]="dialogTitle()" [visible]="dialogOpen()" (visibleChange)="dialogOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false" [style]="{ width: '80vw', maxWidth: '95vw' }">
+    <div class="form">
+        @if (formError()) {
+        <div class="form__error">{{ formError() }}</div>
+        }
+
+        <div class="field-row">
+            <div class="field">
+                <label for="pmr-reservationNo">
+                    {{ i18n.t('productionPlanMaterialReservation.reservationNo') }}
+                    <span class="req">*</span>
+                </label>
+                <input pInputText id="pmr-reservationNo" name="reservationNo" [(ngModel)]="form.reservationNo" autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="pmr-calculationGroupId">
+                    {{ i18n.t('productionPlanMaterialReservation.calculationGroup') }}
+                    <span class="req">*</span>
+                </label>
+                <p-select id="pmr-calculationGroupId" [options]="calculationGroupOptions()" optionLabel="label" optionValue="value"
+                          [(ngModel)]="form.calculationGroupId" [filter]="true" filterBy="label" [showClear]="false"
+                          appendTo="body" class="w-full"
+                          [placeholder]="i18n.t('productionPlanMaterialReservation.calculationGroup.unset')" />
+            </div>
+            <div class="field">
+                <label for="pmr-reservationDate">
+                    {{ i18n.t('productionPlanMaterialReservation.reservationDate') }}
+                    <span class="req">*</span>
+                </label>
+                <input pInputText id="pmr-reservationDate" type="date" [(ngModel)]="form.reservationDate" />
+            </div>
+            <div class="field">
+                <label for="pmr-status">{{ i18n.t('productionPlanMaterialReservation.status') }}</label>
+                <p-select id="pmr-status" [options]="reservationStatusOptions()" optionLabel="label" optionValue="value"
+                          [(ngModel)]="form.status" [filter]="true" filterBy="label" [showClear]="false"
+                          appendTo="body" class="w-full"
+                          [placeholder]="i18n.t('productionPlanMaterialReservation.status.unset')" />
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="pmr-remark">{{ i18n.t('productionPlanMaterialReservation.remark') }}</label>
+            <textarea pTextarea id="pmr-remark" rows="2" [(ngModel)]="form.remark" class="w-full"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between mt-2 mb-1">
+            <h3 class="text-sm font-semibold m-0">{{ i18n.t('productionPlanMaterialReservationDetail.title') }}</h3>
+            <p-button [label]="i18n.t('productionPlanMaterialReservationDetail.addLine')" icon="pi pi-plus"
+                      size="small" [outlined]="true" (onClick)="addDetailRow()" />
+        </div>
+
+        <p-table [value]="detailRows()" [showGridlines]="true" class="grid grid--edit">
+            <ng-template #header>
+                <tr>
+                    <th>{{ i18n.t('productionPlanMaterialReservationDetail.material') }}</th>
+                    <th>{{ i18n.t('productionPlanMaterialReservationDetail.warehouse') }}</th>
+                    <th>{{ i18n.t('productionPlanMaterialReservationDetail.requestedQty') }}</th>
+                    <th>{{ i18n.t('productionPlanMaterialReservationDetail.reservedQty') }}</th>
+                    <th>{{ i18n.t('productionPlanMaterialReservationDetail.releasedQty') }}</th>
+                    <th>{{ i18n.t('productionPlanMaterialReservationDetail.status') }}</th>
+                    <th style="width: 4rem"></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-row>
+                <tr>
+                    <td>
+                        <p-select [options]="materialOptions()" optionLabel="label" optionValue="value"
+                                  [(ngModel)]="row.productionPlanMaterialId" (ngModelChange)="onMaterialChange($event, row)"
+                                  [filter]="true" filterBy="label" appendTo="body" class="w-full" />
+                    </td>
+                    <td>
+                        <p-select [options]="warehouseOptions()" optionLabel="label" optionValue="value"
+                                  [(ngModel)]="row.warehouseId" [filter]="true" filterBy="label" appendTo="body" class="w-full" />
+                    </td>
+                    <td>
+                        <p-inputnumber [(ngModel)]="row.requestedQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
+                    </td>
+                    <td>
+                        <p-inputnumber [(ngModel)]="row.reservedQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
+                    </td>
+                    <td>
+                        <p-inputnumber [(ngModel)]="row.releasedQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
+                    </td>
+                    <td>
+                        <p-select [options]="reservationDetailStatusOptions()" optionLabel="label" optionValue="value"
+                                  [(ngModel)]="row.status" appendTo="body" class="w-full" />
+                    </td>
+                    <td class="text-center">
+                        <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small"
+                                  (onClick)="removeDetailRow(row)" />
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="7">
+                        <p class="empty">{{ i18n.t('productionPlanMaterialReservationDetail.emptyLine') }}</p>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+
+    <ng-template #footer>
+        <p-button [label]="i18n.t('common.cancel')" severity="secondary" [text]="true" (onClick)="dialogOpen.set(false)" />
+        <p-button [label]="i18n.t('common.save')" [loading]="saving()" (onClick)="save()" />
+    </ng-template>
+</p-dialog>
+
+<p-confirmDialog />
+<p-toast />
