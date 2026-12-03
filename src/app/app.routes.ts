@@ -308,6 +308,21 @@ export const routes: Routes = [
 				},
 			},
 
+			//purchase-request
+			{
+				path: 'purchase-request',
+				loadComponent: () =>
+					import('./pages/purchase-request/purchase-request.component').then(m => m.PurchaseRequestComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.purchaseRequest.view,
+						PERMISSIONS.purchaseRequestDetail.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+
 			//production-orders
 			{
 				path: 'production-orders',

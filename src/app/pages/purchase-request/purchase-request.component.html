@@ -1,0 +1,530 @@
+<!-- Toolbar shared by every CRUD list: the purchase request list and detail lines. -->
+<ng-template #toolbar let-kind="kind" let-perms="perms" let-canAdd="canAdd" let-hasSelection="hasSelection"
+             let-showReload="showReload">
+    <div class="toolbar">
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!canAdd"
+                (click)="openCreate()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="12" height="14" rx="1.5" />
+                <line x1="19" y1="9" x2="19" y2="17" />
+                <line x1="15" y1="13" x2="23" y2="13" />
+            </svg>
+            <span>{{ i18n.t('common.add') }}</span>
+        </button>
+        <button *appHasPermission="perms.edit" type="button" class="tool" [disabled]="!hasSelection"
+                (click)="openEdit()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 3h9l4 4v3" />
+                <path d="M4 3v18h13v-6" />
+                <path d="M20.5 12.5a1.6 1.6 0 0 1 2.3 2.3L18 19.5l-3 .8.8-3z" />
+            </svg>
+            <span>{{ i18n.t('common.edit') }}</span>
+        </button>
+        <button *appHasPermission="perms.delete" type="button" class="tool tool--danger" [disabled]="!hasSelection"
+                (click)="askDelete()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="6" y1="6" x2="18" y2="18" />
+                <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+            <span>{{ i18n.t('common.delete') }}</span>
+        </button>
+
+        @if (showReload) {
+        <span class="tool__sep"></span>
+        <button type="button" class="tool" [disabled]="loading()" (click)="reload()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="23 4 23 10 17 10" />
+                <polyline points="1 20 1 14 7 14" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>{{ i18n.t('common.reload') }}</span>
+        </button>
+        }
+
+        <span class="tool__sep"></span>
+        <button type="button" class="tool" [disabled]="!hasSelection || loading()" (click)="changeStatus(2)">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 2 11 13" />
+                <path d="m22 2-7 20-4-9-9-4Z" />
+            </svg>
+            <span>{{ i18n.t('purchaseRequest.status.submitted') }}</span>
+        </button>
+
+        <button type="button" class="tool" [disabled]="!hasSelection || loading()" (click)="changeStatus(3)">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <path d="m9 11 3 3L22 4" />
+            </svg>
+            <span>{{ i18n.t('purchaseRequest.status.approved') }}</span>
+        </button>
+
+        <button type="button" class="tool" [disabled]="!hasSelection || loading()" (click)="changeStatus(7)">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="m15 9-6 6" />
+                <path d="m9 9 6 6" />
+            </svg>
+            <span>{{ i18n.t('purchaseRequest.status.cancelled') }}</span>
+        </button>
+
+        <span class="tool__sep"></span>
+        <button type="button" class="tool" [disabled]="!hasSelection || loading()" (click)="openPurchaseOrder()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span>{{ i18n.t('purchaseOrder.title') }}</span>
+        </button>
+
+        <input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
+               [attr.aria-label]="i18n.t('common.search')" (input)="applyFilter(kind, $any($event.target).value)" />
+    </div>
+</ng-template>
+
+<div class="page">
+    <p-splitter class="workspace__right" layout="vertical" [panelSizes]="split.sizes('product:split-y', [42,58])"
+                [minSizes]="[20, 20]" [gutterSize]="6" (onResizeEnd)="split.save('product:split-y', $event.sizes)">
+
+        <ng-template #panel>
+            <section class="panel">
+                <div class="panel__head">
+                    <h2 class="panel__title">{{ i18n.t('purchaseRequest.title') }}</h2>
+                    <span class="panel__count">{{ purchaseRequests().length }}</span>
+                </div>
+                <ng-container
+                              *ngTemplateOutlet="toolbar; context: { kind: 'purchaseRequest', perms: perms.purchaseRequest, canAdd: true, hasSelection: !!selectedRequest(), showReload: true }" />
+
+                <div class="table-scroll">
+                    <p-table #requestTable [value]="purchaseRequests()" [showGridlines]="true" dataKey="id"
+                             class="grid" [globalFilterFields]="filterFields.purchaseRequest"
+                             (onFilter)="onFiltered('purchaseRequest', $event.filteredValue)"
+                             [scrollable]="true" scrollHeight="flex"
+                             rowGroupMode="subheader" groupRowsBy="factoryId"
+                             [selection]="selectedRequests()"
+                             (selectionChange)="onRequestSelectionChange($event)">
+                        <ng-template #header>
+                            <tr>
+                                <th class="col-check"><p-tableHeaderCheckbox /></th>
+                                <th class="col-code">{{ i18n.t('purchaseRequest.requestNo') }}</th>
+                                <th class="col-code">{{ i18n.t('purchaseRequest.calculationGroup') }}</th>
+                                <th class="col-planDate">{{ i18n.t('purchaseRequest.requestDate') }}</th>
+                                <th class="col-startDate">{{ i18n.t('purchaseRequest.requiredDate') }}</th>
+                                <th class="col-priority">{{ i18n.t('purchaseRequest.priority') }}</th>
+                                <th class="col-status">{{ i18n.t('purchaseRequest.status') }}</th>
+                                <th class="col-description">{{ i18n.t('purchaseRequest.description') }}</th>
+                                <th class="col-remark">{{ i18n.t('purchaseRequest.note') }}</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #groupheader let-row let-expanded="expanded">
+                            <tr pRowGroupHeader>
+                                <td colspan="9">
+                                    <button
+                                            type="button"
+                                            pButton
+                                            pRipple
+                                            [pRowToggler]="row"
+                                            text
+                                            rounded
+                                            plain
+                                            class="mr-2"
+                                            [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'">
+                                    </button>
+                                    <span class="font-bold"> {{i18n.t('plant.factory')}}: {{ factoryLabel(row.factoryId) || '—' }}</span>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template #expandedrow let-row>
+                            <tr class="row" [class.row--selected]="selectedRequest()?.id === row.id"
+                                (click)="selectRequest(row)" (dblclick)="openEdit()">
+                                <td class="col-check"><p-tableCheckbox [value]="row" /></td>
+                                <td class="col-code">{{ row.requestNo || '—' }}</td>
+                                <td class="col-code">{{ calculationLabel(row.calculationGroupId) || '—' }}</td>
+                                <td class="col-planDate">{{ (row.requestDate | date) || '—' }}</td>
+                                <td class="col-startDate">{{ (row.requiredDate | date) || '—' }}</td>
+                                <td class="col-priority">
+                                    @if (row.priority) {
+                                    <p-tag [severity]="prioritySeverity(row.priority)?.severity" [value]="priorityLabel(row.priority)" [rounded]="true" />
+                                    } @else {
+                                    <span class="muted">—</span>
+                                    }
+                                </td>
+                                <td class="col-status">
+                                    @if (row.status) {
+                                    <p-tag [severity]="statusSeverity(row.status)?.severity" [value]="statusLabel(row.status)" [rounded]="true" />
+                                    } @else {
+                                    <span class="muted">—</span>
+                                    }
+                                </td>
+                                <td class="col-description">
+                                    <span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span>
+                                </td>
+                                <td class="col-remark">
+                                    <span class="cell-clamp" [title]="row.note || ''">{{ row.note || '—' }}</span>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template #emptymessage>
+                            <tr>
+                                <td colspan="9">
+                                    <p class="empty">
+                                        {{ selectedRequest() ? i18n.t('purchaseRequest.empty') :
+                                        i18n.t('purchaseRequest.emptyHint') }}
+                                    </p>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </section>
+        </ng-template>
+
+        <ng-template #panel>
+            <section class="panel">
+                <div class="panel__head">
+                    <h2 class="panel__title">{{ i18n.t('purchaseRequestDetail.title') }}</h2>
+                    @if (selectedRequest(); as p) {
+                    <span class="panel__scope">
+                        {{ i18n.t('purchaseRequestDetail.scopeOf', { name: p.requestNo || '—' }) }}
+                    </span>
+                    }
+                    <span class="panel__count">{{ purchaseRequestDetails().length }}</span>
+                </div>
+                <div class="table-scroll">
+                    <p-table #detailTable [value]="purchaseRequestDetails()" dataKey="id" [showGridlines]="true"
+                             class="grid" [globalFilterFields]="filterFields.purchaseRequestDetail"
+                             (onFilter)="onFiltered('purchaseRequestDetail', $event.filteredValue)"
+                             [scrollable]="true" scrollHeight="flex"
+                             [selection]="selectedDetails()"
+                             (selectionChange)="onDetailSelectionChange($event)">
+                        <ng-template #header>
+                            <tr>
+                                <th class="col-check"><p-tableHeaderCheckbox /></th>
+                                <th class="col-product">{{ i18n.t('purchaseRequestDetail.planMaterial') }}</th>
+                                <th class="col-product">{{ i18n.t('purchaseRequestDetail.product') }}</th>
+                                <th class="col-unit">{{ i18n.t('purchaseRequestDetail.unit') }}</th>
+                                <th class="col-num">{{ i18n.t('purchaseRequestDetail.requiredQty') }}</th>
+                                <th class="col-num">{{ i18n.t('purchaseRequestDetail.reservedQty') }}</th>
+                                <th class="col-num">{{ i18n.t('purchaseRequestDetail.requestedQty') }}</th>
+                                <th class="col-num">{{ i18n.t('purchaseRequestDetail.orderedQty') }}</th>
+                                <th class="col-num">{{ i18n.t('purchaseRequestDetail.receivedQty') }}</th>
+                                <th class="col-num">{{ i18n.t('purchaseRequestDetail.cancelledQty') }}</th>
+                                <th class="col-startDate">{{ i18n.t('purchaseRequestDetail.requiredDate') }}</th>
+                                <th class="col-remark">{{ i18n.t('purchaseRequestDetail.note') }}</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-row>
+                            <tr class="row" [class.row--selected]="selectedDetail()?.id === row.id"
+                                (click)="selectDetail(row)" (dblclick)="openEdit()">
+                                <td class="col-check"><p-tableCheckbox [value]="row" /></td>
+                                <td class="col-product">{{ planMaterialLabel(row.productionPlanMaterialId) || '—' }}</td>
+                                <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
+                                <td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
+                                <td class="col-num text-right">{{ row.requiredQty != null ? (row.requiredQty | number:'1.0-2') : 0 }}</td>
+                                <td class="col-num text-right">{{ row.reservedQty != null ? (row.reservedQty | number:'1.0-2') : 0 }}</td>
+                                <td class="col-num text-right">{{ row.requestedQty != null ? (row.requestedQty | number:'1.0-2') : 0 }}</td>
+                                <td class="col-num text-right">{{ row.orderedQty != null ? (row.orderedQty | number:'1.0-2') : 0 }}</td>
+                                <td class="col-num text-right">{{ row.receivedQty != null ? (row.receivedQty | number:'1.0-2') : 0 }}</td>
+                                <td class="col-num text-right">{{ row.cancelledQty != null ? (row.cancelledQty | number:'1.0-2') : 0 }}</td>
+                                <td class="col-startDate">{{ (row.requiredDate | date) || '—' }}</td>
+                                <td class="col-remark">
+                                    <span class="cell-clamp" [title]="row.note || ''">{{ row.note || '—' }}</span>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template #emptymessage>
+                            <tr>
+                                <td colspan="11">
+                                    <p class="empty">
+                                        {{ selectedRequest() ? i18n.t('purchaseRequestDetail.empty') :
+                                        i18n.t('purchaseRequestDetail.emptyHint') }}
+                                    </p>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </section>
+        </ng-template>
+    </p-splitter>
+</div>
+
+<p-dialog [header]="dialogTitle()" [visible]="dialogOpen()" (visibleChange)="dialogOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false" [style]="{ width: '90vw', height: '90vh' }">
+
+    <div class="form">
+        @if (formError()) {
+        <div class="form__error">{{ formError() }}</div>
+        }
+
+        <p-tabs [value]="0">
+            <p-tablist>
+                @for (tab of tabs; track tab.value) {
+                <p-tab [value]="tab.value">{{ tab.title }}</p-tab>
+                }
+            </p-tablist>
+            <p-tabpanels>
+                @for (tab of tabs; track tab.value) {
+                <p-tabpanel [value]="tab.value">
+                    <div class="form">
+                        @if (formError()) {
+                        <div class="form__error">{{ formError() }}</div>
+                        }
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="pr-requestNo">
+                                    {{ i18n.t('purchaseRequest.requestNo') }}
+                                    <span class="req">*</span>
+                                </label>
+                                <input pInputText id="pr-requestNo" name="requestNo" [(ngModel)]="tab.content.requestNo" autocomplete="off" [disabled]="true" />
+                            </div>
+                            <div class="field">
+                                <label for="pr-calculationGroupId">{{ i18n.t('purchaseRequest.calculationGroup') }}</label>
+                                <p-select inputId="pr-calculationGroupId" [options]="calculationOptions()" optionLabel="label" optionValue="value"
+                                          [(ngModel)]="tab.content.calculationGroupId" [filter]="true" filterBy="label" [showClear]="true"
+                                          appendTo="body" class="w-full" [placeholder]="i18n.t('purchaseRequest.calculationGroup.unset')" />
+                            </div>
+                            <div class="field">
+                                <label for="pr-factoryId">{{ i18n.t('purchaseRequest.factory') }}</label>
+                                <p-select inputId="pr-factoryId" [options]="factoryOptions()" optionLabel="label" optionValue="value"
+                                          [(ngModel)]="tab.content.factoryId" [filter]="true" filterBy="label" [showClear]="true"
+                                          appendTo="body" class="w-full" [placeholder]="i18n.t('purchaseRequest.factory.unset')" />
+                            </div>
+                        </div>
+
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="pr-requestDate">
+                                    {{ i18n.t('purchaseRequest.requestDate') }}
+                                    <span class="req">*</span>
+                                </label>
+                                <input pInputText id="pr-requestDate" type="date" name="requestDate" [(ngModel)]="tab.content.requestDate" autocomplete="off" />
+                            </div>
+                            <div class="field">
+                                <label for="pr-requiredDate">{{ i18n.t('purchaseRequest.requiredDate') }}</label>
+                                <input pInputText id="pr-requiredDate" type="date" name="requiredDate" [(ngModel)]="tab.content.requiredDate" autocomplete="off" />
+                            </div>
+                            <div class="field">
+                                <label for="pr-priority">{{ i18n.t('purchaseRequest.priority') }}</label>
+                                <p-select inputId="pr-priority" [options]="priorityOptions()" optionLabel="label" optionValue="value"
+                                          [(ngModel)]="tab.content.priority" [filter]="true" filterBy="label" [showClear]="true"
+                                          appendTo="body" class="w-full" [placeholder]="i18n.t('purchaseRequest.priority.unset')" />
+                            </div>
+                            <div class="field">
+                                <label for="pr-status">{{ i18n.t('purchaseRequest.status') }}</label>
+                                <p-select inputId="pr-status" [options]="statusOptions()" optionLabel="label" optionValue="value"
+                                          [(ngModel)]="tab.content.status" [filter]="true" filterBy="label" [showClear]="true"
+                                          appendTo="body" class="w-full" [placeholder]="i18n.t('purchaseRequest.status.unset')" />
+                            </div>
+                        </div>
+
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="pr-description">{{ i18n.t('purchaseRequest.description') }}</label>
+                                <textarea pInputTextarea id="pr-description" name="description" [(ngModel)]="tab.content.description" autocomplete="off" [rows]="2"></textarea>
+                            </div>
+                            <div class="field">
+                                <label for="pr-note">{{ i18n.t('purchaseRequest.note') }}</label>
+                                <textarea pInputTextarea id="pr-note" name="note" [(ngModel)]="tab.content.note" autocomplete="off" [rows]="2"></textarea>
+                            </div>
+                        </div>
+
+                        <section class="panel lines">
+                            <div class="panel__head">
+                                <h2 class="panel__title">{{ i18n.t('productionRequestItem.title') }}</h2>
+                                <span class="panel__scope">
+                                    {{ i18n.t('productionRequestItem.lineCount', { count: tab.content.purchaseRequestDetails.length || 0 }) }}
+                                </span>
+                                <button type="button" class="lines__add" (click)="addDetailRow(tab)">
+                                    <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="1.8">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    <span>{{ i18n.t('productionRequestItem.addLine') }}</span>
+                                </button>
+                            </div>
+
+                            <div class="lines__scroll">
+                                <p-table [value]="tab.content.purchaseRequestDetails"
+                                         [showGridlines]="true"
+                                         class="grid grid--edit"
+                                         scrollable="true"
+                                         scrollHeight="flex">
+                                    <ng-template #header>
+                                        <tr>
+                                            <th class="col-idx">#</th>
+                                            <th class="col-product">{{ i18n.t('purchaseRequestDetail.planMaterial') }}</th>
+                                            <th class="col-product">{{ i18n.t('purchaseRequestDetail.product') }}</th>
+                                            <th class="col-unit">{{ i18n.t('purchaseRequestDetail.unit') }}</th>
+                                            <th class="col-num">{{ i18n.t('purchaseRequestDetail.requiredQty') }}</th>
+                                            <th class="col-num">{{ i18n.t('purchaseRequestDetail.reservedQty') }}</th>
+                                            <th class="col-num">{{ i18n.t('purchaseRequestDetail.requestedQty') }}</th>
+                                            <th class="col-num">{{ i18n.t('purchaseRequestDetail.orderedQty') }}</th>
+                                            <th class="col-num">{{ i18n.t('purchaseRequestDetail.receivedQty') }}</th>
+                                            <th class="col-num">{{ i18n.t('purchaseRequestDetail.cancelledQty') }}</th>
+                                            <th class="col-startDate">{{ i18n.t('purchaseRequestDetail.requiredDate') }}</th>
+                                            <th class="col-remark">{{ i18n.t('purchaseRequestDetail.note') }}</th>
+                                            <th class="col-act">{{ i18n.t('common.actions') }}</th>
+                                        </tr>
+                                    </ng-template>
+
+                                    <ng-template #body let-row let-i="rowIndex">
+                                        <tr class="row row--edit">
+                                            <td class="col-idx">{{ i + 1 }}</td>
+                                            <td class="col-product">
+                                                <p-select [options]="planMaterialOptions(tab?.content?.calculationGroupId)"
+                                                          optionLabel="label" optionValue="value" class="w-full"
+                                                          [(ngModel)]="row.productionPlanMaterialId"
+                                                          (ngModelChange)="onProductionPlanMaterialChange($event, row)"
+                                                          [filter]="true"
+                                                          filterBy="label"
+                                                          [showClear]="true"
+                                                          appendTo="body"
+                                                          [placeholder]="i18n.t('purchaseRequestDetail.planMaterial')" />
+                                            </td>
+                                            <td class="col-product">
+                                                <p-select [options]="productOptions()"
+                                                          optionLabel="label"
+                                                          optionValue="value"
+                                                          [(ngModel)]="row.productId"
+                                                          (ngModelChange)="onProductChange($event, row)"
+                                                          [filter]="true"
+                                                          filterBy="label"
+                                                          [placeholder]="i18n.t('productionPlanDetail.product.unset')"
+                                                          appendTo="body"
+                                                          class="w-full">
+                                                    <ng-template #header>
+                                                        <div class="picker-row picker-row--head">
+                                                            <span class="picker-cell">{{ i18n.t('product.code') }}</span>
+                                                            <span class="picker-cell">{{ i18n.t('product.name') }}</span>
+                                                            <span class="picker-cell picker-cell--center">{{ i18n.t('product.unit') }}</span>
+                                                            <span class="picker-cell">{{ i18n.t('product.drawingNo') }}</span>
+                                                            <span class="picker-cell picker-cell--center">{{ i18n.t('common.status') }}</span>
+                                                        </div>
+                                                    </ng-template>
+
+                                                    <ng-template #item let-opt>
+                                                        <div class="picker-row">
+                                                            <span class="picker-cell picker-cell--code">{{ opt.code }}</span>
+                                                            <span class="picker-cell" [title]="opt.name">{{ opt.name }}</span>
+                                                            <span class="picker-cell picker-cell--center">{{ opt.unit || '—' }}</span>
+                                                            <span class="picker-cell picker-cell--muted" [title]="opt.drawingNo">
+                                                                {{ opt.drawingNo || '—' }}
+                                                            </span>
+                                                            <span class="picker-cell picker-cell--center">
+                                                                @if (opt.statusLabel) {
+                                                                <p-tag [severity]="opt.statusSeverity" [value]="opt.statusLabel"
+                                                                       [rounded]="true" />
+                                                                } @else {
+                                                                <span class="picker-cell--muted">—</span>
+                                                                }
+                                                            </span>
+                                                        </div>
+                                                    </ng-template>
+                                                </p-select>
+                                            </td>
+                                            <td class="col-unit">
+                                                <p-select [options]="unitOptions()"
+                                                          optionLabel="label" optionValue="value" class="w-full"
+                                                          [(ngModel)]="row.unitId"
+                                                          [filter]="true"
+                                                          filterBy="label"
+                                                          appendTo="body"
+                                                          [placeholder]="i18n.t('productionPlanDetail.unit.unset')" />
+                                            </td>
+                                            <td class="col-num">
+                                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                                               [(ngModel)]="row.requiredQty" mode="decimal" [showButtons]="true"
+                                                               [min]="0" [max]="999999999999.99" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
+                                            </td>
+                                            <td class="col-num">
+                                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                                               [(ngModel)]="row.reservedQty" mode="decimal" [showButtons]="true"
+                                                               [min]="0" [max]="999999999999.99" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
+                                            </td>
+                                            <td class="col-num">
+                                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                                               [(ngModel)]="row.requestedQty" mode="decimal" [showButtons]="true"
+                                                               [min]="0" [max]="999999999999.99" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
+                                            </td>
+                                            <td class="col-num">
+                                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                                               [(ngModel)]="row.orderedQty" mode="decimal" [showButtons]="true"
+                                                               [min]="0" [max]="999999999999.99" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
+                                            </td>
+                                            <td class="col-num">
+                                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                                               [(ngModel)]="row.receivedQty" mode="decimal" [showButtons]="true"
+                                                               [min]="0" [max]="999999999999.99" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
+                                            </td>
+                                            <td class="col-num">
+                                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                                               [(ngModel)]="row.cancelledQty" mode="decimal" [showButtons]="true"
+                                                               [min]="0" [max]="999999999999.99" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
+                                            </td>
+                                            <td class="col-startDate">
+                                                <input pInputText class="cell-input w-full" type="date" name="requiredDate" [(ngModel)]="row.requiredDate" autocomplete="off" />
+                                            </td>
+                                            <td class="col-remark">
+                                                <textarea pInputTextarea name="note" class="w-full" [(ngModel)]="row.note" autocomplete="off"
+                                                          [rows]="2"></textarea>
+                                            </td>
+                                            <td class="col-act">
+                                                <button type="button"
+                                                        class="row-del"
+                                                        [title]="i18n.t('purchaseRequestDetail.removeLine')"
+                                                        [attr.aria-label]="i18n.t('purchaseRequestDetail.removeLine')"
+                                                        (click)="removeDetailRow(tab, row)">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                                    </svg>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+
+                                    <ng-template #emptymessage>
+                                        <tr>
+                                            <td colspan="14">
+                                                <p class="empty">{{ i18n.t('productionRequestItem.emptyLine') }}</p>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
+                        </section>
+                    </div>
+                </p-tabpanel>
+                }
+            </p-tabpanels>
+        </p-tabs>
+    </div>
+
+    <ng-template #footer>
+        <button pButton type="button" severity="secondary" text [disabled]="saving()" (click)="dialogOpen.set(false)">
+            <span pButtonLabel>{{ i18n.t('common.cancel') }}</span>
+        </button>
+        <button pButton type="button" [disabled]="saving()" (click)="save()">
+            <span pButtonLabel>{{ saving() ? i18n.t('common.saving') : i18n.t('common.save') }}</span>
+        </button>
+    </ng-template>
+</p-dialog>
+
+<p-dialog [visible]="purchaseOrderOpen()" (visibleChange)="purchaseOrderOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false"
+          [style]="{ width: '100vw', height: '100vh', margin: '0' }"
+          [maximizable]="true"
+          [contentStyle]="{ height: 'calc(100vh - 65px)', padding: '0', display: 'flex', 'flex-direction': 'column', overflow: 'hidden' }">
+    @if (purchaseOrderOpen()) {
+    <app-purchase-order [_purchaseRequestDtos]="selectedRequests()" (closeDialog)="purchaseOrderOpen.set(false)"></app-purchase-order>
+    }
+</p-dialog>
+
+<p-confirmDialog />
+<p-toast position="top-right" />

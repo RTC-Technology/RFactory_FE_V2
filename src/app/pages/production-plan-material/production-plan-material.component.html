@@ -53,10 +53,25 @@
         <span class="tool__sep"></span>
         <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!hasSelection"
                 (click)="openMaterialReserve()">
-            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <polygon points="6 3 20 12 6 21 6 3" />
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                <path d="m3.3 7 8.7 5 8.7-5" />
+                <path d="M12 22V12" />
             </svg>
             <span>{{ i18n.t('productionPlanMaterialReservation.title') }}</span>
+        </button>
+
+        <span class="tool__sep"></span>
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!hasSelection"
+                (click)="openPurchaseRequest()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="21" r="1" />
+                <circle cx="19" cy="21" r="1" />
+                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+            </svg>
+            <span>{{ i18n.t('purchaseRequest.title') }}</span>
         </button>
 
         <input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
@@ -93,7 +108,7 @@
                         <ng-template #header>
                             <tr>
                                 <th style="width: 4rem"><p-tableHeaderCheckbox /></th>
-                                <th class="col-code">{{ i18n.t('productionPlanMaterial.calculation') }}</th>
+                                <!-- <th class="col-code">{{ i18n.t('productionPlanMaterial.calculation') }}</th> -->
                                 <th class="col-product">{{ i18n.t('productionPlanMaterial.product') }}</th>
                                 <th class="col-unit">{{ i18n.t('productionPlanMaterial.unit') }}</th>
                                 <th class="col-qty text-right">{{ i18n.t('productionPlanMaterial.requiredQty') }}</th>
@@ -109,7 +124,7 @@
                         </ng-template>
                         <ng-template #groupheader let-row let-expanded="expanded">
                             <tr pRowGroupHeader>
-                                <td colspan="13">
+                                <td colspan="12">
                                     <button
                                             type="button"
                                             pButton
@@ -132,7 +147,7 @@
                                 <td>
                                     <p-tableCheckbox [value]="row" />
                                 </td>
-                                <td class="col-code">{{ calculationLabel(row.productionPlanCalculationId) || '—' }}</td>
+                                <!-- <td class="col-code">{{ calculationLabel(row.productionPlanCalculationId) || '—' }}</td> -->
                                 <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
                                 <td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
                                 <td class="col-qty text-right">{{ row.requiredQty | number:'1.0-2' }}</td>
@@ -154,7 +169,7 @@
                         </ng-template>
                         <ng-template #emptymessage>
                             <tr>
-                                <td colspan="13">
+                                <td colspan="12">
                                     <p class="empty">{{ i18n.t('productionPlanMaterial.empty') }}</p>
                                 </td>
                             </tr>
@@ -396,6 +411,16 @@
           [contentStyle]="{ height: 'calc(100vh - 65px)', padding: '0', display: 'flex', 'flex-direction': 'column', overflow: 'hidden' }">
     @if (materialReserveOpen()) {
     <app-production-plan-material-reservation [_productionPlanMaterialDto]="selectedMaterial()" (closeDialog)="materialReserveOpen.set(false)"></app-production-plan-material-reservation>
+    }
+</p-dialog>
+
+<p-dialog [visible]="purchaseRequestOpen()" (visibleChange)="purchaseRequestOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false"
+          [style]="{ width: '100vw', height: '100vh', margin: '0' }"
+          [maximizable]="true"
+          [contentStyle]="{ height: 'calc(100vh - 65px)', padding: '0', display: 'flex', 'flex-direction': 'column', overflow: 'hidden' }">
+    @if (purchaseRequestOpen()) {
+    <app-purchase-request [_productionPlanMaterialDtos]="selectedMaterials()" (closeDialog)="purchaseRequestOpen.set(false)"></app-purchase-request>
     }
 </p-dialog>
 

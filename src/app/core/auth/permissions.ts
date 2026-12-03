@@ -52,8 +52,13 @@ export const PERMISSIONS = {
   goodsIssueDetail: crud('goods-issue-detail'),
   inventory: crud('inventory'),
   inventoryTransaction: crud('inventory-transaction'),
+
   purchaseOrder: crud('purchase-order'),
   purchaseOrderDetail: crud('purchase-order-detail'),
+
+  purchaseRequest: crud('purchase-request'),
+  purchaseRequestDetail: crud('purchase-request-detail'),
+
   purchaseDeliverySchedule: crud('purchase-order-delivery-schedule'),
   productionOrder: crud('production-order'),
   qrCode: crud('qrcode'),

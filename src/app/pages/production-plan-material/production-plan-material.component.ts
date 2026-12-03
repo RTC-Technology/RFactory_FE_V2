@@ -50,6 +50,7 @@ import {
 } from '../../domain/models/production.model';
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
 import { ProductionPlanMaterialReservationComponent } from '../production-plan-material-reservation/production-plan-material-reservation.component';
+import { PurchaseRequestComponent } from '../purchase-request/purchase-request.component';
 
 type EntityKind = 'material' | 'materialBalance' | 'materialSource';
 
@@ -74,7 +75,8 @@ type EntityKind = 'material' | 'materialBalance' | 'materialSource';
 		TabsModule,
 		CheckboxModule,
 		ToggleButtonModule,
-		ProductionPlanMaterialReservationComponent
+		ProductionPlanMaterialReservationComponent,
+		PurchaseRequestComponent
 	],
 	providers: [MessageService, ConfirmationService],
 	standalone: true,
@@ -235,6 +237,7 @@ export class ProductionPlanMaterialComponent extends PermissionAwarePage impleme
 	readonly selectedMaterial = signal<ProductionPlanMaterialDto | null>(null);
 	readonly selectedMaterialBalance = signal<ProductionPlanMaterialBalanceDto | null>(null);
 	readonly selectedMaterialSource = signal<ProductionPlanMaterialSourceDto | null>(null);
+
 	readonly selectedMaterials = signal<ProductionPlanMaterialDto[]>([]);
 
 	readonly materials = computed(() => {
@@ -333,6 +336,7 @@ export class ProductionPlanMaterialComponent extends PermissionAwarePage impleme
 			materialSources: this.materialSourceApi.load(),
 			calculations: this.productionPlanCalApi.load(),
 			warehouses: this.warehouseApi.load(),
+			productionPlans: this.productionPlanApi.load(),
 			productionPlanDetails: this.productionPlanDetailApi.load(),
 			products: this.productApi.load(),
 			units: this.unitApi.load(),
@@ -346,6 +350,7 @@ export class ProductionPlanMaterialComponent extends PermissionAwarePage impleme
 	// ─── Dialog ─────────────────────────────────────────────────────────────────
 	readonly dialogOpen = signal(false);
 	readonly materialReserveOpen = signal(false);
+	readonly purchaseRequestOpen = signal(false);
 	readonly editingId = signal<number | null>(null);
 	readonly saving = signal(false);
 	readonly formError = signal('');
@@ -394,6 +399,10 @@ export class ProductionPlanMaterialComponent extends PermissionAwarePage impleme
 
 	openMaterialReserve() {
 		this.materialReserveOpen.set(true);
+	}
+
+	openPurchaseRequest() {
+		this.purchaseRequestOpen.set(true);
 	}
 
 	save(): void {
