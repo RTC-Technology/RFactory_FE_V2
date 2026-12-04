@@ -4,6 +4,7 @@ import { Observable, map, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../domain/models/api-response.model';
 import {
+  ProductionOrderBulkQcStatusRequest,
   ProductionOrderCreateRequest,
   ProductionOrderDto,
   ProductionOrderFilter,
@@ -194,6 +195,16 @@ export class ProductionOrderApiService {
         map(res => res.data),
         tap(updated => this.updateLocalItem(updated))
       );
+  }
+
+  /**
+   * Cập nhật nhanh Trạng thái KTCL cho nhiều Lệnh sản xuất (Guide #8 - mục 3).
+   * Trả về số lệnh đã được cập nhật; danh sách được tải lại để lấy `qcStatusName` mới.
+   */
+  bulkQcStatus(body: ProductionOrderBulkQcStatusRequest): Observable<number> {
+    return this.http
+      .put<ApiResponse<number>>(`${this.baseUrl}/bulk-qc-status`, body)
+      .pipe(map(res => res.data ?? 0));
   }
 
   private updateLocalItem(updated: ProductionOrderDto): void {

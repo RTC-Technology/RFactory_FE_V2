@@ -50,6 +50,22 @@
 				<span>{{ i18n.t('common.reload') }}</span>
 			</button>
 
+			<ng-container *appHasPermission="perms.productionOrder.updateQcStatus">
+				<span class="tool__sep"></span>
+				<button type="button" class="tool" [disabled]="selectedOrders().length === 0"
+						(click)="openQcDialog()" title="{{ i18n.t('productionOrder.action.updateQcStatusHint') }}">
+					<svg class="tool__ico text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+						 stroke-width="2">
+						<path d="M9 11l3 3L22 4" />
+						<path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+					</svg>
+					<span>{{ i18n.t('productionOrder.action.updateQcStatus') }}</span>
+					@if (selectedOrders().length > 0) {
+					<span class="tool__badge">{{ selectedOrders().length }}</span>
+					}
+				</button>
+			</ng-container>
+
 			@if (selectedOrder(); as ord) {
 			<span class="tool__sep"></span>
 			<button *ngIf="ord.status === 1" type="button" class="tool" (click)="release(ord)"
@@ -144,9 +160,14 @@
 
 		<div class="table-scroll">
 			<p-table #orderTable [value]="filteredOrders()" [showGridlines]="true" class="grid" [scrollable]="true"
-					 scrollHeight="flex" rowGroupMode="subheader" groupRowsBy="customerId">
+					 scrollHeight="flex" rowGroupMode="subheader" groupRowsBy="customerId" dataKey="id"
+					 [selection]="selectedOrders()" (selectionChange)="selectedOrders.set($event)">
 				<ng-template #header>
 					<tr>
+						<th class="col-select">
+							<p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+						</th>
+
 						<th class="col-code">{{ i18n.t('productionOrder.orderNo') }}</th>
 						<th class="col-lot" style="width: 140px; text-align: center">{{
 							i18n.t('productionOrder.batchNo') }}</th>
@@ -159,6 +180,9 @@
 						<th class="col-date" style="width: 160px">{{ i18n.t('productionOrder.dates') }}</th>
 						<th class="col-priority" style="width: 100px; text-align: center">{{
 							i18n.t('productionOrder.priority') }}</th>
+						<th class="col-qc" style="width: 130px; text-align: center">{{
+							i18n.t('productionOrder.qcStatus') }}</th>
+
 						<th class="col-status" style="width: 110px; text-align: center">{{
 							i18n.t('productionOrder.status') }}</th>
 					</tr>
@@ -166,7 +190,7 @@
 
 				<ng-template #groupheader let-row let-expanded="expanded">
 					<tr pRowGroupHeader>
-						<td colspan="10">
+						<td colspan="12">
 							<button
 									type="button"
 									pButton
@@ -192,6 +216,10 @@
 				<ng-template #expandedrow let-row>
 					<tr class="row" [class.row--selected]="selectedOrder()?.id === row.id" (click)="selectOrder(row)"
 						(dblclick)="openEdit(row)">
+						<td class="col-select" (click)="$event.stopPropagation()">
+							<p-tableCheckbox [value]="row"></p-tableCheckbox>
+						</td>
+
 						<td class="col-code font-semibold text-primary">
 							{{ row.orderNo }}
 						</td>
@@ -245,16 +273,21 @@
 							<p-tag [severity]="priorityInfo(row.priority).severity"
 								   [value]="i18n.t(priorityInfo(row.priority).labelKey)" [rounded]="true" />
 						</td>
+						<td class="col-qc text-center">
+							<p-tag [severity]="qcStatusInfo(row.qcStatus).severity"
+								   [value]="i18n.t(qcStatusInfo(row.qcStatus).labelKey)" [rounded]="true" />
+						</td>
 						<td class="col-status text-center">
 							<p-tag [severity]="statusInfo(row.status).severity"
 								   [value]="i18n.t(statusInfo(row.status).labelKey)" [rounded]="true" />
 						</td>
+
 					</tr>
 				</ng-template>
 
 				<ng-template #emptymessage>
 					<tr>
-						<td colspan="10">
+						<td colspan="12">
 							<p class="empty">{{ i18n.t('productionOrder.empty') }}</p>
 						</td>
 					</tr>
@@ -855,6 +888,44 @@
 					  (onClick)="showProgressDialog.set(false)"></p-button>
 			<p-button [label]="i18n.t('common.save')" severity="success" icon="pi pi-check"
 					  (onClick)="saveProgress()"></p-button>
+		</ng-template>
+	</p-dialog>
+
+	<!-- ── Cập nhật Trạng thái KTCL trước nhập kho (Guide #8) ───────────────── -->
+	<p-dialog [(visible)]="showQcDialog" [modal]="true" [draggable]="false" [resizable]="false"
+			  [style]="{ width: '520px' }" styleClass="custom-dialog"
+			  [header]="i18n.t('productionOrder.qcDialog.title')">
+		<div class="dialog-form">
+			<p class="muted text-sm">
+				{{ i18n.t('productionOrder.qcDialog.hint', { count: selectedOrders().length }) }}
+			</p>
+
+			<div class="form-group">
+				<label class="form-label required">{{ i18n.t('productionOrder.qcStatus') }}</label>
+				<p-select class="w-full" [options]="qcStatusOptions" optionLabel="labelKey" optionValue="value"
+						  [ngModel]="qcStatusValue()" (ngModelChange)="qcStatusValue.set($event)">
+					<ng-template let-opt pTemplate="item">
+						<p-tag [severity]="opt.severity" [value]="i18n.t(opt.labelKey)" [rounded]="true" />
+					</ng-template>
+					<ng-template let-opt pTemplate="selectedItem">
+						<p-tag [severity]="opt.severity" [value]="i18n.t(opt.labelKey)" [rounded]="true" />
+					</ng-template>
+				</p-select>
+			</div>
+
+			<div class="form-group">
+				<label class="form-label">{{ i18n.t('productionOrder.remark') }}</label>
+				<textarea pTextarea rows="2" class="w-full"
+						  [placeholder]="i18n.t('productionOrder.qcDialog.remarkPlaceholder')"
+						  [ngModel]="qcRemark()" (ngModelChange)="qcRemark.set($event)"></textarea>
+			</div>
+		</div>
+
+		<ng-template pTemplate="footer">
+			<p-button [label]="i18n.t('common.cancel')" severity="secondary" [text]="true"
+					  (onClick)="showQcDialog.set(false)"></p-button>
+			<p-button [label]="i18n.t('common.save')" icon="pi pi-check" [loading]="qcSaving()"
+					  [disabled]="qcSaving()" (onClick)="applyQcStatus()"></p-button>
 		</ng-template>
 	</p-dialog>
 </div>

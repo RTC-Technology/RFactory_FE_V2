@@ -27,9 +27,11 @@ import { WarehouseApiService } from '../../core/services/warehouse-api.service';
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
 import {
 	PRODUCTION_ORDER_PRIORITIES,
+	PRODUCTION_ORDER_QC_STATUSES,
 	PRODUCTION_ORDER_STATUSES,
 	PRODUCTION_ORDER_TYPES,
 	productionOrderPriorityOf,
+	productionOrderQcStatusOf,
 	productionOrderStatusOf,
 	productionOrderTypeOf,
 	ProductionOrderCreateRequest,
@@ -94,6 +96,7 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 	readonly statusOptions = PRODUCTION_ORDER_STATUSES;
 	readonly priorityOptions = PRODUCTION_ORDER_PRIORITIES;
 	readonly orderTypeOptions = PRODUCTION_ORDER_TYPES;
+	readonly qcStatusOptions = PRODUCTION_ORDER_QC_STATUSES;
 
 	readonly orders = this.api.items;
 	readonly loading = this.api.loading;
@@ -112,6 +115,14 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 	readonly activeDialogTab = signal<string>('general');
 	readonly showProgressDialog = signal<boolean>(false);
 	readonly selectedOrder = signal<ProductionOrderDto | null>(null);
+
+	// ─── QC trước nhập kho (Guide #8) ─────────────────────────────────────────
+	/** Các lệnh được tick để cập nhật KTCL hàng loạt. */
+	readonly selectedOrders = signal<ProductionOrderDto[]>([]);
+	readonly showQcDialog = signal<boolean>(false);
+	readonly qcStatusValue = signal<number>(1);
+	readonly qcRemark = signal<string>('');
+	readonly qcSaving = signal<boolean>(false);
 
 	// Form states
 	formOrderNo = signal<string>('');
@@ -337,6 +348,47 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 
 	statusInfo(status: number) {
 		return productionOrderStatusOf(status);
+	}
+
+	// ─── QC trước nhập kho (Guide #8) ─────────────────────────────────────────
+	qcStatusInfo(qcStatus?: number | null) {
+		return productionOrderQcStatusOf(qcStatus);
+	}
+
+	openQcDialog(): void {
+		if (this.selectedOrders().length === 0) return;
+		// Mặc định lấy theo lệnh đầu tiên; "Chưa kiểm tra" thì gợi ý luôn "Đồng ý nhập kho".
+		const first = this.selectedOrders()[0]?.qcStatus ?? 0;
+		this.qcStatusValue.set(first === 0 ? 1 : first);
+		this.qcRemark.set('');
+		this.showQcDialog.set(true);
+	}
+
+	applyQcStatus(): void {
+		const ids = this.selectedOrders().map(o => o.id);
+		if (ids.length === 0) return;
+
+		this.qcSaving.set(true);
+		this.api
+			.bulkQcStatus({
+				orderIds: ids,
+				qcStatus: this.qcStatusValue(),
+				remark: this.qcRemark()?.trim() || null,
+			})
+			.subscribe({
+				next: updated => {
+					this.qcSaving.set(false);
+					this.showQcDialog.set(false);
+					this.selectedOrders.set([]);
+					this._showSuccess(this.i18n.t('productionOrder.ok.qcStatusUpdated', { count: updated }));
+					// Tải lại để lấy `qcStatusName` do backend tính (quy tắc KTCL có thể ghi đè).
+					this.refresh();
+				},
+				error: err => {
+					this.qcSaving.set(false);
+					this._showError(this.i18n.t('common.error'), err?.error?.message || err?.message);
+				},
+			});
 	}
 
 	priorityInfo(priority: number) {

@@ -4438,6 +4438,31 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'productionOrder.stat.inProgress': { vi: 'Đang chạy', en: 'In Progress' },
 	'productionOrder.stat.completed': { vi: 'Hoàn thành', en: 'Completed' },
 	'productionOrder.stat.completionRate': { vi: 'Tỷ lệ hoàn thành', en: 'Completion Rate' },
+	// ─── QC trước nhập kho (Guide #8) ─────────────────────────────────────────
+	'productionOrder.qcStatus': { vi: 'KTCL', en: 'QC Status' },
+	'productionOrder.qcStatus.notInspected': { vi: 'Chưa kiểm tra', en: 'Not inspected' },
+	'productionOrder.qcStatus.approved': { vi: 'Đồng ý nhập kho', en: 'Approved for warehouse' },
+	'productionOrder.qcStatus.rejected': { vi: 'Không đồng ý nhập kho', en: 'Rejected for warehouse' },
+	'productionOrder.action.updateQcStatus': { vi: 'Cập nhật KTCL', en: 'Update QC' },
+	'productionOrder.action.updateQcStatusHint': {
+		vi: 'Cập nhật trạng thái kiểm tra chất lượng trước nhập kho cho các lệnh đã chọn',
+		en: 'Update the pre-warehouse QC status for the selected orders',
+	},
+	'productionOrder.qcDialog.title': { vi: 'Cập nhật trạng thái KTCL', en: 'Update QC status' },
+	'productionOrder.qcDialog.hint': {
+		vi: 'Áp dụng cho {count} lệnh sản xuất đã chọn.',
+		en: 'Applies to {count} selected production order(s).',
+	},
+	'productionOrder.qcDialog.remarkPlaceholder': {
+		vi: 'Lý do / ghi chú kiểm tra…',
+		en: 'Reason / inspection note…',
+	},
+	'productionOrder.ok.qcStatusUpdated': {
+		vi: 'Đã cập nhật KTCL cho {count} lệnh sản xuất',
+		en: 'QC status updated for {count} production order(s)',
+	},
+
+
 
 	// ─── Production Order Details ( Guide Features) ──────────────────────
 	'productionOrder.orderType': { vi: 'Loại lệnh', en: 'Order Type' },
