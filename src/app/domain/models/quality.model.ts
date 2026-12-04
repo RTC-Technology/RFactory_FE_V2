@@ -83,6 +83,10 @@ export interface InspectionExecutionDto {
     completedAt?: string | null;
     inspectorId?: number | null;
     remark?: string | null;
+    /** Số lượng đã kiểm tra chất lượng (Guide #8) — cơ sở để lập phiếu nhập kho. */
+    inspectedQuantity?: number | null;
+    /** Đồng ý nhập kho: `true` = đạt, `false` = không đạt, `null` = chưa kết luận. */
+    approvedForWarehouse?: boolean | null;
 }
 
 export interface LinkedInspectionExecutionSummaryDto {
@@ -381,6 +385,18 @@ export const INSPECTION_EXECUTION_STATUSES = [
     { labelKey: 'inspectionExecution.status.partiallyPassed', value: 5 },
     { labelKey: 'inspectionExecution.status.cancelled', value: 6 },
 ];
+
+/**
+ * Bản sao của `ProductionQcStatus.IsApprovedForWarehouse` bên backend: cờ do người kiểm tra
+ * bật là quyết định cuối cùng, nếu chưa bật thì phiếu Đạt (3) / Đạt một phần (5) mặc định
+ * được phép nhập kho. Dùng để lọc danh sách phiếu kiểm tra trên màn hình Nhập kho — quyền
+ * quyết định thật vẫn nằm ở `canCreateReceipt` do server trả về.
+ */
+export function isApprovedForWarehouse(execution?: { status?: number | null; approvedForWarehouse?: boolean | null } | null): boolean {
+    if (!execution) return false;
+    if (execution.approvedForWarehouse != null) return execution.approvedForWarehouse;
+    return execution.status === 3 || execution.status === 5;
+}
 
 export const INSPECTION_RESULTS = [
     { labelKey: 'inspectionResults.result.pending', value: 1, severity: 'info' as const },

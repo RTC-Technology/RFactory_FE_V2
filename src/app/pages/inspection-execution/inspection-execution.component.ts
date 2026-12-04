@@ -170,6 +170,17 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 	readonly resultOptions = computed(() =>
 		INSPECTION_RESULTS.map(u => ({ label: `${this.i18n.t(u.labelKey)}`, value: u.value })));
 
+	/**
+	 * Kết luận nhập kho (Guide #8) là ba trạng thái: `null` = chưa kết luận, `true` = đồng ý
+	 * nhập kho, `false` = không đồng ý. Mặc định là `null` — chỉ khi kết luận "đồng ý" thì
+	 * kho mới được phép lập phiếu nhập thành phẩm từ phiếu kiểm tra này.
+	 */
+	readonly approvedForWarehouseOptions = computed(() => [
+		{ label: this.i18n.t('inspectionExecution.approvedForWarehouse.unset'), value: null },
+		{ label: this.i18n.t('inspectionExecution.approvedForWarehouse.approved'), value: true },
+		{ label: this.i18n.t('inspectionExecution.approvedForWarehouse.rejected'), value: false },
+	]);
+
 	readonly planOptions = computed(() =>
 		this.inspectionPlanApi.items()
 			.map(r => ({ label: `${r.planCode} · ${r.planName}`, value: r.id })));
@@ -380,6 +391,8 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 			completedAt: this._toLocalInput(row.completedAt),
 			inspectorId: row.inspectorId ?? 0,
 			remark: row.remark ?? null,
+			inspectedQuantity: row.inspectedQuantity ?? null,
+			approvedForWarehouse: row.approvedForWarehouse ?? null,
 		};
 
 		this.resultRows.set(
@@ -513,6 +526,9 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 			completedAt: null as string | null,
 			inspectorId: parseInt(this.currentUser()?.id ?? '0') as number | null,
 			remark: null as string | null,
+			// Số lượng đã kiểm tra + kết luận nhập kho (Guide #8): cơ sở để kho lập phiếu nhập.
+			inspectedQuantity: null as number | null,
+			approvedForWarehouse: null as boolean | null,
 		};
 	}
 
@@ -572,6 +588,8 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 			completedAt: this.form.completedAt ?? null,
 			inspectorId: this.form.inspectorId ?? null,
 			remark: this.form.remark ?? null,
+			inspectedQuantity: this.form.inspectedQuantity ?? null,
+			approvedForWarehouse: this.form.approvedForWarehouse ?? null,
 			inspectionResults: this.resultRows().map(r => ({
 				id: r.id > 0 ? r.id : 0,
 				inspectionExecutionId: r.inspectionExecutionId ?? null,

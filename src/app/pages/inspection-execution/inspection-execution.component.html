@@ -397,6 +397,32 @@
             </div>
         </div>
 
+        <div class="field-row">
+            <div class="field">
+                <label for="e-inspectedQuantity">
+                    {{ i18n.t('inspectionExecution.inspectedQuantity') }}
+                </label>
+                <p-inputnumber inputId="e-inspectedQuantity" class="w-full"
+                               [(ngModel)]="form.inspectedQuantity"
+                               mode="decimal"
+                               [showButtons]="true"
+                               [min]="0"
+                               [minFractionDigits]="2"
+                               [maxFractionDigits]="2"
+                               locale="en-US" />
+            </div>
+            <div class="field">
+                <label for="e-approvedForWarehouse">
+                    {{ i18n.t('inspectionExecution.approvedForWarehouse') }}
+                </label>
+                <p-select inputId="e-approvedForWarehouse" [options]="approvedForWarehouseOptions()"
+                          optionLabel="label" optionValue="value"
+                          [(ngModel)]="form.approvedForWarehouse"
+                          appendTo="body" class="w-full"
+                          [placeholder]="i18n.t('inspectionExecution.approvedForWarehouse.unset')" />
+            </div>
+        </div>
+
         <div class="field">
             <label for="e-remark">{{ i18n.t('inspectionExecution.remark') }}</label>
             <textarea pInputTextarea id="e-remark" name="remark" [(ngModel)]="form.remark" autocomplete="off" [rows]="2"></textarea>
