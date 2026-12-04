@@ -53,6 +53,7 @@ describe('GoodsReceiptComponent (phiếu nhập kho thành phẩm từ KTCL)', (
   const mockReceiptApi = {
     ...emptyCrud(),
     buildFromQc: jasmine.createSpy('buildFromQc').and.returnValue(of(prefill)),
+    create: jasmine.createSpy('create').and.returnValue(of({ id: 1 })),
   };
 
   const mockExecutionApi = {
@@ -61,6 +62,7 @@ describe('GoodsReceiptComponent (phiếu nhập kho thành phẩm từ KTCL)', (
 
   beforeEach(async () => {
     mockReceiptApi.buildFromQc.calls.reset();
+    mockReceiptApi.create.calls.reset();
 
     await TestBed.configureTestingModule({
       imports: [GoodsReceiptComponent],
@@ -142,5 +144,46 @@ describe('GoodsReceiptComponent (phiếu nhập kho thành phẩm từ KTCL)', (
 
     expect(component.dialogOpen()).toBeFalse();
     expect(component.form.receiptType).toBe(1);
+  });
+
+  it('should always send ProductionOrder as the reference type of a production receipt', () => {
+    component.onQcExecutionChange(99);
+    component.applyQcPrefill();
+
+    // The reference type is a free-text field, so the operator can still type the old value;
+    // the payload must not carry it through to the server.
+    component.form.referenceType = 'InspectionExecution';
+    component.form.warehouseId = 3;
+
+    component.detailRows()[0].locationId = 7;
+    component.detailRows()[0].serialNo = 'SN-1';
+
+    component.save();
+
+    expect(mockReceiptApi.create).toHaveBeenCalled();
+    const body = mockReceiptApi.create.calls.mostRecent().args[0];
+    expect(body.receiptType).toBe(2);
+    expect(body.referenceType).toBe('ProductionOrder');
+    expect(body.referenceId).toBe(22);
+  });
+
+  it('should pin the reference type when the receipt type is switched to production', () => {
+    component.openCreate();
+    component.form.referenceType = '';
+
+    component.onReceiptTypeChange(2);
+
+    expect(component.form.receiptType).toBe(2);
+    expect(component.form.referenceType).toBe('ProductionOrder');
+  });
+
+  it('should leave the reference type alone for non-production receipts', () => {
+    component.openCreate();
+    component.form.referenceType = 'PurchaseOrder';
+
+    component.onReceiptTypeChange(3);
+
+    expect(component.form.receiptType).toBe(3);
+    expect(component.form.referenceType).toBe('PurchaseOrder');
   });
 });

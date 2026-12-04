@@ -383,6 +383,17 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 
 	// ─── Detail grid ────────────────────────────────────────────────────────────
 
+	/**
+	 * Phiếu nhập kho thành phẩm luôn tham chiếu Lệnh sản xuất — cổng KTCL đọc `ReferenceId` theo
+	 * đúng nghĩa đó — nên khoá sẵn `ReferenceType` khi chọn loại phiếu thay vì để người dùng gõ tay
+	 * một giá trị mà máy chủ sẽ bỏ qua (`_saveReceipt` cũng chuẩn hoá lại lần nữa).
+	 * Không xoá giá trị khi đổi sang loại phiếu khác: phiếu mua hàng có thể đang sửa tham chiếu sẵn.
+	 */
+	onReceiptTypeChange(receiptType: number | null | undefined): void {
+		this.form.receiptType = receiptType ?? 1;
+		if (this.form.receiptType === 2) this.form.referenceType = 'ProductionOrder';
+	}
+
 	addDetailRow(): void {
 		this.detailRows.update(rows => [...rows, this._emptyDetailRow()]);
 	}
@@ -823,7 +834,12 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 			receiptNo: this.form.receiptNo.trim(),
 			warehouseId: this.form.warehouseId,
 			supplierId: this.form.supplierId,
-			referenceType: this.form.referenceType?.trim() || null,
+			// A production receipt always references the production order, whatever was typed in
+			// the free-text field: the QC gate reads ReferenceId as ProductionOrder.Id. Writing
+			// 'InspectionExecution' here used to make the server look up a non-existent order.
+			referenceType: this.form.receiptType === 2
+				? 'ProductionOrder'
+				: this.form.referenceType?.trim() || null,
 			referenceId: this.form.referenceId,
 			receiptDate: this.form.receiptDate,
 			remark: this.form.remark?.trim() || null,

@@ -263,8 +263,10 @@
 		<div class="field-row">
 			<div class="field">
 				<label for="gr-referenceType">{{ i18n.t('goodsReceipt.referenceType') }}</label>
+				<!-- Phiếu thành phẩm luôn tham chiếu Lệnh sản xuất; giá trị do `onReceiptTypeChange`
+				     đặt sẵn nên chỉ đọc, tránh gõ lại giá trị mà máy chủ sẽ bỏ qua. -->
 				<input pInputText id="gr-referenceType" name="referenceType" [(ngModel)]="form.referenceType"
-					   autocomplete="off" />
+					   autocomplete="off" [readonly]="form.receiptType === 2" />
 			</div>
 
 			<div class="field">
@@ -288,7 +290,8 @@
 					<span class="req">*</span>
 				</label>
 				<p-select inputId="gr-receiptType" [options]="typeOptions()" optionLabel="label" optionValue="value"
-						  [(ngModel)]="form.receiptType" [placeholder]="i18n.t('product.status.unset')" appendTo="body"
+						  [(ngModel)]="form.receiptType" (onChange)="onReceiptTypeChange($event.value)"
+						  [placeholder]="i18n.t('product.status.unset')" appendTo="body"
 						  class="w-full" />
 			</div>
 		</div>
@@ -374,7 +377,7 @@
 										  (ngModelChange)="onDetailProductChange(row, $event)" [filter]="true"
 										  filterBy="code,name,unit,drawingNo" [resetFilterOnHide]="true"
 										  [filterPlaceholder]="i18n.t('common.search')"
-										  [placeholder]="i18n.t('goodsReceiptDetail.selectProduct')"
+											  [placeholder]="i18n.t('goodsReceiptDetail.selectProduct')"
 										  [emptyFilterMessage]="i18n.t('goodsReceiptDetail.noProduct')" appendTo="body"
 										  class="w-full" panelStyleClass="grid-picker" scrollHeight="18rem">
 
@@ -415,7 +418,7 @@
 								<p-select [options]="unitOptions()" optionLabel="label" optionValue="value"
 										  [(ngModel)]="row.unitId" (ngModelChange)="onUnitChange(row, $event)"
 										  [filter]="true" filterBy="label"
-										  [placeholder]="i18n.t('goodsReceiptDetail.selectUnit')" appendTo="body"
+											  [placeholder]="i18n.t('goodsReceiptDetail.selectUnit')" appendTo="body"
 										  class="w-full" />
 							</td>
 
@@ -429,7 +432,7 @@
 								<p-select [options]="unitOptions()" optionLabel="label" optionValue="value"
 										  [(ngModel)]="row.defaultUnitId" (ngModelChange)="onUnitChange(row, $event)"
 										  [filter]="true" filterBy="label" disabled=""
-										  [placeholder]="i18n.t('goodsReceiptDetail.selectUnit')" appendTo="body"
+											  [placeholder]="i18n.t('goodsReceiptDetail.selectUnit')" appendTo="body"
 										  class="w-full" />
 							</td>
 
@@ -443,7 +446,7 @@
 								<p-select [options]="locationOptions(form.warehouseId)" optionLabel="label"
 										  optionValue="value" [(ngModel)]="row.locationId"
 										  (ngModelChange)="row.locationId = $event ?? 0" [filter]="true" filterBy="label"
-										  [placeholder]="i18n.t('goodsReceiptDetail.selectLocation')" appendTo="body"
+											  [placeholder]="i18n.t('goodsReceiptDetail.selectLocation')" appendTo="body"
 										  [group]="true" optionLabel="label" optionValue="value" class="w-full md:w-56"
 										  class="w-full" />
 							</td>
@@ -542,7 +545,7 @@
 			</label>
 			<p-select inputId="gr-qcExecution" [options]="qcExecutionOptions()" optionLabel="label"
 					  optionValue="value" [filter]="true" filterBy="label" [showClear]="true"
-					  [placeholder]="i18n.t('goodsReceipt.qc.executionPlaceholder')"
+						  [placeholder]="i18n.t('goodsReceipt.qc.executionPlaceholder')"
 					  [ngModel]="qcExecutionId()" (ngModelChange)="onQcExecutionChange($event)"
 					  appendTo="body" class="w-full" />
 			@if (qcExecutionOptions().length === 0) {
