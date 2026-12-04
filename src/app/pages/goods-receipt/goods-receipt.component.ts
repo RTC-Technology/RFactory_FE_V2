@@ -14,8 +14,11 @@ import { PermissionAwarePage } from '../../core/auth/permission-aware-page';
 import { PERMISSIONS } from '../../core/auth/permissions';
 import { GoodsReceiptApiService, GoodsReceiptDetailApiService } from '../../core/services/goods-receipt-api.service';
 import {
-	GOODS_RECEIPT_TYPES, GoodsReceiptDetailDto, GoodsReceiptDto, GoodsReceiptRequest,
+	GOODS_RECEIPT_TYPES, GoodsReceiptDetailDto, GoodsReceiptDto, GoodsReceiptQcPrefillDto,
+	GoodsReceiptRequest,
 } from '../../domain/models/goods-receipt.model';
+import { InspectionExecutionApiService } from '../../core/services/quality-api.service';
+import { isApprovedForWarehouse } from '../../domain/models/quality.model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -573,6 +576,104 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 				},
 			}),
 		});
+	}
+
+	// ─── Lập phiếu nhập kho thành phẩm từ KTCL (Guide #8) ───────────────────────
+
+	private readonly inspectionExecutionApi = inject(InspectionExecutionApiService);
+
+	readonly qcDialogOpen = signal(false);
+	readonly qcExecutionId = signal<number | null>(null);
+	readonly qcPrefill = signal<GoodsReceiptQcPrefillDto | null>(null);
+	readonly qcLoading = signal(false);
+	readonly qcError = signal('');
+
+	/**
+	 * Chỉ phiếu kiểm tra đã kết luận "Đồng ý nhập kho" mới lập được phiếu nhập thành phẩm,
+	 * nên danh sách chọn lọc sẵn — backend vẫn là nơi quyết định cuối cùng qua
+	 * `canCreateReceipt` trong dữ liệu gợi ý.
+	 */
+	readonly qcExecutionOptions = computed(() => {
+		const products = new Map(this.productApi.items().map(p => [p.id, `${p.productCode} · ${p.productName}`]));
+
+		return this.inspectionExecutionApi.items()
+			// Cùng quy tắc với backend: cờ rõ ràng thắng, còn phiếu Đạt / Đạt một phần mà chưa
+			// kết luận thì mặc định được phép nhập kho.
+			.filter(e => isApprovedForWarehouse(e))
+			.map(e => ({
+				value: e.id,
+				label: `${e.executionNo}${products.has(e.productId) ? ` · ${products.get(e.productId)}` : ''}`,
+			}));
+	});
+
+	openQcDialog(): void {
+		this.qcDialogOpen.set(true);
+		this.qcExecutionId.set(null);
+		this.qcPrefill.set(null);
+		this.qcError.set('');
+
+		// Danh sách phiếu kiểm tra thường chưa được tải trên màn hình này.
+		if (this.inspectionExecutionApi.items().length === 0) {
+			this.inspectionExecutionApi.load().subscribe({
+				error: (err: HttpErrorResponse) => this._fail(this.i18n.t('goodsReceipt.qc.errLoad'), err),
+			});
+		}
+	}
+
+	onQcExecutionChange(executionId: number | null): void {
+		this.qcExecutionId.set(executionId);
+		this.qcPrefill.set(null);
+		this.qcError.set('');
+
+		if (executionId == null) return;
+
+		this.qcLoading.set(true);
+		this.goodsReceiptApi.buildFromQc(executionId).subscribe({
+			next: prefill => {
+				this.qcLoading.set(false);
+				this.qcPrefill.set(prefill);
+			},
+			error: (err: HttpErrorResponse) => {
+				this.qcLoading.set(false);
+				this.qcError.set(err.error?.message || this.i18n.t('goodsReceipt.qc.errLoad'));
+			},
+		});
+	}
+
+	/**
+	 * Đổ dữ liệu gợi ý vào form tạo phiếu. Đây vẫn chỉ là bản nháp — phiếu chỉ được ghi
+	 * khi người dùng bấm Lưu, nên có thể sửa kho, vị trí, số lô trước khi lưu.
+	 */
+	applyQcPrefill(): void {
+		const prefill = this.qcPrefill();
+		if (!prefill?.canCreateReceipt) return;
+
+		this.editingId.set(null);
+		this.formError.set('');
+		this.form = {
+			...this._emptyForm(),
+			receiptNo: this._nextReceiptNo(),
+			// 2 = Nhập kho thành phẩm; phiếu sinh ra từ phiếu kiểm tra chất lượng.
+			receiptType: 2,
+			referenceType: 'InspectionExecution',
+			referenceId: prefill.inspectionExecutionId,
+			remark: prefill.remark?.trim()
+				|| (prefill.executionNo ? `${this.i18n.t('goodsReceipt.qc.reference')}: ${prefill.executionNo}` : ''),
+		};
+
+		const row = this._emptyDetailRow();
+		row.productId = prefill.productId;
+		row.unitId = prefill.unitId ?? 0;
+		row.defaultUnitId = this.productApi.items().find(p => p.id === prefill.productId)?.defaultUnitId ?? row.unitId;
+		row.lotNo = prefill.lotNo ?? '';
+		// Số lượng còn được nhập = Đã kiểm tra đạt - Đã nhập trước đó.
+		row.quantity = prefill.remainingQuantity > 0 ? prefill.remainingQuantity : prefill.quantity;
+		row.receivedQty = row.quantity;
+		this.onUnitChange(row);
+
+		this.detailRows.set([row]);
+		this.qcDialogOpen.set(false);
+		this.dialogOpen.set(true);
 	}
 
 	// ─── Internals ──────────────────────────────────────────────────────────────

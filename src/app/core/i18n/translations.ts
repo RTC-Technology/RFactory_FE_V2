@@ -989,6 +989,43 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 		vi: 'Kho không được để trống.',
 		en: 'Warehouse is required.',
 	},
+	'goodsReceipt.err.notFound': {
+		vi: 'Không tìm thấy phiếu nhập kho.',
+		en: 'Goods receipt not found.',
+	},
+
+	// Lập phiếu nhập kho thành phẩm từ Phiếu kiểm tra chất lượng (Guide #8) — cổng QC
+	// đứng trước kho: chỉ hàng đã "Đồng ý nhập kho" mới sinh được phiếu nhập.
+	'goodsReceipt.qc.action': { vi: 'Tạo phiếu từ KTCL', en: 'Create from QC' },
+	'goodsReceipt.qc.actionHint': {
+		vi: 'Lập phiếu nhập kho thành phẩm từ phiếu kiểm tra chất lượng đã duyệt',
+		en: 'Create a finished-goods receipt from an approved QC inspection',
+	},
+	'goodsReceipt.qc.dialogTitle': {
+		vi: 'Lập phiếu nhập từ phiếu kiểm tra chất lượng',
+		en: 'Create receipt from QC inspection',
+	},
+	'goodsReceipt.qc.dialogHint': {
+		vi: 'Chọn phiếu kiểm tra đã kết luận "Đồng ý nhập kho". Số lượng nhập được gợi ý bằng số lượng đã kiểm tra đạt trừ số đã nhập trước đó.',
+		en: 'Pick an inspection concluded "approved for warehouse". The quantity is pre-filled with the inspected quantity minus what was already received.',
+	},
+	'goodsReceipt.qc.execution': { vi: 'Phiếu kiểm tra', en: 'QC inspection' },
+	'goodsReceipt.qc.executionPlaceholder': { vi: 'Chọn phiếu kiểm tra…', en: 'Pick an inspection…' },
+	'goodsReceipt.qc.emptyExecutions': {
+		vi: 'Chưa có phiếu kiểm tra nào được duyệt nhập kho.',
+		en: 'No inspection has been approved for warehouse yet.',
+	},
+	'goodsReceipt.qc.product': { vi: 'Sản phẩm', en: 'Product' },
+	'goodsReceipt.qc.qcStatus': { vi: 'Kết luận KTCL', en: 'QC result' },
+	'goodsReceipt.qc.inspectedQuantity': { vi: 'SL đã kiểm tra', en: 'Inspected qty' },
+	'goodsReceipt.qc.receivedQuantity': { vi: 'SL đã nhập', en: 'Received qty' },
+	'goodsReceipt.qc.remainingQuantity': { vi: 'SL còn được nhập', en: 'Remaining qty' },
+	'goodsReceipt.qc.createDraft': { vi: 'Tạo phiếu nháp', en: 'Create draft' },
+	'goodsReceipt.qc.reference': { vi: 'Theo phiếu kiểm tra', en: 'Per QC inspection' },
+	'goodsReceipt.qc.errLoad': {
+		vi: 'Không tải được dữ liệu phiếu kiểm tra chất lượng.',
+		en: 'Could not load the QC inspection data.',
+	},
 
 
 	'goodsReceiptDetail.title': { vi: 'Chi tiết phiếu nhập', en: 'Goods Receipt Detail' },
