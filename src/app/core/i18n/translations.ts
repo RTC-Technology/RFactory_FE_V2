@@ -206,6 +206,71 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	},
 	'settings.menuCard.open': { vi: 'Mở trang khai báo menu →', en: 'Open menu declaration →' },
 
+	// KTCL trước nhập kho (Guide #8)
+	'settings.qc.title': { vi: 'Kiểm tra chất lượng trước nhập kho', en: 'Quality control before warehouse' },
+	'settings.qc.desc': {
+		vi: 'Quy tắc chặn lập phiếu nhập kho thành phẩm khi chưa đạt KTCL. Áp dụng cho cả màn hình Nhập kho và Lệnh sản xuất.',
+		en: 'Rules that block finished-goods receipts until QC passes. Applied by both the Warehouse receipt screen and Production orders.',
+	},
+	'settings.qc.readOnlyHint': {
+		vi: 'Bạn chỉ có quyền xem thiết lập — cần quyền sửa Cài đặt để thay đổi.',
+		en: 'You can only read these settings — the Settings edit permission is required to change them.',
+	},
+	'settings.qc.requireBeforeWarehouseReceipt': {
+		vi: 'Bắt buộc KTCL thành phẩm trước khi lập phiếu nhập kho',
+		en: 'Require finished-goods QC before creating a warehouse receipt',
+	},
+	'settings.qc.requireBeforeWarehouseReceiptHint': {
+		vi: 'Khi bật, phiếu nhập kho chỉ được lập từ một phiếu kiểm tra đã duyệt đạt nhập kho.',
+		en: 'When on, a receipt can only be created from an inspection that was approved for warehouse.',
+	},
+	'settings.qc.deductInspectedQtyOnReceipt': {
+		vi: 'Giảm trừ số lượng đã kiểm tra khi lập phiếu nhập kho',
+		en: 'Deduct inspected quantity when creating a receipt',
+	},
+	'settings.qc.deductInspectedQtyOnReceiptHint': {
+		vi: 'Số lượng còn được nhập = SL đã kiểm tra − SL đã nhập trước đó.',
+		en: 'Receivable quantity = inspected quantity − quantity already received.',
+	},
+	'settings.qc.productionStatusRule': {
+		vi: 'Quy tắc cập nhật Trạng thái KTCL của Lệnh sản xuất',
+		en: 'Rule for the Production order QC status',
+	},
+	'settings.qc.productionStatusRuleHint': {
+		vi: 'Quyết định khi nào một Lệnh sản xuất được coi là đã đạt KTCL.',
+		en: 'Decides when a production order counts as QC-approved.',
+	},
+	'settings.qc.autoCreateReceipt': {
+		vi: 'Tự động lập phiếu nhập kho khi đạt KTCL',
+		en: 'Auto-create a warehouse receipt on QC pass',
+	},
+	'settings.qc.autoCreateReceiptHint': {
+		vi: 'Phiếu nháp được sinh ngay khi phiếu kiểm tra được duyệt đạt.',
+		en: 'A draft receipt is generated as soon as an inspection is approved.',
+	},
+	'settings.qc.autoCreateReceiptBy': {
+		vi: 'Kết luận chất lượng cho phép tự động lập phiếu',
+		en: 'QC results that allow auto-creation',
+	},
+	'settings.qc.autoCreateReceiptByHint': {
+		vi: 'Chỉ áp dụng khi bật tuỳ chọn tự động lập phiếu nhập kho.',
+		en: 'Only applied when auto-create warehouse receipt is on.',
+	},
+	'settings.qc.rule.allApproved': { vi: 'Tất cả phiếu kiểm tra đều đạt', en: 'All inspections approved' },
+	'settings.qc.rule.anyApproved': { vi: 'Chỉ cần một phiếu kiểm tra đạt', en: 'Any inspection approved' },
+	'settings.qc.rule.latestExecution': { vi: 'Theo phiếu kiểm tra gần nhất', en: 'Latest inspection' },
+	'settings.qc.quality.passed': { vi: 'Đạt', en: 'Passed' },
+	'settings.qc.quality.repairable': { vi: 'Sửa được', en: 'Repairable' },
+	'settings.qc.quality.downgraded': { vi: 'Hạ cấp', en: 'Downgraded' },
+	'settings.qc.save': { vi: 'Lưu thiết lập KTCL', en: 'Save QC settings' },
+	'settings.qc.saved': { vi: 'Đã lưu thiết lập KTCL.', en: 'QC settings saved.' },
+	'settings.qc.errLoad': { vi: 'Không thể tải thiết lập KTCL.', en: 'Failed to load QC settings.' },
+	'settings.qc.errSave': { vi: 'Không thể lưu thiết lập KTCL.', en: 'Failed to save QC settings.' },
+	'settings.qc.errQualitiesRequired': {
+		vi: 'Chọn ít nhất một kết luận chất lượng khi bật tự động lập phiếu nhập kho.',
+		en: 'Select at least one QC result when auto-create receipt is on.',
+	},
+
 	// ─── Menu manager ─────────────────────────────────────────────────────────
 	'menu.title': { vi: 'Khai báo menu', en: 'Menu declaration' },
 	'menu.subtitle': {

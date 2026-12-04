@@ -1,9 +1,15 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PermissionAwarePage } from '../../core/auth/permission-aware-page';
 import { TabService } from '../../core/services/tab.service';
 import { I18nService } from '../../core/services/i18n.service';
+import { SystemSettingApiService } from '../../core/services/system-setting-api.service';
+import {
+  DEFAULT_QC_WAREHOUSE_SETTINGS, QC_AUTO_CREATE_QUALITIES, QC_PRODUCTION_STATUS_RULES,
+  QcWarehouseSettingsDto,
+} from '../../domain/models/system-setting.model';
 import { Lang } from '../../core/i18n/translations';
 
 @Component({
@@ -44,6 +50,93 @@ import { Lang } from '../../core/i18n/translations';
           <button class="btn btn--primary">{{ i18n.t('settings.save') }}</button>
         </div>
 
+        <!-- QC trước nhập kho (Guide #8): the gate that decides whether warehouse receipts
+             can be created at all, so it sits next to the general settings. -->
+        <div class="glass-card settings-panel">
+          <h3>{{ i18n.t('settings.qc.title') }}</h3>
+          <p class="settings-panel__desc">{{ i18n.t('settings.qc.desc') }}</p>
+
+          @if (!auth.hasPermission(perms.settings.edit)) {
+          <p class="hint">{{ i18n.t('settings.qc.readOnlyHint') }}</p>
+          }
+
+          @if (qcError()) {
+          <div class="settings-error">{{ qcError() }}</div>
+          }
+          @if (qcSaved()) {
+          <div class="settings-ok">{{ qcSaved() }}</div>
+          }
+
+          <label class="check">
+            <input type="checkbox"
+                   [checked]="qcSettings().requireBeforeWarehouseReceipt"
+                   [disabled]="qcBusy()"
+                   (change)="patchQcSettings('requireBeforeWarehouseReceipt', $any($event.target).checked)" />
+            <span>
+              <strong>{{ i18n.t('settings.qc.requireBeforeWarehouseReceipt') }}</strong>
+              <em>{{ i18n.t('settings.qc.requireBeforeWarehouseReceiptHint') }}</em>
+            </span>
+          </label>
+
+          <label class="check">
+            <input type="checkbox"
+                   [checked]="qcSettings().deductInspectedQtyOnReceipt"
+                   [disabled]="qcBusy()"
+                   (change)="patchQcSettings('deductInspectedQtyOnReceipt', $any($event.target).checked)" />
+            <span>
+              <strong>{{ i18n.t('settings.qc.deductInspectedQtyOnReceipt') }}</strong>
+              <em>{{ i18n.t('settings.qc.deductInspectedQtyOnReceiptHint') }}</em>
+            </span>
+          </label>
+
+          <div class="form-group">
+            <label for="settings-qc-rule">{{ i18n.t('settings.qc.productionStatusRule') }}</label>
+            <select id="settings-qc-rule" class="form-input"
+                    [value]="qcSettings().productionStatusRule"
+                    [disabled]="qcBusy()"
+                    (change)="patchQcSettings('productionStatusRule', $any($event.target).value)">
+              @for (opt of qcRuleOptions(); track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+            <span class="hint">{{ i18n.t('settings.qc.productionStatusRuleHint') }}</span>
+          </div>
+
+          <label class="check">
+            <input type="checkbox"
+                   [checked]="qcSettings().autoCreateReceipt"
+                   [disabled]="qcBusy()"
+                   (change)="patchQcSettings('autoCreateReceipt', $any($event.target).checked)" />
+            <span>
+              <strong>{{ i18n.t('settings.qc.autoCreateReceipt') }}</strong>
+              <em>{{ i18n.t('settings.qc.autoCreateReceiptHint') }}</em>
+            </span>
+          </label>
+
+          <div class="form-group settings-qualities">
+            <label>{{ i18n.t('settings.qc.autoCreateReceiptBy') }}</label>
+            @for (opt of qcQualityOptions(); track opt.value) {
+            <label class="check check--tight">
+              <input type="checkbox"
+                     [checked]="isQualitySelected(opt.value)"
+                     [disabled]="qcBusy() || !qcSettings().autoCreateReceipt"
+                     (change)="toggleAutoCreateQuality(opt.value, $any($event.target).checked)" />
+              <span>{{ opt.label }}</span>
+            </label>
+            }
+            <span class="hint">{{ i18n.t('settings.qc.autoCreateReceiptByHint') }}</span>
+          </div>
+
+          <div class="settings-actions">
+            <button class="btn btn--primary" [disabled]="qcBusy()" (click)="saveQcSettings()">
+              {{ qcSaving() ? i18n.t('common.saving') : i18n.t('settings.qc.save') }}
+            </button>
+            <button class="btn btn--ghost btn--sm" [disabled]="qcLoading() || qcSaving()" (click)="loadQcSettings()">
+              {{ i18n.t('common.reload') }}
+            </button>
+          </div>
+        </div>
+
         <!-- Menu declaration moved to its own page; this keeps the old entry point discoverable. -->
         <div class="glass-card settings-panel pointer">
           <div>
@@ -75,17 +168,136 @@ import { Lang } from '../../core/i18n/translations';
     .pointer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
     .pointer h3{margin:0 0 4px;}
     .pointer__sub{margin:0;font-size:12.5px;color:var(--text-muted);}
+    .settings-panel__desc{margin:-12px 0 18px;font-size:12.5px;color:var(--text-muted);line-height:1.5;}
+    .check{display:flex;align-items:flex-start;gap:9px;margin-bottom:14px;cursor:pointer;font-weight:400;text-transform:none;letter-spacing:normal;}
+    .check input{margin-top:2px;width:15px;height:15px;accent-color:var(--accent);cursor:pointer;}
+    .check span{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--text-primary);}
+    .check strong{font-weight:600;color:var(--text-primary);}
+    .check em{font-style:normal;font-size:12px;color:var(--text-muted);line-height:1.45;}
+    .check--tight{margin-bottom:6px;}
+    .check--tight span{font-size:12.5px;color:var(--text-secondary);}
+    .settings-qualities{margin-top:4px;}
+    .settings-error{padding:8px 12px;margin-bottom:14px;border-radius:8px;font-size:12.5px;color:var(--text-danger);background:color-mix(in srgb, #dc3545 12%, transparent);}
+    .settings-ok{padding:8px 12px;margin-bottom:14px;border-radius:8px;font-size:12.5px;color:#15803d;background:color-mix(in srgb, #22c55e 14%, transparent);}
+    .settings-actions{display:flex;align-items:center;gap:10px;}
+    .hint{font-size:11.5px;color:var(--text-muted);line-height:1.45;}
+    .btn:disabled{opacity:0.55;cursor:not-allowed;}
     @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
   `]
 })
-export class SettingsComponent extends PermissionAwarePage {
+export class SettingsComponent extends PermissionAwarePage implements OnInit {
   private readonly tabService = inject(TabService);
+  private readonly systemSettingApi = inject(SystemSettingApiService);
   readonly i18n = inject(I18nService);
+
+  // ─── KTCL trước nhập kho (Guide #8) ─────────────────────────────────────────
+  // Server-side settings, so the page cannot decide anything on its own: it loads the
+  // current values, lets the operator edit a copy and writes the whole object back.
+
+  readonly qcSettings = signal<QcWarehouseSettingsDto>({ ...DEFAULT_QC_WAREHOUSE_SETTINGS });
+  readonly qcLoading = signal(false);
+  readonly qcSaving = signal(false);
+  readonly qcError = signal('');
+  readonly qcSaved = signal('');
+
+  /** `true` while a request is in flight, or when the user may only read the settings. */
+  readonly qcBusy = computed(() =>
+    this.qcLoading() || this.qcSaving() || !this.auth.hasPermission(this.perms.settings.edit));
+
+  readonly qcRuleOptions = computed(() =>
+    QC_PRODUCTION_STATUS_RULES.map(r => ({ value: r.value, label: this.i18n.t(r.labelKey) })));
+
+  readonly qcQualityOptions = computed(() =>
+    QC_AUTO_CREATE_QUALITIES.map(q => ({ value: q.value, label: this.i18n.t(q.labelKey) })));
 
   constructor() {
     // No entity passed: `settings` grants view/edit only, and this screen has no
     // add/delete of its own — everything on it writes through another page.
     super();
+  }
+
+  ngOnInit(): void {
+    this.loadQcSettings();
+  }
+
+  loadQcSettings(): void {
+    this.qcLoading.set(true);
+    this.qcError.set('');
+    this.qcSaved.set('');
+
+    this.systemSettingApi.getQcWarehouseSettings().subscribe({
+      next: settings => {
+        this.qcLoading.set(false);
+        this.qcSettings.set(this._normalizeQcSettings(settings));
+      },
+      error: (err: HttpErrorResponse) => {
+        this.qcLoading.set(false);
+        this.qcError.set(err.error?.message || this.i18n.t('settings.qc.errLoad'));
+      },
+    });
+  }
+
+  /** One flag at a time; the rest of the object is carried over untouched. */
+  patchQcSettings<K extends keyof QcWarehouseSettingsDto>(key: K, value: QcWarehouseSettingsDto[K]): void {
+    this.qcSettings.update(settings => ({ ...settings, [key]: value }));
+    this.qcSaved.set('');
+  }
+
+  isQualitySelected(value: string): boolean {
+    return this.qcSettings().autoCreateReceiptBy.includes(value);
+  }
+
+  toggleAutoCreateQuality(value: string, checked: boolean): void {
+    const current = this.qcSettings().autoCreateReceiptBy;
+    const next = checked
+      ? Array.from(new Set([...current, value]))
+      : current.filter(v => v !== value);
+
+    this.patchQcSettings('autoCreateReceiptBy', next);
+  }
+
+  saveQcSettings(): void {
+    const settings = this.qcSettings();
+
+    if (settings.autoCreateReceipt && settings.autoCreateReceiptBy.length === 0) {
+      this.qcError.set(this.i18n.t('settings.qc.errQualitiesRequired'));
+      return;
+    }
+
+    this.qcSaving.set(true);
+    this.qcError.set('');
+    this.qcSaved.set('');
+
+    this.systemSettingApi.updateQcWarehouseSettings(settings).subscribe({
+      next: saved => {
+        this.qcSaving.set(false);
+        this.qcSettings.set(this._normalizeQcSettings(saved));
+        this.qcSaved.set(this.i18n.t('settings.qc.saved'));
+      },
+      error: (err: HttpErrorResponse) => {
+        this.qcSaving.set(false);
+        this.qcError.set(err.error?.message || this.i18n.t('settings.qc.errSave'));
+      },
+    });
+  }
+
+  /**
+   * The server owns these values, but a column added later can still arrive `null`; merging
+   * over the defaults keeps the checkboxes and the `autoCreateReceiptBy.includes(...)` test
+   * from blowing up on a payload that is only partially filled.
+   */
+  private _normalizeQcSettings(
+    settings: Partial<QcWarehouseSettingsDto> | null | undefined): QcWarehouseSettingsDto {
+    const source = settings ?? {};
+    const defaults = DEFAULT_QC_WAREHOUSE_SETTINGS;
+
+    return {
+      requireBeforeWarehouseReceipt: source.requireBeforeWarehouseReceipt ?? defaults.requireBeforeWarehouseReceipt,
+      productionStatusRule: source.productionStatusRule || defaults.productionStatusRule,
+      deductInspectedQtyOnReceipt: source.deductInspectedQtyOnReceipt ?? defaults.deductInspectedQtyOnReceipt,
+      autoCreateReceipt: source.autoCreateReceipt ?? defaults.autoCreateReceipt,
+      autoCreateReceiptBy: source.autoCreateReceiptBy ?? defaults.autoCreateReceiptBy,
+    };
   }
 
   onLangChange(event: Event): void {
