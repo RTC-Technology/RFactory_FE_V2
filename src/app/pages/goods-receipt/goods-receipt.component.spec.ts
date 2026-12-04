@@ -4,14 +4,16 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { GoodsReceiptApiService, GoodsReceiptDetailApiService } from '../../core/services/goods-receipt-api.service';
 import { ProductApiService, UnitApiService, UnitConversionApiService } from '../../core/services/product-api.service';
 import { SupplierApiService } from '../../core/services/master-data-api.service';
+import { SystemSettingApiService } from '../../core/services/system-setting-api.service';
 import { InspectionExecutionApiService } from '../../core/services/quality-api.service';
 import { WarehouseApiService, WarehouseLocationApiService } from '../../core/services/warehouse-api.service';
 import { GoodsReceiptQcPrefillDto } from '../../domain/models/goods-receipt.model';
+import { QcWarehouseSettingsDto } from '../../domain/models/system-setting.model';
 import { GoodsReceiptComponent } from './goods-receipt.component';
 
 describe('GoodsReceiptComponent (phiếu nhập kho thành phẩm từ KTCL)', () => {
@@ -60,9 +62,29 @@ describe('GoodsReceiptComponent (phiếu nhập kho thành phẩm từ KTCL)', (
     ...emptyCrud(),
   };
 
+  /**
+   * `GET api/settings/qc-warehouse/active` — the read-only mirror of the gate settings that every
+   * authenticated user may call. The screen only uses it to warn before the operator fills in a
+   * receipt the server would reject anyway.
+   */
+  const qcGateOn: QcWarehouseSettingsDto = {
+    requireBeforeWarehouseReceipt: true,
+    productionStatusRule: 'AllApproved',
+    deductInspectedQtyOnReceipt: true,
+    autoCreateReceipt: false,
+    autoCreateReceiptBy: ['Passed'],
+  };
+
+  const mockSettingApi = {
+    getActiveQcWarehouseSettings: jasmine.createSpy('getActiveQcWarehouseSettings')
+      .and.returnValue(of(qcGateOn)),
+  };
+
   beforeEach(async () => {
     mockReceiptApi.buildFromQc.calls.reset();
     mockReceiptApi.create.calls.reset();
+    mockSettingApi.getActiveQcWarehouseSettings.calls.reset();
+    mockSettingApi.getActiveQcWarehouseSettings.and.returnValue(of(qcGateOn));
 
     await TestBed.configureTestingModule({
       imports: [GoodsReceiptComponent],
@@ -81,6 +103,7 @@ describe('GoodsReceiptComponent (phiếu nhập kho thành phẩm từ KTCL)', (
         { provide: WarehouseLocationApiService, useValue: emptyCrud() },
         { provide: SupplierApiService, useValue: emptyCrud() },
         { provide: InspectionExecutionApiService, useValue: mockExecutionApi },
+        { provide: SystemSettingApiService, useValue: mockSettingApi },
         {
           provide: AuthService,
           useValue: {
@@ -185,5 +208,51 @@ describe('GoodsReceiptComponent (phiếu nhập kho thành phẩm từ KTCL)', (
 
     expect(component.form.receiptType).toBe(3);
     expect(component.form.referenceType).toBe('PurchaseOrder');
+  });
+
+  it('should read the active QC gate settings when the screen opens', () => {
+    spyOn(component, 'loadQcGateSettings').and.callThrough();
+
+    component.ngOnInit();
+
+    expect(component.loadQcGateSettings).toHaveBeenCalled();
+    expect(mockSettingApi.getActiveQcWarehouseSettings).toHaveBeenCalledTimes(1);
+    expect(component.qcGateRequired()).toBeTrue();
+  });
+
+  it('should warn about the gate only on finished-goods receipts while it is on', () => {
+    component.loadQcGateSettings();
+    component.openCreate();
+
+    // A purchase receipt is never gated, so the hint must not appear for it.
+    expect(component.form.receiptType).toBe(1);
+    expect(component.showQcGateHint()).toBeFalse();
+
+    component.onReceiptTypeChange(2);
+    expect(component.showQcGateHint()).toBeTrue();
+  });
+
+  it('should stay quiet when the gate is off', () => {
+    mockSettingApi.getActiveQcWarehouseSettings
+      .and.returnValue(of({ ...qcGateOn, requireBeforeWarehouseReceipt: false }));
+
+    component.loadQcGateSettings();
+    component.openCreate();
+    component.onReceiptTypeChange(2);
+
+    expect(component.qcGateRequired()).toBeFalse();
+    expect(component.showQcGateHint()).toBeFalse();
+  });
+
+  it('should never block the screen when the gate settings cannot be read', () => {
+    mockSettingApi.getActiveQcWarehouseSettings.and.returnValue(throwError(() => new Error('boom')));
+
+    expect(() => component.loadQcGateSettings()).not.toThrow();
+    expect(component.qcGateRequired()).toBeFalse();
+
+    // The server still enforces the gate when the receipt is saved.
+    component.openCreate();
+    component.onReceiptTypeChange(2);
+    expect(component.showQcGateHint()).toBeFalse();
   });
 });

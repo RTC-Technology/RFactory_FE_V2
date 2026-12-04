@@ -1001,6 +1001,10 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 		vi: 'Lập phiếu nhập kho thành phẩm từ phiếu kiểm tra chất lượng đã duyệt',
 		en: 'Create a finished-goods receipt from an approved QC inspection',
 	},
+	'goodsReceipt.qc.gateHint': {
+		vi: 'Cổng KTCL trước nhập kho đang bật: phiếu thành phẩm chỉ lập được cho Lệnh sản xuất đã đồng ý nhập kho và không vượt quá số lượng đã kiểm tra đạt.',
+		en: 'The pre-warehouse QC gate is on: a finished-goods receipt can only be created for a production order approved for warehouse and cannot exceed the inspected-passed quantity.',
+	},
 	'goodsReceipt.qc.dialogTitle': {
 		vi: 'Lập phiếu nhập từ phiếu kiểm tra chất lượng',
 		en: 'Create receipt from QC inspection',

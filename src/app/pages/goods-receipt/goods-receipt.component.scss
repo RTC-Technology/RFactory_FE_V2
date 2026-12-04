@@ -393,3 +393,29 @@
 	line-height: 1.45;
 	color: var(--text-muted);
 }
+
+/* Nhắc cổng KTCL trước nhập kho trong dialog lập phiếu: chỉ hiện khi Thiết lập đang bật cổng
+   và người dùng đang lập phiếu thành phẩm, kèm lối tắt sang luồng "Tạo phiếu từ KTCL". */
+.qc-gate-hint {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 8px;
+	margin-bottom: 12px;
+	padding: 8px 10px;
+	border-radius: 8px;
+	color: #92400e;
+	background: color-mix(in srgb, #f59e0b 14%, transparent);
+}
+
+.qc-gate-hint__link {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	font-weight: 600;
+	color: var(--text-primary);
+	text-decoration: underline;
+	cursor: pointer;
+	white-space: nowrap;
+}

@@ -34,6 +34,7 @@ import { CardModule } from 'primeng/card';
 import { WarehouseApiService, WarehouseLocationApiService } from '../../core/services/warehouse-api.service';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { SupplierApiService } from '../../core/services/master-data-api.service';
+import { SystemSettingApiService } from '../../core/services/system-setting-api.service';
 
 type EntityKind = 'goodsReceipt' | 'goodsReceiptDetail';
 
@@ -255,6 +256,8 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 
 	ngOnInit(): void {
 		this.reload();
+		// Cổng KTCL chỉ là gợi ý trên màn hình này — việc chặn vẫn do máy chủ quyết định.
+		this.loadQcGateSettings();
 	}
 
 	reload(): void {
@@ -592,12 +595,40 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 	// ─── Lập phiếu nhập kho thành phẩm từ KTCL (Guide #8) ───────────────────────
 
 	private readonly inspectionExecutionApi = inject(InspectionExecutionApiService);
+	private readonly systemSettingApi = inject(SystemSettingApiService);
 
 	readonly qcDialogOpen = signal(false);
 	readonly qcExecutionId = signal<number | null>(null);
 	readonly qcPrefill = signal<GoodsReceiptQcPrefillDto | null>(null);
 	readonly qcLoading = signal(false);
 	readonly qcError = signal('');
+
+	/**
+	 * Cổng KTCL trước nhập kho đang bật? Màn hình chỉ dùng cờ này để nhắc trước và mở luồng
+	 * "Tạo phiếu từ KTCL"; chặn hay không vẫn do `QcWarehouseGateService` quyết định ở máy chủ.
+	 */
+	readonly qcGateRequired = signal(false);
+
+	/**
+	 * `GET api/settings/qc-warehouse/active` là bản đọc không cần quyền `settings.view`, nên
+	 * người lập phiếu nhập kho biết được cổng đang bật mà không phải là người quản trị thiết lập.
+	 */
+	loadQcGateSettings(): void {
+		this.systemSettingApi.getActiveQcWarehouseSettings().subscribe({
+			next: settings => this.qcGateRequired.set(!!settings?.requireBeforeWarehouseReceipt),
+			// Fail-open: một lần đọc thiết lập lỗi chỉ làm mất phần nhắc nhở, không được chặn
+			// người dùng — máy chủ vẫn kiểm tra lại khi lưu phiếu.
+			error: () => this.qcGateRequired.set(false),
+		});
+	}
+
+	/**
+	 * Cổng chỉ đứng trước phiếu nhập kho thành phẩm (loại 2), nên chỉ nhắc khi người dùng đang
+	 * lập đúng loại phiếu đó.
+	 */
+	showQcGateHint(): boolean {
+		return this.qcGateRequired() && this.form.receiptType === 2;
+	}
 
 	/**
 	 * Chỉ phiếu kiểm tra đã kết luận "Đồng ý nhập kho" mới lập được phiếu nhập thành phẩm,

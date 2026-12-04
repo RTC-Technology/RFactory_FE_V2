@@ -296,6 +296,17 @@
 			</div>
 		</div>
 
+		<!-- Cổng KTCL trước nhập kho đang bật (Thiết lập hệ thống): báo trước để người lập phiếu
+		     không gõ tay mã tham chiếu rồi bị máy chủ chặn, và mở luôn luồng chuẩn bên dưới. -->
+		@if (showQcGateHint()) {
+			<p class="hint qc-gate-hint">
+				<span>{{ i18n.t('goodsReceipt.qc.gateHint') }}</span>
+				<button type="button" class="qc-gate-hint__link" (click)="openQcDialog()">
+					{{ i18n.t('goodsReceipt.qc.action') }}
+				</button>
+			</p>
+		}
+
 		<div class="field">
 			<label for="gr-remark">{{ i18n.t('goodsReceipt.remark') }}</label>
 			<textarea pTextarea id="gr-remark" name="remark" rows="2" [(ngModel)]="form.remark"></textarea>
