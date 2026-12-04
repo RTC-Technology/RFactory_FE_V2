@@ -648,6 +648,16 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 		const prefill = this.qcPrefill();
 		if (!prefill?.canCreateReceipt) return;
 
+		// `ReferenceId` của phiếu nhập kho thành phẩm là Lệnh sản xuất, KHÔNG phải phiếu kiểm
+		// tra: `QcWarehouseGateService` đọc chính trường này để đối chiếu Trạng thái KTCL và để
+		// cộng số lượng đã nhập trước đó. Ghi id phiếu kiểm tra vào đây sẽ làm cổng báo
+		// "Không tìm thấy Lệnh sản xuất" và vô hiệu hoá phần giảm trừ số lượng.
+		const productionOrderId = prefill.productionOrderId ?? null;
+		if (!productionOrderId) {
+			this.qcError.set(this.i18n.t('goodsReceipt.qc.errNoProductionOrder'));
+			return;
+		}
+
 		this.editingId.set(null);
 		this.formError.set('');
 		this.form = {
@@ -655,8 +665,8 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 			receiptNo: this._nextReceiptNo(),
 			// 2 = Nhập kho thành phẩm; phiếu sinh ra từ phiếu kiểm tra chất lượng.
 			receiptType: 2,
-			referenceType: 'InspectionExecution',
-			referenceId: prefill.inspectionExecutionId,
+			referenceType: 'ProductionOrder',
+			referenceId: productionOrderId,
 			remark: prefill.remark?.trim()
 				|| (prefill.executionNo ? `${this.i18n.t('goodsReceipt.qc.reference')}: ${prefill.executionNo}` : ''),
 		};

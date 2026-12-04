@@ -1026,6 +1026,10 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 		vi: 'Không tải được dữ liệu phiếu kiểm tra chất lượng.',
 		en: 'Could not load the QC inspection data.',
 	},
+	'goodsReceipt.qc.errNoProductionOrder': {
+		vi: 'Phiếu kiểm tra chưa gắn với Lệnh sản xuất nên chưa lập được phiếu nhập kho thành phẩm.',
+		en: 'The inspection is not linked to a production order, so no goods receipt can be created from it.',
+	},
 
 
 	'goodsReceiptDetail.title': { vi: 'Chi tiết phiếu nhập', en: 'Goods Receipt Detail' },

@@ -1,0 +1,146 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ActivatedRoute, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { AuthService } from '../../core/services/auth.service';
+import { GoodsReceiptApiService, GoodsReceiptDetailApiService } from '../../core/services/goods-receipt-api.service';
+import { ProductApiService, UnitApiService, UnitConversionApiService } from '../../core/services/product-api.service';
+import { SupplierApiService } from '../../core/services/master-data-api.service';
+import { InspectionExecutionApiService } from '../../core/services/quality-api.service';
+import { WarehouseApiService, WarehouseLocationApiService } from '../../core/services/warehouse-api.service';
+import { GoodsReceiptQcPrefillDto } from '../../domain/models/goods-receipt.model';
+import { GoodsReceiptComponent } from './goods-receipt.component';
+
+describe('GoodsReceiptComponent (phiếu nhập kho thành phẩm từ KTCL)', () => {
+  let component: GoodsReceiptComponent;
+
+  /**
+   * The backend gate reads `ReferenceId` of a production receipt as the PRODUCTION ORDER id:
+   * `QcWarehouseGateService` looks the order up by it and sums the already-received quantity
+   * the same way. Writing the inspection execution id there made the gate answer
+   * "Không tìm thấy Lệnh sản xuất …" and silently killed the quantity deduction.
+   */
+  const prefill: GoodsReceiptQcPrefillDto = {
+    inspectionExecutionId: 99,
+    executionNo: 'EXEC_99',
+    productionOrderId: 22,
+    productionOrderNo: 'LSX-22',
+    productId: 11,
+    productCode: 'SP-11',
+    productName: 'Bolt M8',
+    unitId: 5,
+    unitName: 'PCS',
+    quantity: 100,
+    receivedQuantity: 60,
+    remainingQuantity: 40,
+    lotNo: 'LOT-99',
+    approvedForWarehouse: true,
+    qcStatus: 1,
+    qcStatusName: 'Đồng ý nhập kho',
+    canCreateReceipt: true,
+    message: null,
+  };
+
+  const emptyCrud = () => ({
+    items: signal([]),
+    loading: signal(false),
+    load: jasmine.createSpy('load').and.returnValue(of([])),
+  });
+
+  const mockReceiptApi = {
+    ...emptyCrud(),
+    buildFromQc: jasmine.createSpy('buildFromQc').and.returnValue(of(prefill)),
+  };
+
+  const mockExecutionApi = {
+    ...emptyCrud(),
+  };
+
+  beforeEach(async () => {
+    mockReceiptApi.buildFromQc.calls.reset();
+
+    await TestBed.configureTestingModule({
+      imports: [GoodsReceiptComponent],
+      providers: [
+        provideNoopAnimations(),
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { snapshot: { data: {} } } },
+        { provide: GoodsReceiptApiService, useValue: mockReceiptApi },
+        { provide: GoodsReceiptDetailApiService, useValue: emptyCrud() },
+        { provide: ProductApiService, useValue: emptyCrud() },
+        { provide: UnitApiService, useValue: emptyCrud() },
+        { provide: UnitConversionApiService, useValue: emptyCrud() },
+        { provide: WarehouseApiService, useValue: emptyCrud() },
+        { provide: WarehouseLocationApiService, useValue: emptyCrud() },
+        { provide: SupplierApiService, useValue: emptyCrud() },
+        { provide: InspectionExecutionApiService, useValue: mockExecutionApi },
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser: signal({ id: '1', username: 'admin', isAdmin: true, permissions: [] }),
+            permissions: signal([]),
+            hasPermission: () => true,
+            missingPermissions: () => [],
+          },
+        },
+      ],
+    }).compileComponents();
+
+    component = TestBed.createComponent(GoodsReceiptComponent).componentInstance;
+  });
+
+  it('should load the prefill of the picked inspection', () => {
+    component.onQcExecutionChange(99);
+
+    expect(mockReceiptApi.buildFromQc).toHaveBeenCalledWith(99);
+    expect(component.qcPrefill()?.productionOrderId).toBe(22);
+  });
+
+  it('should point the draft at the production order, not at the inspection', () => {
+    component.onQcExecutionChange(99);
+    component.applyQcPrefill();
+
+    expect(component.form.receiptType).toBe(2);
+    expect(component.form.referenceType).toBe('ProductionOrder');
+    expect(component.form.referenceId).toBe(22);
+    // Traceability to the QC document survives through the remark.
+    expect(component.form.remark).toContain('EXEC_99');
+    expect(component.dialogOpen()).toBeTrue();
+    expect(component.qcDialogOpen()).toBeFalse();
+  });
+
+  it('should prefill the remaining inspected quantity on the first line', () => {
+    component.onQcExecutionChange(99);
+    component.applyQcPrefill();
+
+    const rows = component.detailRows();
+    expect(rows.length).toBe(1);
+    expect(rows[0].productId).toBe(11);
+    expect(rows[0].unitId).toBe(5);
+    expect(rows[0].quantity).toBe(40);
+    expect(rows[0].receivedQty).toBe(40);
+    expect(rows[0].lotNo).toBe('LOT-99');
+  });
+
+  it('should refuse to draft when the inspection carries no production order', () => {
+    component.qcPrefill.set({ ...prefill, productionOrderId: null });
+    component.applyQcPrefill();
+
+    expect(component.qcError()).not.toBe('');
+    expect(component.dialogOpen()).toBeFalse();
+    expect(component.detailRows()).toEqual([]);
+  });
+
+  it('should do nothing while the server says the receipt is not allowed', () => {
+    component.qcPrefill.set({ ...prefill, canCreateReceipt: false, message: 'Chưa kết thúc' });
+    component.applyQcPrefill();
+
+    expect(component.dialogOpen()).toBeFalse();
+    expect(component.form.receiptType).toBe(1);
+  });
+});

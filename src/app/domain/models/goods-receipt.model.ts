@@ -4,6 +4,11 @@ export interface GoodsReceiptDto {
        warehouseId: number;
        supplierId?: number | null;
        referenceType?: string | null;
+       /**
+        * Phiếu nhập kho thành phẩm (`receiptType = 2`) phải trỏ tới Lệnh sản xuất: backend
+        * (`QcWarehouseGateService`) đọc chính trường này để đối chiếu Trạng thái KTCL và cộng
+        * số lượng đã nhập kho trước đó của lệnh.
+        */
        referenceId?: number | null;
        receiptDate: string;
        remark?: string | null;
