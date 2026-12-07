@@ -37,7 +37,7 @@ import {
 	PurchaseRequestDto,
 	PurchaseRequestRequest,
 } from '../../domain/models/purchase-order.model';
-import { ProductOption, productStatusOf } from '../../domain/models/product.model';
+import { ProductDto, ProductOption, productStatusOf } from '../../domain/models/product.model';
 import { forkJoin, Observable } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { PERMISSIONS } from '../../core/auth/permissions';
@@ -101,10 +101,13 @@ export class PurchaseRequestComponent extends PermissionAwarePage implements OnI
 	statusSeverity = getPurchaseRequestStatusOf;
 
 	// ─── Lookups ────────────────────────────────────────────────────────────────
-	calculationLabel(id?: number | null): string {
-		if (id == null) return '';
-		const cal = this.calculationApi.items().find(u => u.calculationGroupId === id);
-		return cal ? `# ${cal.calculationGroupId}` : '';
+	private readonly calculationLabelMap = computed(
+		() => new Map(this.calculationOptions().map(o => [o.value, o.label])),
+	);
+
+	calculationLabel(calculationGroupId?: number | null): string {
+		if (calculationGroupId == null) return '';
+		return this.calculationLabelMap().get(calculationGroupId) ?? '';
 	}
 
 	planMaterialLabel(id?: number | null): string {
@@ -146,36 +149,78 @@ export class PurchaseRequestComponent extends PermissionAwarePage implements OnI
 	}
 
 
-	readonly calculationOptions = computed(() =>
-		this.calculationApi.items().map(c => ({ label: `# ${c.calculationGroupId}`, value: c.calculationGroupId })));
+	readonly calculationOptions = computed(() => {
+		const groups = new Map<number, Set<string>>();
 
-	// readonly planMaterialOptions = computed(() =>
-	// 	this.planMaterialApi.items().map(m => ({ label: `${m.productId} · ${m.unitId}`, value: m.id })));
+		for (const item of this.calculationApi.items()) {
+			const calculationGroupId = item.calculationGroupId;
+			if (calculationGroupId == null) continue;
 
-	readonly planMaterialOptions = (calculationGroupId?: number | null) => {
-		return this.planMaterialApi.items()
-			.filter(x => x.calculationGroupId == calculationGroupId)
-			.map(m => ({ label: `${m.productId} · ${m.unitId}`, value: m.id }));
-	};
+			let codes = groups.get(calculationGroupId);
+			if (!codes) {
+				codes = new Set<string>();
+				groups.set(calculationGroupId, codes);
+			}
+			if (item.calculationNo) {
+				codes.add(item.calculationNo);
+			}
+		}
+
+		return Array.from(groups, ([calculationGroupId, codes]) => ({
+			label: codes.size
+				? `# ${calculationGroupId}\n(${Array.from(codes).join(', ')})`
+				: `# ${calculationGroupId}`,
+			value: calculationGroupId,
+		}));
+	});
+
+	private toProductOption(
+		value: number,
+		product: ProductDto | undefined,
+		unitId: number | null | undefined,
+		units: Map<number, string>,
+	): ProductOption {
+		const status = productStatusOf(product?.status);
+		return {
+			value,
+			label: product ? `${product.productCode} · ${product.productName}` : '',
+			code: product?.productCode ?? '',
+			name: product?.productName ?? '',
+			unit: (unitId != null ? units.get(unitId) : '') ?? '',
+			drawingNo: product?.drawingNo ?? '',
+			statusLabel: status ? this.i18n.t(status.labelKey) : '',
+			statusSeverity: status?.severity,
+		};
+	}
+
+	private readonly planMaterialOptionsByGroup = computed(() => {
+		const units = new Map(this.unitApi.items().map(u => [u.id, u.symbol || u.unitCode]));
+		const products = new Map(this.productApi.items().map(p => [p.id, p]));
+		const grouped = new Map<number | null, ProductOption[]>();
+
+		for (const m of this.planMaterialApi.items()) {
+			const groupKey = m.calculationGroupId ?? null;
+			let list = grouped.get(groupKey);
+			if (!list) {
+				list = [];
+				grouped.set(groupKey, list);
+			}
+			list.push(this.toProductOption(m.id, products.get(m.productId), m.unitId, units));
+		}
+
+		return grouped;
+	});
+
+	planMaterialOptions(calculationGroupId?: number | null): ProductOption[] {
+		return this.planMaterialOptionsByGroup().get(calculationGroupId ?? null) ?? [];
+	}
 
 	readonly factoryOptions = computed(() =>
 		this.factoryApi.items().map(u => ({ label: `${u.factoryCode} · ${u.factoryName}`, value: u.id })));
 
 	readonly productOptions = computed<ProductOption[]>(() => {
 		const units = new Map(this.unitApi.items().map(u => [u.id, u.symbol || u.unitCode]));
-		return this.productApi.items().map(p => {
-			const status = productStatusOf(p.status);
-			return {
-				value: p.id,
-				label: `${p.productCode} · ${p.productName}`,
-				code: p.productCode,
-				name: p.productName,
-				unit: (p.defaultUnitId != null ? units.get(p.defaultUnitId) : '') ?? '',
-				drawingNo: p.drawingNo ?? '',
-				statusLabel: status ? this.i18n.t(status.labelKey) : '',
-				statusSeverity: status?.severity,
-			};
-		});
+		return this.productApi.items().map(p => this.toProductOption(p.id, p, p.defaultUnitId, units));
 	});
 
 	readonly unitOptions = computed(() =>

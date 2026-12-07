@@ -143,7 +143,9 @@
                                 (click)="selectRequest(row)" (dblclick)="openEdit()">
                                 <td class="col-check"><p-tableCheckbox [value]="row" /></td>
                                 <td class="col-code">{{ row.requestNo || '—' }}</td>
-                                <td class="col-code">{{ calculationLabel(row.calculationGroupId) || '—' }}</td>
+                                <td class="col-code">
+                                    <span class="cell-clamp" [title]="calculationLabel(row.calculationGroupId) || ''">{{ calculationLabel(row.calculationGroupId) || '—' }}</span>
+                                </td>
                                 <td class="col-planDate">{{ (row.requestDate | date) || '—' }}</td>
                                 <td class="col-startDate">{{ (row.requiredDate | date) || '—' }}</td>
                                 <td class="col-priority">
@@ -205,7 +207,7 @@
                             <tr>
                                 <th class="col-check"><p-tableHeaderCheckbox /></th>
                                 <th class="col-product">{{ i18n.t('purchaseRequestDetail.planMaterial') }}</th>
-                                <th class="col-product">{{ i18n.t('purchaseRequestDetail.product') }}</th>
+                                <!-- <th class="col-product">{{ i18n.t('purchaseRequestDetail.product') }}</th> -->
                                 <th class="col-unit">{{ i18n.t('purchaseRequestDetail.unit') }}</th>
                                 <th class="col-num">{{ i18n.t('purchaseRequestDetail.requiredQty') }}</th>
                                 <th class="col-num">{{ i18n.t('purchaseRequestDetail.reservedQty') }}</th>
@@ -221,7 +223,7 @@
                             <tr class="row" [class.row--selected]="selectedDetail()?.id === row.id"
                                 (click)="selectDetail(row)" (dblclick)="openEdit()">
                                 <td class="col-check"><p-tableCheckbox [value]="row" /></td>
-                                <td class="col-product">{{ planMaterialLabel(row.productionPlanMaterialId) || '—' }}</td>
+                                <!-- <td class="col-product">{{ planMaterialLabel(row.productionPlanMaterialId) || '—' }}</td> -->
                                 <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
                                 <td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
                                 <td class="col-num text-right">{{ row.requiredQty != null ? (row.requiredQty | number:'1.0-2') : 0 }}</td>
@@ -238,7 +240,7 @@
                         </ng-template>
                         <ng-template #emptymessage>
                             <tr>
-                                <td colspan="11">
+                                <td colspan="10">
                                     <p class="empty">
                                         {{ selectedRequest() ? i18n.t('purchaseRequestDetail.empty') :
                                         i18n.t('purchaseRequestDetail.emptyHint') }}
@@ -286,7 +288,11 @@
                                 <label for="pr-calculationGroupId">{{ i18n.t('purchaseRequest.calculationGroup') }}</label>
                                 <p-select inputId="pr-calculationGroupId" [options]="calculationOptions()" optionLabel="label" optionValue="value"
                                           [(ngModel)]="tab.content.calculationGroupId" [filter]="true" filterBy="label" [showClear]="true"
-                                          appendTo="body" class="w-full" [placeholder]="i18n.t('purchaseRequest.calculationGroup.unset')" />
+                                          appendTo="body" class="w-full" [placeholder]="i18n.t('purchaseRequest.calculationGroup.unset')">
+                                    <ng-template #item let-option>
+                                        <span style="white-space: pre-line">{{ option.label }}</span>
+                                    </ng-template>
+                                </p-select>
                             </div>
                             <div class="field">
                                 <label for="pr-factoryId">{{ i18n.t('purchaseRequest.factory') }}</label>
@@ -359,7 +365,7 @@
                                         <tr>
                                             <th class="col-idx">#</th>
                                             <th class="col-product">{{ i18n.t('purchaseRequestDetail.planMaterial') }}</th>
-                                            <th class="col-product">{{ i18n.t('purchaseRequestDetail.product') }}</th>
+                                            <!-- <th class="col-product">{{ i18n.t('purchaseRequestDetail.product') }}</th> -->
                                             <th class="col-unit">{{ i18n.t('purchaseRequestDetail.unit') }}</th>
                                             <th class="col-num">{{ i18n.t('purchaseRequestDetail.requiredQty') }}</th>
                                             <th class="col-num">{{ i18n.t('purchaseRequestDetail.reservedQty') }}</th>
@@ -376,8 +382,8 @@
                                     <ng-template #body let-row let-i="rowIndex">
                                         <tr class="row row--edit">
                                             <td class="col-idx">{{ i + 1 }}</td>
-                                            <td class="col-product">
-                                                <p-select [options]="planMaterialOptions(tab?.content?.calculationGroupId)"
+                                            <!-- <td class="col-product">
+                                                <p-select [options]="planMaterialOptions(tab.content.calculationGroupId)"
                                                           optionLabel="label" optionValue="value" class="w-full"
                                                           [(ngModel)]="row.productionPlanMaterialId"
                                                           (ngModelChange)="onProductionPlanMaterialChange($event, row)"
@@ -386,16 +392,16 @@
                                                           [showClear]="true"
                                                           appendTo="body"
                                                           [placeholder]="i18n.t('purchaseRequestDetail.planMaterial')" />
-                                            </td>
+                                            </td> -->
                                             <td class="col-product">
-                                                <p-select [options]="productOptions()"
+                                                <p-select [options]="planMaterialOptions(tab.content.calculationGroupId)"
                                                           optionLabel="label"
                                                           optionValue="value"
-                                                          [(ngModel)]="row.productId"
-                                                          (ngModelChange)="onProductChange($event, row)"
+                                                          [(ngModel)]="row.productionPlanMaterialId"
+                                                          (ngModelChange)="onProductionPlanMaterialChange($event, row)"
                                                           [filter]="true"
                                                           filterBy="label"
-                                                          [placeholder]="i18n.t('productionPlanDetail.product.unset')"
+                                                          [placeholder]="i18n.t('purchaseRequestDetail.planMaterial')"
                                                           appendTo="body"
                                                           class="w-full">
                                                     <ng-template #header>

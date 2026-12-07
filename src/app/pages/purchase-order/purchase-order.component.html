@@ -68,7 +68,7 @@
 				type="button"
 				class="tool"
 				[disabled]="!hasSelection || loading()"
-				(click)="askApprove(false)">
+				(click)="openGoodsReceipt()">
 			<svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
 				 stroke-linecap="round" stroke-linejoin="round">
 				<path d="M12 3v12" />
@@ -104,9 +104,12 @@
 					<p-table #poTable [value]="po()" [showGridlines]="true" dataKey="id"
 							 class="grid" [globalFilterFields]="filterFields.po"
 							 (onFilter)="onFiltered('po', $event.filteredValue)"
-							 [scrollable]="true" scrollHeight="flex">
+							 [scrollable]="true" scrollHeight="flex"
+							 [selection]="selectedOrders()"
+							 (selectionChange)="onOrderSelectionChange($event)">
 						<ng-template #header>
 							<tr>
+								<th class="col-check"><p-tableHeaderCheckbox /></th>
 								<th class="col-pono">{{ i18n.t('purchaseOrder.pono') }}</th>
 								<th class="col-supplier">{{ i18n.t('purchaseOrder.supplier') }}</th>
 								<th class="col-orderDate">{{ i18n.t('purchaseOrder.orderDate') }}</th>
@@ -134,6 +137,7 @@
 								[class.row--selected]="selectedPo()?.id === row.id"
 								(click)="selectPo(row)"
 								(dblclick)="openEdit()">
+								<td class="col-check"><p-tableCheckbox [value]="row" /></td>
 								<td class="col-pono">{{ row.pono || '—' }}</td>
 								<td class="col-supplierId">{{ supplierLabel(row.supplierId) || '—' }}</td>
 								<td class="col-orderDate">{{ row.orderDate ? (row.orderDate | date) :'—' }}</td>
@@ -145,7 +149,7 @@
 								<td class="col-exchangeRate">{{ row.exchangeRate || '—' }}</td>
 								<td class="col-paymentTerm">{{ row.paymentTermId || '—' }}</td>
 								<td class="col-deliveryTerm">{{ row.deliveryTermId || '—' }}</td>
-								<td class="col-employee">{{ row.employeeId || '—' }}</td>
+								<td class="col-employee">{{ employeeLabel(row.employeeId) || '—' }}</td>
 								<td class="col-requestedDate">{{ row.requestedDate ? (row.requestedDate | date) :'—' }}</td>
 								<td class="col-subTotal text-right">
 									{{ row.subTotal != null ? (row.subTotal | number:'1.0-2') : '—'}}
@@ -172,7 +176,7 @@
 						</ng-template>
 						<ng-template #emptymessage>
 							<tr>
-								<td colspan="20">
+								<td colspan="21">
 									<p class="empty">{{ i18n.t('purchaseOrder.empty') }}</p>
 								</td>
 							</tr>
@@ -197,9 +201,12 @@
 					<p-table #detailTable [value]="poDetail()" dataKey="id" [showGridlines]="true"
 							 class="grid" [globalFilterFields]="filterFields.poDetail"
 							 (onFilter)="onFiltered('poDetail', $event.filteredValue)"
-							 [scrollable]="true" scrollHeight="flex">
+							 [scrollable]="true" scrollHeight="flex"
+							 [selection]="selectedDetails()"
+							 (selectionChange)="onDetailSelectionChange($event)">
 						<ng-template #header>
 							<tr>
+								<th class="col-check"><p-tableHeaderCheckbox /></th>
 								<th style="width: 3rem"></th>
 								<th class="col-stt">{{ i18n.t('purchaseOrderDetail.stt') }}</th>
 								<th class="col-product">{{ i18n.t('purchaseOrderDetail.product') }}</th>
@@ -223,6 +230,7 @@
 								[class.row--selected]="selectedDetail()?.id === row.id"
 								(click)="selectDetail(row)"
 								(dblclick)="openEdit()">
+								<td class="col-check"><p-tableCheckbox [value]="row" /></td>
 								<td>
 									@if(schedule(row).length){
 									<button type="button" pButton [pRowToggler]="row" variant="text" severity="secondary" iconOnly rounded>
@@ -260,7 +268,7 @@
 									{{ row.amount != null ? (row.totalAmount | number:'1.0-2') :'—' }}
 								</td>
 								<td class="col-requiredDate text-right">
-									{{ row.requiredDate != null ? (row.requiredDate | date:'dd/MM/yyyy') :'—' }}
+									{{ row.requiredDate != null ? (row.requiredDate | date) :'—' }}
 								</td>
 								<td class="col-receivedQuantity text-right">
 									{{ row.receivedQuantity != null ? (row.receivedQuantity | number:'1.0-2') :'—' }}
@@ -275,7 +283,7 @@
 
 						<ng-template #expandedrow let-row>
 							<tr>
-								<td colspan="16">
+								<td colspan="17">
 									<div class="flex justify-center">
 										<p-listbox [options]="schedule(row)" [(ngModel)]="selectedSchedule" optionLabel="deliveryDate" class="w-full md:w-56">
 											<ng-template #item let-schedule let-i="index">
@@ -299,7 +307,7 @@
 
 						<ng-template #emptymessage>
 							<tr>
-								<td colspan="16">
+								<td colspan="17">
 									<p class="empty">
 										{{ selectedPo() ? i18n.t('purchaseOrderDetail.emptyLine') :
 										i18n.t('purchaseOrderDetail.emptyLineHint') }}
@@ -940,6 +948,16 @@
 			<span pButtonLabel>{{ saving() ? i18n.t('common.saving') : i18n.t('common.save') }}</span>
 		</button>
 	</ng-template>
+</p-dialog>
+
+<p-dialog [visible]="goodsReceiptOpen()" (visibleChange)="goodsReceiptOpen.set($event)" [modal]="true"
+		  [draggable]="false" [resizable]="false"
+		  [style]="{ width: '100vw', height: '100vh', margin: '0' }"
+		  [maximizable]="true"
+		  [contentStyle]="{ height: 'calc(100vh - 65px)', padding: '0', display: 'flex', 'flex-direction': 'column', overflow: 'hidden' }">
+	@if (goodsReceiptOpen()) {
+	<app-goods-receipt [_purchaseOrderDtos]="selectedOrders()" (closeDialog)="goodsReceiptOpen.set(false)"></app-goods-receipt>
+	}
 </p-dialog>
 
 <p-confirmDialog />

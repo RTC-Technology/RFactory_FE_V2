@@ -874,6 +874,15 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'goodsReceipt.postedBy': { vi: 'Người ghi sổ', en: 'Posted By' },
 	'goodsReceipt.postedDate': { vi: 'Ngày ghi sổ', en: 'Posted Date' },
 	'goodsReceipt.receiptType': { vi: 'Loại phiếu nhập', en: 'Receipt Type' },
+	'goodsReceipt.status': { vi: 'Trạng thái', en: 'Status' },
+	'goodsReceipt.status.unset': { vi: '— Chưa đặt —', en: '— Not set —' },
+	'goodsReceipt.status.draft': { vi: 'Nháp', en: 'Draft' },
+	'goodsReceipt.status.submitted': { vi: 'Đã gửi duyệt', en: 'Submitted' },
+	'goodsReceipt.status.approved': { vi: 'Đã duyệt', en: 'Approved' },
+	'goodsReceipt.status.rejected': { vi: 'Từ chối', en: 'Rejected' },
+	'goodsReceipt.status.processing': { vi: 'Đang xử lý', en: 'Processing' },
+	'goodsReceipt.status.completed': { vi: 'Hoàn thành', en: 'Completed' },
+	'goodsReceipt.status.cancelled': { vi: 'Đã hủy', en: 'Cancelled' },
 
 	'goodsReceipt.receiptType.purchase': {
 		vi: 'Mua hàng',
@@ -934,7 +943,7 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'goodsReceiptDetail.location': { vi: 'Vị trí kho', en: 'Location' },
 	'goodsReceiptDetail.lotNo': { vi: 'Số lô', en: 'Lot No' },
 	'goodsReceiptDetail.serialNo': { vi: 'Số serial', en: 'Serial No' },
-	'goodsReceiptDetail.quantity': { vi: 'Số lượng', en: 'Quantity' },
+	'goodsReceiptDetail.quantity': { vi: 'SL nhập', en: 'Quantity' },
 	'goodsReceiptDetail.receivedQty': { vi: 'Số lượng thực nhận', en: 'Received Quantity' },
 	'goodsReceiptDetail.unitPrice': { vi: 'Đơn giá', en: 'Unit Price' },
 	'goodsReceiptDetail.remark': { vi: 'Ghi chú', en: 'Remark' },
@@ -951,8 +960,8 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'goodsReceiptDetail.selectLocation': { vi: 'Chọn vị trí kho…', en: 'Pick a location…' },
 	'goodsReceiptDetail.expireDate': { vi: 'Ngày hết hạn', en: 'Expire Date' },
 
-	'goodsReceiptDetail.defaultUnit': { vi: 'Đvt mặc định', en: 'Unit Exchange' },
-	'goodsReceiptDetail.defaultQuantity': { vi: 'SL quy đổi', en: 'Quantity Exchange' },
+	'goodsReceiptDetail.defaultUnit': { vi: 'Đvt NCC', en: 'Unit Supplier' },
+	'goodsReceiptDetail.defaultQuantity': { vi: 'Số lượng NCC', en: 'Quantity Supplier' },
 
 	'goodsReceiptDetail.err.linesRequired': {
 		vi: 'Phiếu nhập phải có ít nhất một sản phẩm.',
@@ -1181,6 +1190,8 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 
 	// goods-issue
 	'goodsIssue.title': { vi: 'Phiếu xuất', en: 'Goods Issue' },
+	'goodsIssue.tab.general': { vi: 'Thông tin chung', en: 'General Info' },
+	'goodsIssue.tab.request': { vi: 'Thông tin yêu cầu xuất kho', en: 'Issue Request Info' },
 	'goodsIssue.lower': { vi: 'phiếu xuất', en: 'goods issue' },
 	'goodsIssue.scopeOf': { vi: 'của {name}', en: 'of {name}' },
 	'goodsIssue.id': { vi: 'ID', en: 'ID' },
@@ -1199,30 +1210,75 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'goodsIssue.approvedDate': { vi: 'Ngày duyệt', en: 'Approved Date' },
 	'goodsIssue.postedBy': { vi: 'Người ghi sổ', en: 'Posted By' },
 	'goodsIssue.postedDate': { vi: 'Ngày ghi sổ', en: 'Posted Date' },
+	'goodsIssue.requestDate': { vi: 'Ngày yêu cầu', en: 'Request Date' },
+	'goodsIssue.requiredDate': { vi: 'Ngày cần hàng', en: 'Required Date' },
+	'goodsIssue.requestBy': { vi: 'Người yêu cầu', en: 'Requested By' },
+	'goodsIssue.factory': { vi: 'Nhà máy', en: 'Factory' },
+	'goodsIssue.calculationGroup': { vi: 'Nhóm tính toán', en: 'Calculation Group' },
+	'goodsIssue.productionPlan': { vi: 'Kế hoạch sản xuất', en: 'Production Plan' },
+	'goodsIssue.productionOrder': { vi: 'Lệnh sản xuất', en: 'Production Order' },
+	'goodsIssue.rejectedBy': { vi: 'Người từ chối', en: 'Rejected By' },
+	'goodsIssue.rejectedDate': { vi: 'Ngày từ chối', en: 'Rejected Date' },
+	'goodsIssue.rejectedReason': { vi: 'Lý do từ chối', en: 'Rejected Reason' },
+	'goodsIssue.isApproved': { vi: 'Duyệt', en: 'Approved' },
+	'goodsIssue.approved': { vi: 'Đã duyệt', en: 'Approved' },
+	'goodsIssue.unapproved': { vi: 'Chưa duyệt', en: 'Unapproved' },
 	'goodsIssue.issueType.unset': { vi: '— Chưa đặt —', en: '— Not set —' },
 	'goodsIssue.status.unset': { vi: '— Chưa đặt —', en: '— Not set —' },
 	'goodsIssue.err.load': { vi: 'Không tải được dữ liệu phiếu xuất.', en: 'Could not load the goods issue data.' },
 	'goodsIssue.warehouse.unset': { vi: '— Chưa đặt —', en: '— Not set —' },
 	'goodsIssue.customer.unset': { vi: '— Chưa đặt —', en: '— Not set —' },
-	'goodsIssue.status.purchase': {
-		vi: 'Mua hàng',
-		en: 'Purchase',
+	'goodsIssue.status.draft': {
+		vi: 'Nháp',
+		en: 'Draft',
 	},
-	'goodsIssue.status.production': {
-		vi: 'Sản xuất',
-		en: 'Production',
+	'goodsIssue.status.submitted': {
+		vi: 'Đã gửi duyệt',
+		en: 'Submitted',
 	},
-	'goodsIssue.status.return': {
-		vi: 'Trả hàng',
-		en: 'Return',
+	'goodsIssue.status.approved': {
+		vi: 'Đã duyệt',
+		en: 'Approved',
 	},
-	'goodsIssue.status.transferIn': {
+	'goodsIssue.status.rejected': {
+		vi: 'Từ chối',
+		en: 'Rejected',
+	},
+	'goodsIssue.status.processing': {
+		vi: 'Đang xử lý',
+		en: 'Processing',
+	},
+	'goodsIssue.status.completed': {
+		vi: 'Hoàn thành',
+		en: 'Completed',
+	},
+	'goodsIssue.status.cancelled': {
+		vi: 'Đã hủy',
+		en: 'Cancelled',
+	},
+	'goodsIssue.issueType.purchaseReturn': {
+		vi: 'Xuất trả hàng mua',
+		en: 'Purchase Return',
+	},
+	'goodsIssue.issueType.productionMaterialIssue': {
+		vi: 'Xuất vật tư sản xuất',
+		en: 'Production Material Issue',
+	},
+	'goodsIssue.issueType.transferOut': {
 		vi: 'Xuất chuyển kho',
 		en: 'Transfer Out',
 	},
-	'goodsIssue.status.adjustment': {
+	'goodsIssue.issueType.salesIssue': {
+		vi: 'Xuất bán hàng',
+		en: 'Sales Issue',
+	},
+	'goodsIssue.issueType.adjustment': {
 		vi: 'Điều chỉnh',
 		en: 'Adjustment',
+	},
+	'goodsIssue.issueType.other': {
+		vi: 'Khác',
+		en: 'Other',
 	},
 
 	'goodsIssue.err.issueNoRequired': {
@@ -1262,6 +1318,11 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'goodsIssueDetail.quantity': { vi: 'SL quy đổi', en: 'Quantity' },
 	'goodsIssueDetail.unitPrice': { vi: 'Đơn giá', en: 'Unit Price' },
 	'goodsIssueDetail.remark': { vi: 'Ghi chú', en: 'Remark' },
+	'goodsIssueDetail.requestedQty': { vi: 'SL yêu cầu', en: 'Requested Qty' },
+	'goodsIssueDetail.approvedQty': { vi: 'SL duyệt', en: 'Approved Qty' },
+	'goodsIssueDetail.inventoryLotId': { vi: 'Lô tồn kho', en: 'Inventory Lot' },
+	'goodsIssueDetail.inventoryReservationId': { vi: 'Giữ chỗ tồn kho', en: 'Inventory Reservation' },
+	'goodsIssueDetail.productionPlanMaterialId': { vi: 'Vật tư KH SX', en: 'Plan Material' },
 	'goodsIssueDetail.emptyLine': { vi: 'Phiếu xuất này chưa có sản phẩm nào.', en: 'This goods issue has no details yet.' },
 	'goodsIssueDetail.emptyLineHint': { vi: 'Chọn một phiếu xuất ở panel phía trên.', en: 'Pick a goods issue in the panel above.' },
 

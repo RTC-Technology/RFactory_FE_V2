@@ -1,5 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, computed, effect, inject, OnInit, signal, untracked, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, OnInit, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
@@ -12,6 +12,7 @@ import { SelectModule } from 'primeng/select';
 import { SplitterModule } from 'primeng/splitter';
 import { Table, TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
+import { TabsModule } from 'primeng/tabs';
 import { TextareaModule } from 'primeng/textarea';
 import { ToastModule } from 'primeng/toast';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
@@ -20,19 +21,24 @@ import { ConfirmationService, MessageService, SelectItem, SelectItemGroup } from
 import { PermissionAwarePage } from '../../core/auth/permission-aware-page';
 import { ProductApiService, UnitApiService, UnitConversionApiService } from '../../core/services/product-api.service';
 import { WarehouseApiService, WarehouseLocationApiService } from '../../core/services/warehouse-api.service';
-import { CustomerApiService, SupplierApiService } from '../../core/services/master-data-api.service';
+import { CustomerApiService, FactoryApiService, SupplierApiService } from '../../core/services/master-data-api.service';
+import { EmployeeApiService } from '../../core/services/employee-api.service';
+import { ProductionPlanApiService, ProductionPlanCalculationApiService } from '../../core/services/production-api.service';
+import { ProductionOrderApiService } from '../../core/services/production-order-api.service';
 import { GoodsIssueApiService, GoodsIssueDetailApiService } from '../../core/services/goods-issue-api.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { SplitStateService } from '../../core/services/split-state.service';
-import { GOODS_ISSUE_STATUSES, GoodsIssueDetailDto, GoodsIssueDto, GoodsIssueRequest } from '../../domain/models/goods-issue.model';
+import { GOODS_ISSUE_STATUS_ENUM, GOODS_ISSUE_STATUSES, GOODS_ISSUE_TYPE_ENUM, GOODS_ISSUE_TYPES, GoodsIssueDetailDto, GoodsIssueDto, GoodsIssueRequest } from '../../domain/models/goods-issue.model';
+import { ProductionPlanMaterialDto } from '../../domain/models/production.model';
 import { PERMISSIONS } from '../../core/auth/permissions';
-import { forkJoin, Observable, throwError } from 'rxjs';
+import { finalize, forkJoin, Observable } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { GoodsReceiptDetailApiService } from '../../core/services/goods-receipt-api.service';
 import { AutoCompleteCompleteEvent, AutoCompleteModule } from 'primeng/autocomplete';
 import { productStatusOf } from '../../domain/models/product.model';
-import { InventoryApiService } from '../../core/services/inventory-api.service';
+import { InventoryApiService, InventoryReservationApiService } from '../../core/services/inventory-api.service';
 import { Checkbox } from 'primeng/checkbox';
+import { ProductionPlanMaterialReservationDetailApiService } from '../../core/services/production-api.service';
 
 type EntityKind = 'goodsIssue' | 'goodsIssueDetail';
 
@@ -77,7 +83,7 @@ interface SerialNoSelectItem extends SelectItem {
     imports: [
         CommonModule, FormsModule,
         TableModule, SplitterModule, ButtonModule, DialogModule, ConfirmDialogModule, ToastModule,
-        InputTextModule, TextareaModule, SelectModule, TagModule, ToggleSwitchModule,
+        InputTextModule, TextareaModule, SelectModule, TagModule, TabsModule, ToggleSwitchModule,
         HasPermissionDirective, PanelModule, CardModule, InputNumberModule, AutoCompleteModule, Checkbox
     ],
     providers: [MessageService, ConfirmationService],
@@ -85,6 +91,8 @@ interface SerialNoSelectItem extends SelectItem {
     styleUrl: './goods-issue.component.scss',
 })
 export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
+    readonly _productionPlanMaterialDtos = input<ProductionPlanMaterialDto[] | null>([]);
+    readonly planMaterialDtos = linkedSignal<ProductionPlanMaterialDto[]>(() => this._productionPlanMaterialDtos() ?? []);
 
     private readonly productApi = inject(ProductApiService);
     private readonly unitApi = inject(UnitApiService);
@@ -92,8 +100,14 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
     private readonly locationApi = inject(WarehouseLocationApiService);
     // private readonly supplierApi = inject(SupplierApiService);
     private readonly inventoryApi = inject(InventoryApiService);
+    private readonly materialReservationApi = inject(ProductionPlanMaterialReservationDetailApiService);
     private readonly unitConversionApi = inject(UnitConversionApiService);
     private readonly customerApi = inject(CustomerApiService);
+    private readonly employeeApi = inject(EmployeeApiService);
+    private readonly factoryApi = inject(FactoryApiService);
+    private readonly calculationApi = inject(ProductionPlanCalculationApiService);
+    private readonly productionPlanApi = inject(ProductionPlanApiService);
+    private readonly productionOrderApi = inject(ProductionOrderApiService);
 
     private readonly goodsIssueApi = inject(GoodsIssueApiService);
     private readonly goodsIssueDetailApi = inject(GoodsIssueDetailApiService);
@@ -142,13 +156,46 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
         return customer ? `${customer.customerCode} · ${customer.customerName}` : '';
     }
 
+    employeeLabel(id?: number | null): string {
+        if (id == null) return '';
+        const employee = this.employeeApi.items().find(e => e.id === id);
+        return employee ? `${employee.employeeCode} · ${employee.fullName}` : '';
+    }
+
+    factoryLabel(id?: number | null): string {
+        if (id == null) return '';
+        const factory = this.factoryApi.items().find(f => f.id === id);
+        return factory ? `${factory.factoryCode} · ${factory.factoryName}` : '';
+    }
+
+    private readonly calculationLabelMap = computed(
+        () => new Map(this.calculationOptions().map(o => [o.value, o.label])),
+    );
+
+    calculationLabel(calculationGroupId?: number | null): string {
+        if (calculationGroupId == null) return '';
+        return this.calculationLabelMap().get(calculationGroupId) ?? '';
+    }
+
+    productionPlanLabel(id?: number | null): string {
+        if (id == null) return '';
+        const plan = this.productionPlanApi.items().find(p => p.id === id);
+        return plan ? `${plan.planNo} · ${plan.planName}` : '';
+    }
+
+    productionOrderLabel(id?: number | null): string {
+        if (id == null) return '';
+        const order = this.productionOrderApi.items().find(o => o.id === id);
+        return order ? (order.productName ? `${order.orderNo} · ${order.productName}` : order.orderNo) : '';
+    }
+
     // supplierLabel(id?: number | null): string {
     //     const supplier = this.supplierApi.items().find(s => s.id === id);
     //     return supplier ? `${supplier.supplierCode} · ${supplier.supplierName}` : '';
     // }
 
     issueTypeLabel(value: number): string {
-        const type = GOODS_ISSUE_STATUSES.find(s => s.value === value);
+        const type = GOODS_ISSUE_TYPES.find(s => s.value === value);
         return type ? this.i18n.t(type.labelKey) : '';
     }
 
@@ -329,7 +376,7 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
     };
 
     readonly typeOptions = computed(() =>
-        GOODS_ISSUE_STATUSES.map(s => ({ label: this.i18n.t(s.labelKey), value: s.value })));
+        GOODS_ISSUE_TYPES.map(s => ({ label: this.i18n.t(s.labelKey), value: s.value })));
 
     readonly statusOptions = computed(() =>
         GOODS_ISSUE_STATUSES.map(s => ({ label: this.i18n.t(s.labelKey), value: s.value })));
@@ -343,6 +390,46 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
         this.customerApi.items()
             .filter(w => w.isActive)
             .map(w => ({ label: `${w.customerCode} · ${w.customerName}`, value: w.id })));
+
+    readonly employeeOptions = computed(() =>
+        this.employeeApi.items().map(e => ({ label: `${e.employeeCode} · ${e.fullName}`, value: e.id })));
+
+    readonly factoryOptions = computed(() =>
+        this.factoryApi.items().map(f => ({ label: `${f.factoryCode} · ${f.factoryName}`, value: f.id })));
+
+    readonly calculationOptions = computed(() => {
+        const groups = new Map<number, Set<string>>();
+
+        for (const item of this.calculationApi.items()) {
+            const calculationGroupId = item.calculationGroupId;
+            if (calculationGroupId == null) continue;
+
+            let codes = groups.get(calculationGroupId);
+            if (!codes) {
+                codes = new Set<string>();
+                groups.set(calculationGroupId, codes);
+            }
+            if (item.calculationNo) {
+                codes.add(item.calculationNo);
+            }
+        }
+
+        return Array.from(groups, ([calculationGroupId, codes]) => ({
+            label: codes.size
+                ? `# ${calculationGroupId} (${Array.from(codes).join(', ')})`
+                : `# ${calculationGroupId}`,
+            value: calculationGroupId,
+        }));
+    });
+
+    readonly productionPlanOptions = computed(() =>
+        this.productionPlanApi.items().map(p => ({ label: `${p.planNo} · ${p.planName}`, value: p.id })));
+
+    readonly productionOrderOptions = computed(() =>
+        this.productionOrderApi.items().map(o => ({
+            label: o.productName ? `${o.orderNo} · ${o.productName}` : o.orderNo,
+            value: o.id,
+        })));
 
     // readonly locationOptions = computed(() =>
     //     this.locationApi.items()
@@ -473,6 +560,12 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
             inventorys: this.inventoryApi.load(),
             unitConversions: this.unitConversionApi.load(),
             customers: this.customerApi.load(),
+            employees: this.employeeApi.load(),
+            factories: this.factoryApi.load(),
+            calculations: this.calculationApi.load(),
+            productionPlans: this.productionPlanApi.load(),
+            productionOrders: this.productionOrderApi.load(),
+            materialReservations: this.materialReservationApi.load(),
         }).subscribe({
             error: (err: HttpErrorResponse) => this._fail(this.i18n.t('goodsIssue.err.load'), err),
         });
@@ -518,6 +611,7 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
     readonly saving = signal(false);
     readonly formError = signal('');
     form = this._emptyForm();
+    activeTab: 'general' | 'request' = 'general';
 
     /**
      * Working copy of the issue's lines while the dialog is open. Editing happens in the
@@ -578,7 +672,7 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
         this.formError.set('');
         this.form = { ...this._emptyForm(), issueNo: this._nextIssueNo() };
         // An issue with no line is meaningless, so start the operator on one.
-        this.detailRows.set([this._emptyDetailRow()]);
+        this._handleRequest();
         this.dialogOpen.set(true);
     }
 
@@ -594,16 +688,26 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
             warehouseId: row.warehouseId ?? 0,
             referenceType: row.referenceType?.trim() ?? '',
             referenceId: row.referenceId ?? null,
-            issueDate: this._toLocalInput(row.issueDate),
+            issueDate: this._toLocalInput(row.issueDate) ?? formatDate(new Date(), DATETIME_LOCAL, 'en-US'),
             status: row.status ?? 1,
             remark: row.remark?.trim() || '',
             // Carried untouched: the backend maps the whole payload onto the entity, so leaving
             // these out of the PUT would blank the approval and posting trail.
             approvedBy: row.approvedBy ?? null,
-            approvedDate: row.approvedDate ?? null,
+            approvedDate: this._toLocalInput(row.approvedDate) ?? null,
             postedBy: row.postedBy ?? null,
-            postedDate: row.postedDate ?? null,
+            postedDate: this._toLocalInput(row.postedDate) ?? null,
             customerId: row.customerId ?? null,
+            requestDate: this._toLocalInput(row.requestDate) ?? null,
+            requiredDate: this._toLocalInput(row.requiredDate) ?? null,
+            requestBy: row.requestBy ?? null,
+            factoryId: row.factoryId ?? null,
+            calculationGroupId: row.calculationGroupId ?? null,
+            productionPlanId: row.productionPlanId ?? null,
+            productionOrderId: row.productionOrderId ?? null,
+            rejectedBy: row.rejectedBy ?? null,
+            rejectedDate: this._toLocalInput(row.rejectedDate) ?? null,
+            rejectedReason: row.rejectedReason ?? null,
         };
 
         this._isExportByCustomer = row.isExportByCustomer ? 'subheader' : undefined;
@@ -653,7 +757,7 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
 
 
         if (!row.unitId || !row.defaultUnitId) {
-            row.quantity = 0;
+            row.quantity = row.defaultQuantity;
             return;
         }
 
@@ -709,6 +813,7 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
                 this._ok(this.i18n.t(id ? 'plant.ok.updated' : 'plant.ok.created', {
                     entity: this.i18n.t('goodsIssue.lower'),
                 }));
+                this.planMaterialDtos.set([]);
             },
             error: (err: HttpErrorResponse) => {
                 this.saving.set(false);
@@ -742,35 +847,46 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
 
     askApprove(isApprove: boolean): void {
         const row = this.selectedIssue();
-        if (!row) return;
+        if (!row || this.saving()) return;
 
-        const headerKey = isApprove ? 'plant.confirm.approve.title' : 'plant.confirm.unapprove.title';
-        const messageKey = isApprove ? 'plant.confirm.approve.message' : 'plant.confirm.unapprove.message';
-        const acceptLabelKey = isApprove ? 'common.approve' : 'common.unapprove';
+        const entity = this.i18n.t('goodsIssue.lower');
+        const cfg = isApprove
+            ? {
+                header: 'plant.confirm.approve.title',
+                message: 'plant.confirm.approve.message',
+                acceptLabel: 'common.approve',
+                acceptClass: 'p-button-success',
+                okMessage: 'plant.ok.approved',
+            }
+            : {
+                header: 'plant.confirm.unapprove.title',
+                message: 'plant.confirm.unapprove.message',
+                acceptLabel: 'common.unapprove',
+                acceptClass: 'p-button-danger',
+                okMessage: 'plant.ok.unapproved',
+            };
 
         this.confirm.confirm({
-            header: this.i18n.t(headerKey, { entity: this.i18n.t('goodsIssue.lower') }),
-            message: `${this.i18n.t(messageKey, { label: row.issueNo })}`,
-            acceptLabel: this.i18n.t(acceptLabelKey),
+            header: this.i18n.t(cfg.header, { entity }),
+            message: this.i18n.t(cfg.message, { label: row.issueNo }),
+            acceptLabel: this.i18n.t(cfg.acceptLabel),
             rejectLabel: this.i18n.t('common.cancel'),
-            acceptButtonStyleClass: isApprove ? 'p-button-success' : 'p-button-danger',
+            acceptButtonStyleClass: cfg.acceptClass,
             rejectButtonStyleClass: 'p-button-text',
-            // The backend owns the "still used by products" rule and returns its own message.
-            accept: () => this._approveIssue(row.id, isApprove).subscribe({
-                next: () => {
-                    this.saving.set(false);
-                    this.dialogOpen.set(false);
-                    this.reload();
-                    this._ok(this.i18n.t(isApprove ? 'plant.ok.approved' : 'plant.ok.unapproved', {
-                        label: row.issueNo
-                    }));
-                },
-                error: (err: HttpErrorResponse) => {
-                    this.saving.set(false);
-                    this.formError.set(err.error?.message
-                        || this.i18n.t('plant.err.saveFailed', { entity: this.i18n.t('goodsIssue.lower') }));
-                },
-            }),
+            accept: () => {
+                this.saving.set(true);
+                this._approveIssue(row, isApprove)
+                    .pipe(finalize(() => this.saving.set(false)))
+                    .subscribe({
+                        next: () => {
+                            this.dialogOpen.set(false);
+                            this.reload();
+                            this._ok(this.i18n.t(cfg.okMessage, { label: row.issueNo }));
+                        },
+                        error: (err: HttpErrorResponse) =>
+                            this._fail(this.i18n.t('plant.err.saveFailed', { entity }), err),
+                    });
+            },
         });
     }
 
@@ -831,6 +947,16 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
             postedBy: null as number | null,
             postedDate: null as string | null,
             customerId: null as number | null,
+            requestDate: null as string | null,
+            requiredDate: null as string | null,
+            requestBy: null as number | null,
+            factoryId: null as number | null,
+            calculationGroupId: null as number | null,
+            productionPlanId: null as number | null,
+            productionOrderId: null as number | null,
+            rejectedBy: null as number | null,
+            rejectedDate: null as string | null,
+            rejectedReason: null as string | null,
         };
     }
 
@@ -848,14 +974,19 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
             remark: '',
             defaultUnitId: 0,
             defaultQuantity: 1,
+            requestedQty: 0,
+            approvedQty: 0,
+            inventoryLotId: null,
+            inventoryReservationId: null,
+            productionPlanMaterialId: null,
         };
     }
 
     /** The backend sends an ISO string with seconds and an offset; the input wants neither. */
-    private _toLocalInput(value: string | null | undefined): string {
-        if (!value) return '';
+    private _toLocalInput(value: string | null | undefined): string | null {
+        if (!value) return null;
         const date = new Date(value);
-        return isNaN(date.getTime()) ? '' : formatDate(date, DATETIME_LOCAL, 'en-US');
+        return isNaN(date.getTime()) ? null : formatDate(date, DATETIME_LOCAL, 'en-US');
     }
 
     private _nextIssueNo(): string {
@@ -943,16 +1074,26 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
             issueType: this.form.issueType ?? 1,
             warehouseId: this.form.warehouseId,
             referenceType: this.form.referenceType?.trim() || null,
-            referenceId: this.form.referenceId,
+            referenceId: this.form.referenceId ?? null,
             issueDate: this.form.issueDate,
             status: this.form.status ?? 1,
             remark: this.form.remark?.trim() || null,
-            approvedBy: this.form.approvedBy,
-            approvedDate: this.form.approvedDate,
-            postedBy: this.form.postedBy,
-            postedDate: this.form.postedDate,
+            approvedBy: this.form.approvedBy ?? null,
+            approvedDate: this.form.approvedDate ?? null,
+            postedBy: this.form.postedBy ?? null,
+            postedDate: this.form.postedDate ?? null,
             customerId: this.form.customerId ?? null,
             isExportByCustomer: this._isExportByCustomer === 'subheader',
+            requestDate: this.form.requestDate ?? null,
+            requiredDate: this.form.requiredDate ?? null,
+            requestBy: this.form.requestBy ?? null,
+            factoryId: this.form.factoryId ?? null,
+            calculationGroupId: this.form.calculationGroupId ?? null,
+            productionPlanId: this.form.productionPlanId ?? null,
+            productionOrderId: this.form.productionOrderId ?? null,
+            rejectedBy: this.form.rejectedBy ?? null,
+            rejectedDate: this.form.rejectedDate ?? null,
+            rejectedReason: this.form.rejectedReason?.trim() || null,
             // The whole line set every time: the backend replaces what it holds, which is how a
             // line the operator removed from the grid gets deleted.
             goodsIssueDetails: this.detailRows().map(row => ({
@@ -968,45 +1109,70 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
                 unitPrice: row.unitPrice ?? null,
                 remark: row.remark?.trim() || null,
                 defaultUnitId: row.defaultUnitId,
-                defaultQuantity: row.defaultQuantity ?? 0
+                defaultQuantity: row.defaultQuantity ?? 0,
+                requestedQty: row.requestedQty ?? 0,
+                approvedQty: row.approvedQty ?? 0,
+                inventoryLotId: row.inventoryLotId ?? null,
+                inventoryReservationId: row.inventoryReservationId ?? null,
+                productionPlanMaterialId: row.productionPlanMaterialId ?? null,
             })),
         };
-        console.log('body:', body);
+        // console.log('body:', body);
         return id ? this.goodsIssueApi.update(id, body) : this.goodsIssueApi.create(body);
     }
 
-    private _approveIssue(id: number | null, isApprove: boolean): Observable<GoodsIssueDto> {
-        if (id == null) {
-            return throwError(() => new Error(this.i18n.t('goodsIssue.err.notFound')));
-        }
-
-        const issue = this.goodsIssueApi.items().find(r => r.id === id);
-        if (!issue) {
-            return throwError(() => new Error(this.i18n.t('goodsIssue.err.notFound')));
-        }
+    private _approveIssue(row: GoodsIssueDto, isApprove: boolean): Observable<GoodsIssueDto> {
+        const { id, ...rest } = row;
+        const now = formatDate(new Date(), DATETIME_LOCAL, 'en-US');
+        const parsedId = Number(this.currentUser()?.id);
+        const userId = Number.isFinite(parsedId) && parsedId > 0 ? parsedId : null;
 
         const body: GoodsIssueRequest = {
-            issueNo: issue.issueNo,
-            warehouseId: issue.warehouseId,
-            referenceType: issue.referenceType ?? null,
-            referenceId: issue.referenceId,
-            issueDate: issue.issueDate,
-            remark: issue.remark ?? null,
-
-            approvedBy: issue.approvedBy,
-            approvedDate: isApprove
-                ? formatDate(new Date(), DATETIME_LOCAL, 'en-US')
-                : null,
-
-            postedBy: issue.postedBy,
-            postedDate: issue.postedDate,
-
-            issueType: issue.issueType ?? 1,
-            status: issue.status ?? 1,
-            isExportByCustomer: issue.isExportByCustomer,
+            ...rest,
+            issueType: row.issueType ?? 1,
+            status: isApprove ? GOODS_ISSUE_STATUS_ENUM.APPROVED : GOODS_ISSUE_STATUS_ENUM.CANCELLED,
+            ...(isApprove
+                ? { approvedBy: userId, approvedDate: now }
+                : { rejectedBy: userId, rejectedDate: now }),
         };
 
         return this.goodsIssueApi.update(id, body);
+    }
+
+    private _handleRequest(): void {
+        const materials = this.planMaterialDtos();
+        if (materials?.length) {
+            const first = materials[0];
+            this.form = {
+                ...this.form,
+                issueType: this.form.issueType ?? GOODS_ISSUE_TYPE_ENUM.PRODUCTION_MATERIAL_ISSUE,
+                requestDate: this.form.requestDate ?? formatDate(new Date(), DATETIME_LOCAL, 'en-US'),
+                productionPlanId: first.productionPlanId ?? null,
+                calculationGroupId: first.calculationGroupId ?? null,
+            };
+
+            const details: GoodsIssueDetailDto[] = materials
+                .filter(m => (m.requiredQty ?? 0) > 0)
+                .map(m => {
+                    const reservation = this.materialReservationApi.items().find(x => x.productionPlanMaterialId == m.id);
+                    return {
+                        ...this._emptyDetailRow(),
+                        productId: m.productId,
+                        unitId: m.unitId,
+                        defaultUnitId: m.unitId,
+                        defaultQuantity: m.requiredQty ?? 0,
+                        quantity: m.requiredQty ?? 0,
+                        requestedQty: m.requiredQty ?? 0,
+                        productionPlanMaterialId: m.id,
+                        inventoryReservationId: reservation?.id ?? null,
+                        remark: m.remark ?? '',
+                    };
+                });
+
+            this.detailRows.set(details.length ? details : [this._emptyDetailRow()]);
+        } else {
+            this.detailRows.set([this._emptyDetailRow()]);
+        }
     }
 
     private _reconcile<T extends { id: number }>(current: T | null, rows: T[]): T | null {

@@ -33,6 +33,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChevronDownIcon, ChevronRightIcon } from 'primeng/icons';
 import { TabsModule } from 'primeng/tabs';
 import { ListboxModule } from 'primeng/listbox';
+import { GoodsReceiptComponent } from '../goods-receipt/goods-receipt.component';
+import { EmployeeApiService } from '../../core/services/employee-api.service';
 
 type EntityKind = 'po' | 'poDetail' | 'deliverySchedule';
 
@@ -67,7 +69,7 @@ interface PoDetailOption {
 		TableModule, SplitterModule, ButtonModule, DialogModule, ConfirmDialogModule, ToastModule,
 		InputTextModule, TextareaModule, SelectModule, TagModule, ToggleSwitchModule,
 		HasPermissionDirective, PanelModule, CardModule, InputNumberModule, AutoCompleteModule,
-		ChevronDownIcon, ChevronRightIcon, TabsModule, ListboxModule
+		ChevronDownIcon, ChevronRightIcon, TabsModule, ListboxModule, GoodsReceiptComponent
 	],
 	providers: [MessageService, ConfirmationService],
 	templateUrl: './purchase-order.component.html',
@@ -87,6 +89,7 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 	private readonly detailApi = inject(PurchaseOrderDetailApiService);
 	private readonly scheduleApi = inject(PurchaseOrderDeliveryScheduleApiService);
 	private readonly currencyApi = inject(CurrencyApiService);
+	private readonly employeeApi = inject(EmployeeApiService);
 
 	private readonly messages = inject(MessageService);
 	private readonly confirm = inject(ConfirmationService);
@@ -126,10 +129,17 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 		const type = PURCHASE_ORDER_STATUSES.find(s => s.value === value);
 		return type ? this.i18n.t(type.labelKey) : '';
 	}
+
 	currencyLabel(id?: number | null): string {
 		if (id == null) return '';
 		const currency = this.currencyApi.items().find(u => u.id === id);
 		return currency ? `${currency.currencyCode} · ${currency.currencyName}` : '';
+	}
+
+	employeeLabel(id?: number | null): string {
+		if (id == null) return '';
+		const employee = this.employeeApi.items().find(e => e.id === id);
+		return employee ? `${employee.employeeCode} · ${employee.fullName}` : '';
 	}
 
 	readonly unitOptions = computed(() =>
@@ -207,7 +217,7 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 		PURCHASE_ORDER_STATUSES.map(s => ({ label: this.i18n.t(s.labelKey), value: s.value })));
 
 	readonly employeeOptions = computed(() =>
-		PURCHASE_ORDER_STATUSES.map(s => ({ label: this.i18n.t(s.labelKey), value: s.value })));
+		this.employeeApi.items().map(e => ({ label: `${e.employeeCode} · ${e.fullName}`, value: e.id })));
 
 	readonly detailOptions = computed<PoDetailOption[]>(() => {
 
@@ -234,6 +244,9 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 	readonly selectedPo = signal<PurchaseOrderDto | null>(null);
 	readonly selectedDetail = signal<PurchaseOrderDetailDto | null>(null);
 	readonly selectedSchedule = signal<PurchaseOrderDeliveryScheduleDto | null>(null);
+
+	readonly selectedOrders = signal<PurchaseOrderDto[] | []>([]);
+	readonly selectedDetails = signal<PurchaseOrderDetailDto[] | []>([]);
 
 	/** Type filter above the product list — the first thing an operator reaches for. */
 	readonly typeFilter = signal<string | null>(null);
@@ -311,6 +324,7 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 			warehouse: this.warehouseApi.load(),
 			suppliers: this.supplierApi.load(),
 			currencies: this.currencyApi.load(),
+			employees: this.employeeApi.load(),
 		}).subscribe({
 			error: (err: HttpErrorResponse) => this._fail(this.i18n.t('purchaseOrder.err.load'), err),
 		});
@@ -357,8 +371,55 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 		this.selectedSchedule.set(schedule);
 	}
 
+	onOrderSelectionChange(orders: PurchaseOrderDto[]): void {
+		const prevIds = new Set(this.selectedOrders().map(o => o.id));
+		const nextIds = new Set(orders.map(o => o.id));
+
+		const addedIds = new Set([...nextIds].filter(id => !prevIds.has(id)));
+		const removedIds = new Set([...prevIds].filter(id => !nextIds.has(id)));
+
+		this.selectedOrders.set(orders);
+
+		if (addedIds.size === 0 && removedIds.size === 0) return;
+
+		const allDetails = this.detailApi.items();
+		this.selectedDetails.update(current => {
+			const kept = current.filter(d => !removedIds.has(d.purchaseOrderId) && !addedIds.has(d.purchaseOrderId));
+			const added = allDetails.filter(d => addedIds.has(d.purchaseOrderId));
+			return [...kept, ...added];
+		});
+	}
+
+	onDetailSelectionChange(details: PurchaseOrderDetailDto[]): void {
+		const currentPoId = this.selectedPo()?.id;
+		const currentVisibleIds = new Set(this.poDetail().map(d => d.id));
+		const nextForCurrent = details.filter(d => currentVisibleIds.has(d.id));
+
+		this.selectedDetails.update(prev => {
+			const otherDetails = prev.filter(d => !currentVisibleIds.has(d.id));
+			return [...otherDetails, ...nextForCurrent];
+		});
+
+		const hasAnyForCurrent = nextForCurrent.length > 0;
+
+		this.selectedOrders.update(current => {
+			if (currentPoId == null) return current;
+			const currentIds = new Set(current.map(o => o.id));
+
+			if (hasAnyForCurrent && !currentIds.has(currentPoId)) {
+				const order = this.po().find(o => o.id === currentPoId);
+				return order ? [...current, order] : current;
+			}
+			if (!hasAnyForCurrent && currentIds.has(currentPoId)) {
+				return current.filter(o => o.id !== currentPoId);
+			}
+			return current;
+		});
+	}
+
 	// ─── Dialog ─────────────────────────────────────────────────────────────────
 	readonly dialogOpen = signal(false);
+	readonly goodsReceiptOpen = signal(false);
 	readonly activeTab = signal<string>('info');
 	readonly editingId = signal<number | null>(null);
 	readonly saving = signal(false);
@@ -486,6 +547,20 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 				.map(s => ({ ...s })));
 
 		this.dialogOpen.set(true);
+	}
+
+	openGoodsReceipt() {
+		const details = this.selectedDetails();
+		this.selectedOrders.update(p =>
+			p.map(r => ({
+				...r,
+				purchaseOrderDetails: details.filter(x => x.purchaseOrderId === r.id),
+			})),
+		);
+
+		console.log('selectedOrders:', this.selectedOrders());
+
+		this.goodsReceiptOpen.set(true);
 	}
 
 	// ─── Detail grid ────────────────────────────────────────────────────────────

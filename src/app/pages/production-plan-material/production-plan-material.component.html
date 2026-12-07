@@ -74,6 +74,19 @@
             <span>{{ i18n.t('purchaseRequest.title') }}</span>
         </button>
 
+        <span class="tool__sep"></span>
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!hasSelection"
+                (click)="openGoodsIssue()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <path d="M9 15h6" />
+                <path d="M12 12v6" />
+            </svg>
+            <span>{{ i18n.t('goodsIssue.title') }}</span>
+        </button>
+
         <input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
                [attr.aria-label]="i18n.t('common.search')" (input)="applyFilter(kind, $any($event.target).value)" />
     </div>
@@ -421,6 +434,16 @@
           [contentStyle]="{ height: 'calc(100vh - 65px)', padding: '0', display: 'flex', 'flex-direction': 'column', overflow: 'hidden' }">
     @if (purchaseRequestOpen()) {
     <app-purchase-request [_productionPlanMaterialDtos]="selectedMaterials()" (closeDialog)="purchaseRequestOpen.set(false)"></app-purchase-request>
+    }
+</p-dialog>
+
+<p-dialog [visible]="goodsIssueOpen()" (visibleChange)="goodsIssueOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false"
+          [style]="{ width: '100vw', height: '100vh', margin: '0' }"
+          [maximizable]="true"
+          [contentStyle]="{ height: 'calc(100vh - 65px)', padding: '0', display: 'flex', 'flex-direction': 'column', overflow: 'hidden' }">
+    @if (goodsIssueOpen()) {
+    <app-goods-issue [_productionPlanMaterialDtos]="selectedMaterials()" (closeDialog)="goodsIssueOpen.set(false)"></app-goods-issue>
     }
 </p-dialog>
 

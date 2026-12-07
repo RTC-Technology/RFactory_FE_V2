@@ -31,7 +31,7 @@ import { WarehouseApiService, WarehouseLocationApiService } from '../../core/ser
 import { ProductApiService, UnitApiService } from '../../core/services/product-api.service';
 import { UserGroupApiService } from '../../core/services/user-group-api.service';
 import { GoodsIssueApiService, GoodsIssueDetailApiService } from '../../core/services/goods-issue-api.service';
-import { GOODS_ISSUE_STATUSES } from '../../domain/models/goods-issue.model';
+import { GOODS_ISSUE_TYPES } from '../../domain/models/goods-issue.model';
 import { productStatusOf } from '../../domain/models/product.model';
 import { PickingPlanApiService, PickingPlanItemApiService, PickingPlanItemSourceApiService, PickingPlanSourceApiService, PickingTicketApiService, PickingTicketItemApiService } from '../../core/services/picking-plan-api.service';
 import { PERMISSIONS } from '../../core/auth/permissions';
@@ -186,7 +186,7 @@ export class PickingPlanComponent extends PermissionAwarePage implements OnInit 
 		return this.goodsIssueApi.items()
 			.filter(x => x.issueType == sourceType || sourceType == 0)
 			.map(p => {
-				const type = GOODS_ISSUE_STATUSES.find(s => s.value === p.issueType);
+				const type = GOODS_ISSUE_TYPES.find(s => s.value === p.issueType);
 				return {
 					value: p.id,
 					label: p.issueNo,
@@ -200,7 +200,7 @@ export class PickingPlanComponent extends PermissionAwarePage implements OnInit 
 	readonly sourcePlanOptions = (): PickingPlanSourceOption[] => {
 		return this.goodsIssueApi.items()
 			.map(p => {
-				const type = GOODS_ISSUE_STATUSES.find(s => s.value === p.issueType);
+				const type = GOODS_ISSUE_TYPES.find(s => s.value === p.issueType);
 				return {
 					value: p.id,
 					label: p.issueNo,

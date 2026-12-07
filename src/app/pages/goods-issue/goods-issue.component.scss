@@ -3,34 +3,137 @@
 
 @use '../../shared/styles/master-detail';
 
-.col-issueNo {
-	width: 160px;
-}
+.grid {
+	::ng-deep .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
 
-.col-supplier,
-.col-referenceId,
-.col-approvedBy,
-.col-postedBy {
-	width: 110px;
-	text-align: center;
-}
+	th,
+	td {
+		box-sizing: border-box;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 
-.col-issueDate,
-.col-approvedDate,
-.col-postedDate {
-	width: 130px;
-}
+	.col-issueNo {
+		width: 160px;
+		min-width: 160px;
+		max-width: 160px;
+	}
 
-.col-unit {
-	width: 80px;
-	text-align: center;
-}
+	.col-customer,
+	.col-supplier {
+		width: 220px;
+		min-width: 220px;
+		max-width: 220px;
+	}
 
-.col-quantity,
-.col-receivedQty,
-.col-unitPrice {
-	width: 110px;
-	text-align: right;
+	.col-issueType {
+		width: 140px;
+		min-width: 140px;
+		max-width: 140px;
+		text-align: center;
+	}
+
+	.col-warehouseId {
+		width: 180px;
+		min-width: 180px;
+		max-width: 180px;
+	}
+
+	.col-reference {
+		width: 130px;
+		min-width: 130px;
+		max-width: 130px;
+	}
+
+	.col-referenceId,
+	.col-approvedBy,
+	.col-postedBy,
+	.col-requestBy,
+	.col-factoryId,
+	.col-calculationGroupId,
+	.col-productionPlanId,
+	.col-productionOrderId,
+	.col-rejectedBy,
+	.col-inventoryLotId,
+	.col-inventoryReservationId,
+	.col-productionPlanMaterialId {
+		width: 130px;
+		min-width: 130px;
+		max-width: 130px;
+		text-align: center;
+	}
+
+	.col-issueDate,
+	.col-approvedDate,
+	.col-postedDate,
+	.col-requestDate,
+	.col-requiredDate,
+	.col-rejectedDate {
+		width: 135px;
+		min-width: 135px;
+		max-width: 135px;
+		text-align: center;
+	}
+
+	.col-status {
+		width: 140px;
+		min-width: 140px;
+		max-width: 140px;
+		text-align: center;
+	}
+
+	.col-productId {
+		width: 240px;
+		min-width: 240px;
+		max-width: 240px;
+	}
+
+	.col-unit,
+	.col-unitId {
+		width: 120px;
+		min-width: 120px;
+		max-width: 120px;
+		text-align: center;
+	}
+
+	.col-quantity,
+	.col-receivedQty,
+	.col-unitPrice {
+		width: 150px;
+		min-width: 150px;
+		max-width: 150px;
+		text-align: right;
+	}
+
+	.col-locationId {
+		width: 200px;
+		min-width: 200px;
+		max-width: 200px;
+	}
+
+	.col-lotNo {
+		width: 130px;
+		min-width: 130px;
+		max-width: 130px;
+	}
+
+	.col-serialNo {
+		width: 150px;
+		min-width: 150px;
+		max-width: 150px;
+	}
+
+	.col-remark,
+	.col-rejectedReason {
+		width: 200px;
+		min-width: 200px;
+		max-width: 200px;
+	}
 }
 
 .field-row {
@@ -87,43 +190,87 @@
 /* Edit-grid columns. Scoped to `.grid--edit` so the read-only grids above keep the
    narrower widths that suit plain text. */
 .grid--edit {
+	::ng-deep .p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+	}
+
+	th,
+	td {
+		box-sizing: border-box;
+		overflow: hidden;
+	}
+
 	.col-idx {
-		width: 42px;
+		width: 48px;
+		min-width: 48px;
+		max-width: 48px;
 		text-align: center;
 	}
 
 	.col-product {
-		width: 260px;
+		width: 250px;
+		min-width: 250px;
+		max-width: 250px;
 	}
 
-	.col-unit {
+	.col-unit,
+	.col-unitId {
 		width: 150px;
+		min-width: 150px;
+		max-width: 150px;
 		text-align: left;
 	}
 
 	.col-location {
-		width: 96px;
+		width: 200px;
+		min-width: 200px;
+		max-width: 200px;
 	}
 
-	.col-lotNo,
-	.col-serialNo {
+	.col-lotNo {
 		width: 130px;
+		min-width: 130px;
+		max-width: 130px;
+	}
+
+	.col-serialNo {
+		width: 180px;
+		min-width: 180px;
+		max-width: 180px;
 	}
 
 	.col-quantity,
 	.col-receivedQty,
 	.col-unitPrice {
-		width: 108px;
+		width: 160px;
+		min-width: 160px;
+		max-width: 160px;
 	}
 
 	.col-remark {
-		min-width: 150px;
+		width: auto;
+		min-width: 200px;
+		max-width: none;
+		overflow: visible;
+		white-space: normal;
+
+		textarea {
+			width: 200px;
+			min-width: 100%;
+			max-width: none;
+			box-sizing: border-box;
+			resize: both;
+			white-space: normal;
+		}
 	}
 
-	.col-act {
-		width: 50px;
-		text-align: center;
-	}
+	// .col-act {
+	// 	width: 56px;
+	// 	min-width: 56px;
+	// 	max-width: 56px;
+	// 	text-align: center;
+	// }
 }
 
 .cell-input {
@@ -171,6 +318,10 @@
 
 /* ─── PrimeNG surface alignment ───────────────────────────────────────────── */
 :host ::ng-deep {
+	.p-tabpanels {
+		padding-left: 0 !important;
+		padding-right: 0 !important;
+	}
 
 	/* Rows here are edited in place, not selected, so drop the pointer affordance and
           the hover tint that would fight the focused input. */
@@ -195,7 +346,13 @@
 		}
 
 		/* Row pickers have to fit the same line height as the text inputs beside them. */
-		.p-select {
+		.p-select,
+		.p-autocomplete {
+			width: 100%;
+			min-width: 0;
+		}
+
+		.p-autocomplete-input {
 			width: 100%;
 			min-width: 0;
 		}

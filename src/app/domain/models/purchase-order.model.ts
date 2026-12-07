@@ -27,6 +27,7 @@ export interface PurchaseOrderDto {
 
     approvedDate?: string | null;
     approvedBy?: string | null;
+    purchaseOrderDetails?: PurchaseOrderDetailDto[] | []
 }
 
 export interface PurchaseOrderDetailDto {

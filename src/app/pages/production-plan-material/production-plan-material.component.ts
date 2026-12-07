@@ -51,6 +51,7 @@ import {
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
 import { ProductionPlanMaterialReservationComponent } from '../production-plan-material-reservation/production-plan-material-reservation.component';
 import { PurchaseRequestComponent } from '../purchase-request/purchase-request.component';
+import { GoodsIssueComponent } from '../goods-issue/goods-issue.component';
 
 type EntityKind = 'material' | 'materialBalance' | 'materialSource';
 
@@ -76,7 +77,8 @@ type EntityKind = 'material' | 'materialBalance' | 'materialSource';
 		CheckboxModule,
 		ToggleButtonModule,
 		ProductionPlanMaterialReservationComponent,
-		PurchaseRequestComponent
+		PurchaseRequestComponent,
+		GoodsIssueComponent
 	],
 	providers: [MessageService, ConfirmationService],
 	standalone: true,
@@ -351,6 +353,7 @@ export class ProductionPlanMaterialComponent extends PermissionAwarePage impleme
 	readonly dialogOpen = signal(false);
 	readonly materialReserveOpen = signal(false);
 	readonly purchaseRequestOpen = signal(false);
+	readonly goodsIssueOpen = signal(false);
 	readonly editingId = signal<number | null>(null);
 	readonly saving = signal(false);
 	readonly formError = signal('');
@@ -403,6 +406,11 @@ export class ProductionPlanMaterialComponent extends PermissionAwarePage impleme
 
 	openPurchaseRequest() {
 		this.purchaseRequestOpen.set(true);
+	}
+
+	openGoodsIssue() {
+		// console.log(this.selectedMaterials());
+		this.goodsIssueOpen.set(true);
 	}
 
 	save(): void {

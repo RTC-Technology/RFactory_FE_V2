@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, OnInit, signal, untracked, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, OnInit, signal, untracked, viewChild } from '@angular/core';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -14,13 +14,14 @@ import { PermissionAwarePage } from '../../core/auth/permission-aware-page';
 import { PERMISSIONS } from '../../core/auth/permissions';
 import { GoodsReceiptApiService, GoodsReceiptDetailApiService } from '../../core/services/goods-receipt-api.service';
 import {
-	GOODS_RECEIPT_TYPES, GoodsReceiptDetailDto, GoodsReceiptDto, GoodsReceiptRequest,
+	GOODS_RECEIPT_STATUS_ENUM,
+	GOODS_RECEIPT_STATUSES, GOODS_RECEIPT_TYPES, GoodsReceiptDetailDto, GoodsReceiptDto, GoodsReceiptRequest,
 } from '../../domain/models/goods-receipt.model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
-import { forkJoin, Observable, throwError } from 'rxjs';
+import { finalize, forkJoin, Observable, throwError } from 'rxjs';
 import { SplitterModule } from 'primeng/splitter';
 import { SelectModule } from 'primeng/select';
 import { SplitStateService } from '../../core/services/split-state.service';
@@ -31,6 +32,9 @@ import { CardModule } from 'primeng/card';
 import { WarehouseApiService, WarehouseLocationApiService } from '../../core/services/warehouse-api.service';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { SupplierApiService } from '../../core/services/master-data-api.service';
+import { PurchaseOrderDto } from '../../domain/models/purchase-order.model';
+import { TabsModule } from 'primeng/tabs';
+import { AuthService } from '../../core/services/auth.service';
 
 type EntityKind = 'goodsReceipt' | 'goodsReceiptDetail';
 
@@ -63,13 +67,15 @@ interface ProductOption {
 		CommonModule, FormsModule,
 		TableModule, SplitterModule, ButtonModule, DialogModule, ConfirmDialogModule, ToastModule,
 		InputTextModule, TextareaModule, SelectModule, TagModule, ToggleSwitchModule,
-		HasPermissionDirective, PanelModule, CardModule, InputNumberModule
+		HasPermissionDirective, PanelModule, CardModule, InputNumberModule, TabsModule
 	],
 	providers: [MessageService, ConfirmationService],
 	templateUrl: './goods-receipt.component.html',
 	styleUrl: './goods-receipt.component.scss',
 })
 export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit {
+	readonly _purchaseOrderDtos = input<PurchaseOrderDto[] | null>([]);
+	readonly purchaseOrderDtos = linkedSignal<PurchaseOrderDto[]>(() => this._purchaseOrderDtos() ?? [],);
 
 	private readonly productApi = inject(ProductApiService);
 	private readonly unitApi = inject(UnitApiService);
@@ -87,6 +93,7 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 	readonly split = inject(SplitStateService);
 
 	readonly loading = computed(() => this.goodsReceiptApi.loading() || this.goodsReceiptDetailApi.loading());
+
 
 	/** Ordered the way the product screen's type picker will show them. */
 	readonly types = computed(() =>
@@ -127,6 +134,11 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 		return type ? this.i18n.t(type.labelKey) : '';
 	}
 
+	statusLabel(value?: number | null): string {
+		const status = GOODS_RECEIPT_STATUSES.find(s => s.value === value);
+		return status ? this.i18n.t(status.labelKey) : '';
+	}
+
 	readonly unitOptions = computed(() =>
 		this.unitApi.items()
 			.filter(u => u.isActive)
@@ -157,6 +169,9 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 
 	readonly typeOptions = computed(() =>
 		GOODS_RECEIPT_TYPES.map(s => ({ label: this.i18n.t(s.labelKey), value: s.value })));
+
+	readonly statusOptions = computed(() =>
+		GOODS_RECEIPT_STATUSES.map(s => ({ label: this.i18n.t(s.labelKey), value: s.value })));
 
 	readonly warehouseOptions = computed(() =>
 		this.warehouseApi.items()
@@ -205,8 +220,6 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 	readonly supplierOptions = computed(() =>
 		this.supplierApi.items()
 			.map(s => ({ label: `${s.supplierCode} · ${s.supplierName}`, value: s.id })));
-
-
 
 	// ─── Selection ──────────────────────────────────────────────────────────────
 
@@ -325,6 +338,12 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 	readonly detailRows = signal<GoodsReceiptDetailDto[]>([]);
 	private _tempDetailId = 0;
 
+	tabs: { title: string; value: number; content: GoodsReceiptDto }[] = [];
+
+	addNewTab(tab: { title: string; value: number; content: GoodsReceiptDto }): void {
+		this.tabs.push(tab);
+	}
+
 	readonly dialogTitle = computed(() =>
 		this.i18n.t(this.editingId() ? 'plant.dialog.edit' : 'plant.dialog.add', {
 			entity: this.i18n.t('goodsReceipt.lower'),
@@ -336,16 +355,16 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 	 * identity never changes, and rebuilding it on every keystroke would re-render the rows
 	 * and pull focus out of the cell being typed into.
 	 */
-	detailTotal(): number {
-		return this.detailRows().reduce((sum, row) => sum + (row.receivedQty ?? 0) * (row.unitPrice ?? 0), 0);
+	detailTotal(tab: { content: GoodsReceiptDto }): number {
+		return tab.content.goodsReceiptDetails.reduce((sum, row) => sum + (row.receivedQty ?? 0) * (row.unitPrice ?? 0), 0);
 	}
 
 	openCreate(): void {
 		this.editingId.set(null);
 		this.formError.set('');
-		this.form = { ...this._emptyForm(), receiptNo: this._nextReceiptNo() };
-		// A receipt with no line is meaningless, so start the operator on one.
-		this.detailRows.set([this._emptyDetailRow()]);
+		this.tabs = [];
+		this._receiptNos = [];
+		this._handlePurchaseOrder();
 		this.dialogOpen.set(true);
 	}
 
@@ -354,7 +373,10 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 		if (!row) return;
 		this.editingId.set(row.id);
 		this.formError.set('');
-		this.form = {
+		this.tabs = [];
+
+		const receipt: GoodsReceiptDto = {
+			id: row.id,
 			receiptNo: row.receiptNo ?? '',
 			warehouseId: row.warehouseId ?? 0,
 			supplierId: row.supplierId ?? null,
@@ -363,38 +385,40 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 			receiptDate: this._toLocalInput(row.receiptDate),
 			remark: row.remark?.trim() || '',
 			receiptType: row.receiptType ?? 1,
+			status: row.status ?? 1,
 			// Carried untouched: the backend maps the whole payload onto the entity, so leaving
 			// these out of the PUT would blank the approval and posting trail.
 			approvedBy: row.approvedBy ?? null,
 			approvedDate: row.approvedDate ?? null,
 			postedBy: row.postedBy ?? null,
 			postedDate: row.postedDate ?? null,
-		};
-		this.detailRows.set(
-			this.goodsReceiptDetailApi.items()
+			goodsReceiptDetails: this.goodsReceiptDetailApi.items()
 				.filter(d => d.goodsReceiptId === row.id)
-				.map(d => ({ ...d })));
+				.map(d => ({ ...d })),
+		};
+		this.addNewTab({ title: row.receiptNo, value: 0, content: receipt });
 
 		this.dialogOpen.set(true);
 	}
 
 	// ─── Detail grid ────────────────────────────────────────────────────────────
 
-	addDetailRow(): void {
-		this.detailRows.update(rows => [...rows, this._emptyDetailRow()]);
+	addDetailRow(tab: { content: GoodsReceiptDto }): void {
+		tab.content.goodsReceiptDetails = [...tab.content.goodsReceiptDetails, this._emptyDetailRow()];
 	}
 
-	removeDetailRow(row: GoodsReceiptDetailDto): void {
+	removeDetailRow(tab: { content: GoodsReceiptDto }, row: GoodsReceiptDetailDto): void {
 		// No bookkeeping for lines the server already stores: the save sends the whole set and
 		// the backend deletes whatever is missing from it.
-		this.detailRows.update(rows => rows.filter(r => r !== row));
+		tab.content.goodsReceiptDetails = tab.content.goodsReceiptDetails.filter(r => r !== row);
 	}
 
 	/** Picking a product pulls in its default unit; the operator can still override it. */
 	onDetailProductChange(row: GoodsReceiptDetailDto, productId: number | null): void {
 		row.productId = productId ?? 0;
 		const product = this.productApi.items().find(p => p.id === productId);
-		row.defaultUnitId = product?.defaultUnitId ?? row.defaultUnitId;
+		// row.defaultUnitId = product?.defaultUnitId ?? row.defaultUnitId;
+		row.unitId = product?.defaultUnitId ?? row.unitId;
 		this.onUnitChange(row);
 	}
 
@@ -405,94 +429,70 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 
 	/** Received quantity tracks the ordered one until someone edits it apart. */
 	onDetailQuantityChange(row: GoodsReceiptDetailDto, quantity: number | null): void {
-		const prev = row.quantity ?? 0;
-		const next = quantity ?? 0;
-		if (row.receivedQty === prev) {
-			row.receivedQty = next;
-		}
-		row.quantity = next;
+		// const prev = row.quantity ?? 0;
+		// const next = quantity ?? 0;
+		// if (row.receivedQty === prev) {
+		// 	row.receivedQty = next;
+		// }
+		// row.quantity = next;
 		this.onUnitChange(row);
 	}
 
-	onUnitChange(row: GoodsReceiptDetailDto, unitId?: number | null): void {
-		if (unitId) row.unitId = unitId;
 
+	onUnitChange(row: GoodsReceiptDetailDto, unitId?: number | null): void {
+
+		if (unitId) row.defaultUnitId = unitId;
 
 		if (!row.unitId || !row.defaultUnitId) {
-			row.defaultQuantity = row.quantity;
+			row.quantity = row.defaultQuantity;
+			row.receivedQty = !row.receivedQty ? row.quantity : row.receivedQty;
 			return;
 		}
 
 		if (row.unitId == row.defaultUnitId) {
-			row.defaultQuantity = row.quantity;
+			row.quantity = row.defaultQuantity;
+			row.receivedQty = !row.receivedQty ? row.quantity : row.receivedQty;
 			return;
 		}
 
-		// 1. Tìm chiều thuận: unitId -> unitExchangeId
-		const unitConversion = this.unitConversionApi.items().find(x => x.fromUnitId == row.unitId && x.toUnitId == row.defaultUnitId);
+		// 1. Tìm chiều thuận: defaultUnit -> unit
+		const unitConversion = this.unitConversionApi.items().find(x => x.fromUnitId == row.defaultUnitId && x.toUnitId == row.unitId);
 		if (unitConversion) {
-			if (unitConversion.formulaType == 1) row.defaultQuantity = (row.quantity ?? 0) * (unitConversion.multiplyValue ?? 0);
-			else if (unitConversion.divideValue && unitConversion.divideValue != 0) row.defaultQuantity = (row.quantity ?? 0) / unitConversion.divideValue;
-			else row.defaultQuantity = row.quantity;
+			if (unitConversion.formulaType == 1) row.quantity = (row.defaultQuantity ?? 0) * (unitConversion.multiplyValue ?? 0);
+			else if (unitConversion.divideValue && unitConversion.divideValue != 0) row.quantity = (row.defaultQuantity ?? 0) / unitConversion.divideValue;
+			else row.quantity = 0;
+
+			row.receivedQty = !row.receivedQty ? row.quantity : row.receivedQty;
+
 			return;
 		}
 
-		// 2. Tìm chiều nghịch: unitExchangeId -> unitId (đảo ngược phép tính)
-		const reverseConversion = this.unitConversionApi.items().find(x => x.fromUnitId == row.defaultUnitId && x.toUnitId == row.unitId);
+		// 2. Tìm chiều nghịch: unit -> defaultUnit (đảo ngược phép tính)
+		const reverseConversion = this.unitConversionApi.items().find(x => x.fromUnitId == row.unitId && x.toUnitId == row.defaultUnitId);
 		if (reverseConversion) {
 			if (reverseConversion.formulaType == 1 && reverseConversion.multiplyValue) {
-				row.defaultQuantity = (row.quantity ?? 0) / reverseConversion.multiplyValue;
+				row.quantity = (row.defaultQuantity ?? 0) / reverseConversion.multiplyValue;
 			} else if (reverseConversion.divideValue && reverseConversion.divideValue != 0) {
-				row.defaultQuantity = (row.quantity ?? 0) * reverseConversion.divideValue;
-			} else {
-				row.defaultQuantity = row.quantity;
-			}
+				row.quantity = (row.defaultQuantity ?? 0) * reverseConversion.divideValue;
+			} else row.quantity = 0;
+
+			row.receivedQty = !row.receivedQty ? row.quantity : row.receivedQty;
+
 			return;
 		}
 
-		row.defaultQuantity = row.quantity;
+		row.quantity = 0;
 	}
 
-	/** Khi người dùng nhập số lượng quy đổi, tự động tính ngược lại số lượng chính */
-	// onDetailQuantityExchangeChange(row: GoodsReceiptDetailDto, quantityExchange: number | null): void {
-	// 	row.quantityExchange = quantityExchange;
-	// 	if (!row.unitId || !row.unitExchangeId || quantityExchange == null) return;
-
-	// 	if (row.unitId == row.unitExchangeId) {
-	// 		row.quantity = quantityExchange;
-	// 		row.receivedQty = quantityExchange;
-	// 		return;
-	// 	}
-
-	// 	// 1. Chiều thuận: unitId -> unitExchangeId
-	// 	const conv = this.unitConversionApi.items().find(x => x.fromUnitId == row.unitId && x.toUnitId == row.unitExchangeId);
-	// 	if (conv) {
-	// 		if (conv.formulaType == 1 && conv.multiplyValue) {
-	// 			row.quantity = quantityExchange / conv.multiplyValue;
-	// 		} else if (conv.divideValue && conv.divideValue != 0) {
-	// 			row.quantity = quantityExchange * conv.divideValue;
-	// 		}
-	// 	} else {
-	// 		// 2. Chiều nghịch: unitExchangeId -> unitId
-	// 		const rev = this.unitConversionApi.items().find(x => x.fromUnitId == row.unitExchangeId && x.toUnitId == row.unitId);
-	// 		if (rev) {
-	// 			if (rev.formulaType == 1) {
-	// 				row.quantity = quantityExchange * (rev.multiplyValue ?? 0);
-	// 			} else if (rev.divideValue && rev.divideValue != 0) {
-	// 				row.quantity = quantityExchange / rev.divideValue;
-	// 			}
-	// 		}
-	// 	}
-
-	// 	row.receivedQty = row.quantity;
-	// }
-
-
 	save(): void {
-		const error = this._validate() || this._validateDetails();
-		if (error) {
-			this.formError.set(error);
-			return;
+		for (let i = 0; i < this.tabs.length; i++) {
+			const tab = this.tabs[i];
+
+			const error = this._validate(tab) || this._validateDetails(tab);
+			if (error) {
+				this.formError.set(error);
+				return;
+			}
 		}
 
 		this.saving.set(true);
@@ -502,7 +502,7 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 
 		// One call carrying the header and every line: the backend writes them in a single
 		// transaction, so a rejected line cannot leave a receipt behind.
-		this._saveReceipt(id).subscribe({
+		forkJoin(this.tabs.map(tab => this._saveReceipt(id, tab))).subscribe({
 			next: () => {
 				this.saving.set(false);
 				this.dialogOpen.set(false);
@@ -510,6 +510,8 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 				this._ok(this.i18n.t(id ? 'plant.ok.updated' : 'plant.ok.created', {
 					entity: this.i18n.t('goodsReceipt.lower'),
 				}));
+				this.tabs = [];
+				this.purchaseOrderDtos.set([]);
 			},
 			error: (err: HttpErrorResponse) => {
 				this.saving.set(false);
@@ -540,38 +542,48 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 		});
 	}
 
-
 	askApprove(isApprove: boolean): void {
 		const row = this.selectedReceipt();
-		if (!row) return;
+		if (!row || this.saving()) return;
 
-		const headerKey = isApprove ? 'plant.confirm.approve.title' : 'plant.confirm.unapprove.title';
-		const messageKey = isApprove ? 'plant.confirm.approve.message' : 'plant.confirm.unapprove.message';
-		const acceptLabelKey = isApprove ? 'common.approve' : 'common.unapprove';
+		const entity = this.i18n.t('goodsReceipt.lower');
+		const cfg = isApprove
+			? {
+				header: 'plant.confirm.approve.title',
+				message: 'plant.confirm.approve.message',
+				acceptLabel: 'common.approve',
+				acceptClass: 'p-button-success',
+				okMessage: 'plant.ok.approved',
+			}
+			: {
+				header: 'plant.confirm.unapprove.title',
+				message: 'plant.confirm.unapprove.message',
+				acceptLabel: 'common.unapprove',
+				acceptClass: 'p-button-danger',
+				okMessage: 'plant.ok.unapproved',
+			};
 
 		this.confirm.confirm({
-			header: this.i18n.t(headerKey, { entity: this.i18n.t('goodsReceipt.lower') }),
-			message: `${this.i18n.t(messageKey, { label: row.receiptNo })}`,
-			acceptLabel: this.i18n.t(acceptLabelKey),
+			header: this.i18n.t(cfg.header, { entity }),
+			message: this.i18n.t(cfg.message, { label: row.receiptNo }),
+			acceptLabel: this.i18n.t(cfg.acceptLabel),
 			rejectLabel: this.i18n.t('common.cancel'),
-			acceptButtonStyleClass: isApprove ? 'p-button-success' : 'p-button-danger',
+			acceptButtonStyleClass: cfg.acceptClass,
 			rejectButtonStyleClass: 'p-button-text',
-			// The backend owns the "still used by products" rule and returns its own message.
-			accept: () => this._approveReceipt(row.id, isApprove).subscribe({
-				next: () => {
-					this.saving.set(false);
-					this.dialogOpen.set(false);
-					this.reload();
-					this._ok(this.i18n.t(isApprove ? 'plant.ok.approved' : 'plant.ok.unapproved', {
-						label: row.receiptNo
-					}));
-				},
-				error: (err: HttpErrorResponse) => {
-					this.saving.set(false);
-					this.formError.set(err.error?.message
-						|| this.i18n.t('plant.err.saveFailed', { entity: this.i18n.t('goodsReceipt.lower') }));
-				},
-			}),
+			accept: () => {
+				this.saving.set(true);
+				this._approveReceipt(row, isApprove)
+					.pipe(finalize(() => this.saving.set(false)))
+					.subscribe({
+						next: () => {
+							this.dialogOpen.set(false);
+							this.reload();
+							this._ok(this.i18n.t(cfg.okMessage, { label: row.receiptNo }));
+						},
+						error: (err: HttpErrorResponse) =>
+							this._fail(this.i18n.t('plant.err.saveFailed', { entity }), err),
+					});
+			},
 		});
 	}
 
@@ -587,6 +599,7 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 			receiptDate: formatDate(new Date(), DATETIME_LOCAL, 'en-US'),
 			remark: '',
 			receiptType: 1,
+			status: 1,
 			approvedBy: null as number | null,
 			approvedDate: null as string | null,
 			postedBy: null as number | null,
@@ -603,14 +616,14 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 			locationId: null,
 			lotNo: '',
 			serialNo: '',
-			quantity: 1,
-			receivedQty: 1,
+			quantity: 0,
+			receivedQty: 0,
 			unitPrice: 0,
 			remark: '',
 			receiptDate: null,
 			expireDate: null,
 			defaultUnitId: 0,
-			defaultQuantity: null as number | null,
+			defaultQuantity: 0,
 		};
 	}
 
@@ -621,22 +634,25 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 		return isNaN(date.getTime()) ? '' : formatDate(date, DATETIME_LOCAL, 'en-US');
 	}
 
+	private _receiptNos: string[] = [];
 	private _nextReceiptNo(): string {
 		const prefix = 'GD';
 
 		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
 		const prefixWithDate = `${prefix}_${datePart}_`;
 
-		const existing = this.receipt().filter(r =>
-			r.receiptNo.startsWith(prefixWithDate),
-		);
+		const existing = this.receipt()
+			.filter(r => r.receiptNo.startsWith(prefixWithDate))
+			.map(r => r.receiptNo);
+
+		const allNos = [...existing, ...this._receiptNos];
 
 		let stt = 1;
 
-		if (existing.length > 0) {
-			const numbers = existing
+		if (allNos.length > 0) {
+			const numbers = allNos
 				.map(r => {
-					const match = r.receiptNo.match(
+					const match = r.match(
 						new RegExp(`^${prefix}_${datePart}_(\\d+)$`),
 					);
 
@@ -649,26 +665,86 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 			}
 		}
 
-		return `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		const receiptNo = `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		this._receiptNos.push(receiptNo);
+		return receiptNo;
+	}
+
+	private _handlePurchaseOrder(): void {
+		const data = this.purchaseOrderDtos() ?? [];
+		if (data.length) {
+			const grouped = Array.from(
+				data.reduce((map, item) => {
+					const key = item.supplierId ?? null;
+					let list = map.get(key);
+					if (!list) {
+						list = [];
+						map.set(key, list);
+					}
+					list.push(item);
+					return map;
+				}, new Map<number | null, PurchaseOrderDto[]>()),
+				([supplierId, orders]) => ({ supplierId, orders }),
+			);
+
+			for (let i = 0; i < grouped.length; i++) {
+				const group = grouped[i];
+				const receiptNo = this._nextReceiptNo();
+				const details: GoodsReceiptDetailDto[] = group.orders
+					.flatMap(order => order.purchaseOrderDetails ?? [])
+					.map(d => ({
+						...this._emptyDetailRow(),
+						productId: d.productId ?? 0,
+						defaultUnitId: d.unitId ?? 0,
+						defaultQuantity: d.quantity ?? 0,
+
+						unitId: d.unitId ?? 0,
+						quantity: d.quantity ?? 0,
+						receivedQty: d.receivedQuantity ?? 0,
+
+						unitPrice: d.unitPrice ?? 0,
+						purchaseOrderDetailId: d.id ?? null,
+					}));
+
+				const receipt = {
+					...this._emptyForm(),
+					id: 0,
+					receiptNo,
+					supplierId: group.supplierId,
+					goodsReceiptDetails: details.length ? details : [this._emptyDetailRow()],
+				};
+				this.addNewTab({ title: receiptNo, value: i, content: receipt });
+			}
+		} else {
+			const receiptNo = this._nextReceiptNo();
+			const receipt = {
+				...this._emptyForm(),
+				id: 0,
+				receiptNo,
+				goodsReceiptDetails: [this._emptyDetailRow()],
+			};
+			this.addNewTab({ title: receiptNo, value: 0, content: receipt });
+		}
 	}
 
 
-	private _validate(): string {
-		const receiptNo = this.form.receiptNo.trim();
+	private _validate(tab: { content: GoodsReceiptDto }): string {
+		const content = tab.content;
+		const receiptNo = content.receiptNo.trim();
 
 		if (!receiptNo) {
 			return this.i18n.t('goodsReceipt.err.receiptNoRequired');
 		}
 
-		if (!this.form.receiptDate) {
+		if (!content.receiptDate) {
 			return this.i18n.t('goodsReceipt.err.receiptDateRequired');
 		}
 
-		if (!this.form.receiptType) {
+		if (!content.receiptType) {
 			return this.i18n.t('goodsReceipt.err.receiptTypeRequired');
 		}
 
-		if (!this.form.warehouseId) {
+		if (!content.warehouseId) {
 			return this.i18n.t('goodsReceipt.err.warehouseRequired');
 		}
 
@@ -685,8 +761,8 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 	}
 
 	/** Reports the first bad line by its position — the operator reads the grid by row, not by id. */
-	private _validateDetails(): string {
-		const rows = this.detailRows();
+	private _validateDetails(tab: { content: GoodsReceiptDto }): string {
+		const rows = tab.content.goodsReceiptDetails;
 		if (rows.length === 0) return this.i18n.t('goodsReceiptDetail.err.linesRequired');
 
 		for (let i = 0; i < rows.length; i++) {
@@ -696,8 +772,8 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 			if (!row.productId) return this.i18n.t('goodsReceiptDetail.err.productRequired', { line });
 			if (!row.locationId) return this.i18n.t('goodsReceiptDetail.err.locationRequired', { line });
 			if (!row.serialNo) return this.i18n.t('goodsReceiptDetail.err.serialNoRequired', { line });
-			if (!row.unitId) return this.i18n.t('goodsReceiptDetail.err.unitRequired', { line });
-			if (!(row.quantity > 0)) return this.i18n.t('goodsReceiptDetail.err.quantityRequired', { line });
+			if (!row.defaultUnitId) return this.i18n.t('goodsReceiptDetail.err.unitRequired', { line });
+			if (!(row.defaultQuantity > 0)) return this.i18n.t('goodsReceiptDetail.err.quantityRequired', { line });
 			if (row.receivedQty == null || row.receivedQty < 0) {
 				return this.i18n.t('goodsReceiptDetail.err.receivedQtyInvalid', { line });
 			}
@@ -707,27 +783,30 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 		return '';
 	}
 
-	private _saveReceipt(id: number | null): Observable<GoodsReceiptDto> {
+	private _saveReceipt(id: number | null, tab: { content: GoodsReceiptDto }): Observable<GoodsReceiptDto> {
+		const content = tab.content;
 		const body: GoodsReceiptRequest = {
-			receiptNo: this.form.receiptNo.trim(),
-			warehouseId: this.form.warehouseId,
-			supplierId: this.form.supplierId,
-			referenceType: this.form.referenceType?.trim() || null,
-			referenceId: this.form.referenceId,
-			receiptDate: this.form.receiptDate,
-			remark: this.form.remark?.trim() || null,
-			approvedBy: this.form.approvedBy,
-			approvedDate: this.form.approvedDate,
-			postedBy: this.form.postedBy,
-			postedDate: this.form.postedDate,
-			receiptType: this.form.receiptType ?? 1,
+			receiptNo: content.receiptNo.trim(),
+			warehouseId: content.warehouseId,
+			supplierId: content.supplierId,
+			referenceType: content.referenceType?.trim() || null,
+			referenceId: content.referenceId,
+			receiptDate: content.receiptDate,
+			remark: content.remark?.trim() || null,
+			approvedBy: content.approvedBy,
+			approvedDate: content.approvedDate,
+			postedBy: content.postedBy,
+			postedDate: content.postedDate,
+			receiptType: content.receiptType ?? 1,
+			status: content.status ?? 1,
 			// The whole line set every time: the backend replaces what it holds, which is how a
 			// line the operator removed from the grid gets deleted.
-			goodsReceiptDetails: this.detailRows().map(row => ({
+			goodsReceiptDetails: content.goodsReceiptDetails.map(row => ({
 				// Drafts carry a negative id so the grid can key them; the server reads 0 as "new".
 				id: row.id > 0 ? row.id : 0,
+				goodsReceiptId: row.goodsReceiptId ?? 0,
 				productId: row.productId,
-				unitId: row.unitId,
+				unitId: row.unitId ?? 0,
 				locationId: row.locationId ?? null,
 				lotNo: row.lotNo?.trim() || null,
 				serialNo: row.serialNo?.trim() || null,
@@ -739,39 +818,23 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 				expireDate: row.expireDate ? formatDate(row.expireDate, DATETIME_LOCAL, 'en-US') : null,
 				defaultUnitId: row.defaultUnitId ?? null,
 				defaultQuantity: row.defaultQuantity ?? null,
+				purchaseOrderDetailId: row.purchaseOrderDetailId ?? null
 			})),
 		};
 		return id ? this.goodsReceiptApi.update(id, body) : this.goodsReceiptApi.create(body);
 	}
 
-	private _approveReceipt(id: number | null, isApprove: boolean): Observable<GoodsReceiptDto> {
-		if (id == null) {
-			return throwError(() => new Error(this.i18n.t('goodsReceipt.err.notFound')));
-		}
-
-		const receipt = this.goodsReceiptApi.items().find(r => r.id === id);
-		if (!receipt) {
-			return throwError(() => new Error(this.i18n.t('goodsReceipt.err.notFound')));
-		}
-
+	private _approveReceipt(row: GoodsReceiptDto, isApprove: boolean): Observable<GoodsReceiptDto> {
+		const { id, ...rest } = row;
 		const body: GoodsReceiptRequest = {
-			receiptNo: receipt.receiptNo,
-			warehouseId: receipt.warehouseId,
-			supplierId: receipt.supplierId ?? null,
-			referenceType: receipt.referenceType ?? null,
-			referenceId: receipt.referenceId,
-			receiptDate: receipt.receiptDate,
-			remark: receipt.remark ?? null,
-
-			approvedBy: receipt.approvedBy,
-			approvedDate: isApprove ? formatDate(new Date(), DATETIME_LOCAL, 'en-US') : null,
-			postedBy: receipt.postedBy,
-
-			postedDate: receipt.postedDate,
-			receiptType: receipt.receiptType ?? 1,
+			...rest,
+			goodsReceiptDetails: [],
+			status: isApprove ? GOODS_RECEIPT_STATUS_ENUM.APPROVED : GOODS_RECEIPT_STATUS_ENUM.CANCELLED,
+			approvedDate: formatDate(new Date(), DATETIME_LOCAL, 'en-US'),
+			approvedBy: parseInt(this.currentUser()?.id ?? '0'),
 		};
 
-		return this.goodsReceiptApi.update(id, body);
+		return this.goodsReceiptApi.approve(id, body);
 	}
 
 	private _reconcile<T extends { id: number }>(current: T | null, rows: T[]): T | null {
