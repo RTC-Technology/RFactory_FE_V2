@@ -343,7 +343,9 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 	 * and pull focus out of the cell being typed into.
 	 */
 	detailTotal(): number {
-		return this.detailRows().reduce((sum, row) => sum + (row.receivedQty ?? 0) * (row.unitPrice ?? 0), 0);
+		// Quantity, not ReceivedQty: it is the number the gate checks and the one that reaches
+		// stock, so the total the operator adds up must be the same number.
+		return this.detailRows().reduce((sum, row) => sum + (row.quantity ?? 0) * (row.unitPrice ?? 0), 0);
 	}
 
 	openCreate(): void {
@@ -379,7 +381,9 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 		this.detailRows.set(
 			this.goodsReceiptDetailApi.items()
 				.filter(d => d.goodsReceiptId === row.id)
-				.map(d => ({ ...d })));
+				// ReceivedQty is a mirror of Quantity (the backend rewrites it on every save), so a
+				// stored mismatch is stale data, not a second quantity to honour.
+				.map(d => ({ ...d, receivedQty: d.quantity ?? 0 })));
 
 		this.dialogOpen.set(true);
 	}
@@ -420,14 +424,13 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 	// 	this.onUnitChange(row);
 	// }
 
-	/** Received quantity tracks the ordered one until someone edits it apart. */
+	/**
+	 * Received quantity is a mirror of the ordered one, never a second number: the grid no longer
+	 * offers it for editing because the gate and the stock ledger both read `quantity`.
+	 */
 	onDetailQuantityChange(row: GoodsReceiptDetailDto, quantity: number | null): void {
-		const prev = row.quantity ?? 0;
-		const next = quantity ?? 0;
-		if (row.receivedQty === prev) {
-			row.receivedQty = next;
-		}
-		row.quantity = next;
+		row.quantity = quantity ?? 0;
+		row.receivedQty = row.quantity;
 		this.onUnitChange(row);
 	}
 
@@ -757,6 +760,7 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 			lotNo: '',
 			serialNo: '',
 			quantity: 1,
+			// Mirror, not input: see onDetailQuantityChange.
 			receivedQty: 1,
 			unitPrice: 0,
 			remark: '',

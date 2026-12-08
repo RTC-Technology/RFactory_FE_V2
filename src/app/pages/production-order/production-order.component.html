@@ -50,6 +50,9 @@
 				<span>{{ i18n.t('common.reload') }}</span>
 			</button>
 
+			<!-- Thiết lập "KTCL trước nhập kho" đang bật thì Trạng thái KTCL do Phiếu kiểm tra quyết
+				 định (máy chủ từ chối cập nhật tay), nên không bày ra lối sửa tay nữa. -->
+			@if (!qcGateRequired()) {
 			<ng-container *appHasPermission="perms.productionOrder.updateQcStatus">
 				<span class="tool__sep"></span>
 				<button type="button" class="tool" [disabled]="selectedOrders().length === 0"
@@ -65,6 +68,7 @@
 					}
 				</button>
 			</ng-container>
+			}
 
 			@if (selectedOrder(); as ord) {
 			<span class="tool__sep"></span>

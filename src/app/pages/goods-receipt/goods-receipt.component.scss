@@ -188,6 +188,20 @@
 	text-align: right;
 }
 
+/* Read-only counterpart of `.cell-input`: same box metrics so the row keeps its line height,
+   but no border or padding to write into — the value is computed, not typed. */
+.cell-static {
+	display: block;
+	width: 100%;
+	padding: 4px 7px;
+	text-align: right;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
 .row-del {
 	display: inline-flex;
 	align-items: center;

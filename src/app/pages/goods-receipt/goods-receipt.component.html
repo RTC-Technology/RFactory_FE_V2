@@ -472,9 +472,11 @@
 
 							<td class="col-receivedQty">
 
-								<p-inputnumber inputStyleClass="cell-input cell-input--num"
-											   [(ngModel)]="row.receivedQty" mode="decimal" [showButtons]="true"
-											   inputId="minmax-buttons" [min]="0" />
+								<!-- "Số lượng nhận" không còn ô nhập riêng: cổng KTCL, tồn kho và quy đổi
+									 đơn vị đều tính trên "Số lượng", nên con số thứ hai ở đây chỉ tạo ra
+									 một chỗ để lệch (nhập 40, hệ thống ghi nhận 10). Hiển thị đúng số
+									 lượng sẽ vào kho. -->
+								<span class="cell-static">{{ row.quantity != null ? (row.quantity | number:'1.0-2') : '—' }}</span>
 							</td>
 
 							<td class="col-unitPrice">

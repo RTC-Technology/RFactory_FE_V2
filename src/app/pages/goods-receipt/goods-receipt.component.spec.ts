@@ -255,4 +255,31 @@ describe('GoodsReceiptComponent (phiếu nhập kho thành phẩm từ KTCL)', (
     component.onReceiptTypeChange(2);
     expect(component.showQcGateHint()).toBeFalse();
   });
+
+  /**
+   * The gate, the stock ledger and the unit conversion all read `quantity`, so "Số lượng nhận" is
+   * only a mirror of it — a second editable number let an operator record 40 while the gate checked
+   * and credited 10.
+   */
+  it('should mirror the received quantity from the quantity, never the other way round', () => {
+    component.openCreate();
+    const row = component.detailRows()[0];
+    row.quantity = 10;
+    row.receivedQty = 40;
+
+    component.onDetailQuantityChange(row, 12);
+
+    expect(row.quantity).toBe(12);
+    expect(row.receivedQty).toBe(12);
+  });
+
+  it('should total the lines on the quantity the gate checks', () => {
+    component.openCreate();
+    const row = component.detailRows()[0];
+    row.quantity = 10;
+    row.receivedQty = 40;
+    row.unitPrice = 2;
+
+    expect(component.detailTotal()).toBe(20);
+  });
 });

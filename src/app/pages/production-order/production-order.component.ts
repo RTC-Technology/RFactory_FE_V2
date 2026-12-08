@@ -23,6 +23,7 @@ import { CustomerApiService, LineApiService } from '../../core/services/master-d
 import { WorkCenterApiService } from '../../core/services/organization-api.service';
 import { BomApiService, ProductApiService, RoutingApiService, RoutingOperationApiService, UnitApiService } from '../../core/services/product-api.service';
 import { ProductionOrderApiService } from '../../core/services/production-order-api.service';
+import { SystemSettingApiService } from '../../core/services/system-setting-api.service';
 import { WarehouseApiService } from '../../core/services/warehouse-api.service';
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
 import {
@@ -88,6 +89,7 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 	readonly employeeApi = inject(EmployeeApiService);
 	readonly customerApi = inject(CustomerApiService);
 	readonly unitApi = inject(UnitApiService);
+	private readonly systemSettingApi = inject(SystemSettingApiService);
 
 	private readonly messages = inject(MessageService);
 	private readonly confirm = inject(ConfirmationService);
@@ -123,6 +125,13 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 	readonly qcStatusValue = signal<number>(1);
 	readonly qcRemark = signal<string>('');
 	readonly qcSaving = signal<boolean>(false);
+
+	/**
+	 * Thiết lập "KTCL trước nhập kho" đang bật thì Trạng thái KTCL do Phiếu kiểm tra quyết định:
+	 * máy chủ từ chối cập nhật tay (`ProductionOrderService.BulkUpdateQcStatusAsync`), nên giấu
+	 * luôn lối sửa tay thay vì để người dùng bấm rồi nhận lỗi.
+	 */
+	readonly qcGateRequired = signal<boolean>(false);
 
 	// Form states
 	formOrderNo = signal<string>('');
@@ -315,6 +324,19 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 	ngOnInit(): void {
 		this.refresh();
 		this.loadLookups();
+		this.loadQcGateSettings();
+	}
+
+	/**
+	 * `GET api/settings/qc-warehouse/active` mở cho mọi người dùng đã đăng nhập, nên màn hình này
+	 * biết được cổng KTCL đang bật mà không cần quyền `settings.view`.
+	 * Lỗi đọc thiết lập thì coi như đang tắt: máy chủ vẫn là nơi chặn cuối cùng.
+	 */
+	private loadQcGateSettings(): void {
+		this.systemSettingApi.getActiveQcWarehouseSettings().subscribe({
+			next: settings => this.qcGateRequired.set(!!settings?.requireBeforeWarehouseReceipt),
+			error: () => this.qcGateRequired.set(false),
+		});
 	}
 
 	refresh(): void {
@@ -356,6 +378,9 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 	}
 
 	openQcDialog(): void {
+		// Cổng KTCL đang bật thì sửa tay không còn giá trị; nút đã bị ẩn, chốt thêm ở đây để
+		// không có đường nào khác mở được hộp thoại.
+		if (this.qcGateRequired()) return;
 		if (this.selectedOrders().length === 0) return;
 		// Mặc định lấy theo lệnh đầu tiên; "Chưa kiểm tra" thì gợi ý luôn "Đồng ý nhập kho".
 		const first = this.selectedOrders()[0]?.qcStatus ?? 0;
@@ -367,6 +392,8 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 	applyQcStatus(): void {
 		const ids = this.selectedOrders().map(o => o.id);
 		if (ids.length === 0) return;
+		// Máy chủ chặn khi cổng KTCL đang bật; đừng gửi đi rồi hiện lỗi.
+		if (this.qcGateRequired()) return;
 
 		this.qcSaving.set(true);
 		this.api
