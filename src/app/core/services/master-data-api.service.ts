@@ -52,6 +52,16 @@ import {
   TraceabilityTypeRequest,
   WardDto,
   WardRequest,
+  WorkCalendarAssignmentDto,
+  WorkCalendarAssignmentRequest,
+  WorkCalendarDto,
+  WorkCalendarExceptionDto,
+  WorkCalendarExceptionRequest,
+  WorkCalendarExceptionShiftDto,
+  WorkCalendarExceptionShiftRequest,
+  WorkCalendarRequest,
+  WorkCalendarShiftDto,
+  WorkCalendarShiftRequest,
 } from '../../domain/models/master-data.model';
 import { CrudApiService } from './crud-api.service';
 
@@ -200,3 +210,30 @@ export class WardApiService extends CrudApiService<WardDto, WardRequest> {
 export class CurrencyApiService extends CrudApiService<CurrencyDto, CurrencyRequest> {
   protected readonly baseUrl = `${environment.apiUrl}/master-data/currency`;
 }
+
+//#region WorkCalendar
+@Injectable({ providedIn: 'root' })
+export class WorkCalendarApiService extends CrudApiService<WorkCalendarDto, WorkCalendarRequest> {
+  protected readonly baseUrl = `${environment.apiUrl}/master-data/work-calendar`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class WorkCalendarShiftApiService extends CrudApiService<WorkCalendarShiftDto, WorkCalendarShiftRequest> {
+  protected readonly baseUrl = `${environment.apiUrl}/master-data/work-calendar/shifts`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class WorkCalendarExceptionApiService extends CrudApiService<WorkCalendarExceptionDto, WorkCalendarExceptionRequest> {
+  protected readonly baseUrl = `${environment.apiUrl}/master-data/work-calendar/exceptions`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class WorkCalendarExceptionShiftApiService extends CrudApiService<WorkCalendarExceptionShiftDto, WorkCalendarExceptionShiftRequest> {
+  protected readonly baseUrl = `${environment.apiUrl}/master-data/work-calendar/exception-shifts`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class WorkCalendarAssignmentApiService extends CrudApiService<WorkCalendarAssignmentDto, WorkCalendarAssignmentRequest> {
+  protected readonly baseUrl = `${environment.apiUrl}/master-data/work-calendar/assignments`;
+}
+//#endregion

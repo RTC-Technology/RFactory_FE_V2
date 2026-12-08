@@ -29,6 +29,13 @@ export const PERMISSIONS = {
   routingOperation: crud('routing-operation'),
   shift: crud('shift'),
   shiftBreak: crud('shift-break'),
+
+  workCalendar: crud('work-calendar'),
+  workCalendarShift: crud('work-calendar-shift'),
+  workCalendarException: crud('work-calendar-exception'),
+  workCalendarExceptionShift: crud('work-calendar-exception-shift'),
+  workCalendarAssignment: crud('work-calendar-assignment'),
+
   machineType: crud('machine-type'),
   machine: crud('machine'),
   machineStatus: crud('machine-status'),

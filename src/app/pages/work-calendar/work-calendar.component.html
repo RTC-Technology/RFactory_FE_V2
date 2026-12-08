@@ -1,0 +1,647 @@
+<!-- Toolbar shared by CRUD lists. -->
+<ng-template #toolbar let-kind="kind" let-perms="perms" let-canAdd="canAdd" let-hasSelection="hasSelection"
+             let-showReload="showReload">
+    <div class="toolbar">
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!canAdd"
+                (click)="openCreate()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="12" height="14" rx="1.5" />
+                <line x1="19" y1="9" x2="19" y2="17" />
+                <line x1="15" y1="13" x2="23" y2="13" />
+            </svg>
+            <span>{{ i18n.t('common.add') }}</span>
+        </button>
+        <button *appHasPermission="perms.edit" type="button" class="tool" [disabled]="!hasSelection"
+                (click)="openEdit()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 3h9l4 4v3" />
+                <path d="M4 3v18h13v-6" />
+                <path d="M20.5 12.5a1.6 1.6 0 0 1 2.3 2.3L18 19.5l-3 .8.8-3z" />
+            </svg>
+            <span>{{ i18n.t('common.edit') }}</span>
+        </button>
+        <button *appHasPermission="perms.delete" type="button" class="tool tool--danger" [disabled]="!hasSelection"
+                (click)="askDelete()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="6" y1="6" x2="18" y2="18" />
+                <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+            <span>{{ i18n.t('common.delete') }}</span>
+        </button>
+
+        @if (showReload) {
+        <span class="tool__sep"></span>
+        <button type="button" class="tool" [disabled]="loading()" (click)="reload()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="23 4 23 10 17 10" />
+                <polyline points="1 20 1 14 7 14" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>{{ i18n.t('common.reload') }}</span>
+        </button>
+        }
+
+        <input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
+               [attr.aria-label]="i18n.t('common.search')" (input)="applyFilter(kind, $any($event.target).value)" />
+    </div>
+</ng-template>
+
+<div class="page">
+    <p-splitter class="workspace__right" layout="vertical" [panelSizes]="split.sizes('workCalendar:split-y', [70, 30])"
+                [minSizes]="[20, 20]" [gutterSize]="6" (onResizeEnd)="split.save('workCalendar:split-y', $event.sizes)">
+
+        <ng-template #panel>
+            <section class="panel">
+                <div class="panel__head">
+                    <h2 class="panel__title">{{ i18n.t('workCalendar.title') }}</h2>
+                    <span class="panel__count">{{ workCalendars().length }}</span>
+                </div>
+                <ng-container
+                              *ngTemplateOutlet="toolbar; context: { kind: 'workCalendar', perms: perms.workCalendar, canAdd: true, hasSelection: !!selectedCalendar(), showReload: true }" />
+
+                <div class="table-scroll">
+                    <p-table #calendarTable [value]="workCalendars()" [showGridlines]="true"
+                             class="grid" [globalFilterFields]="filterFields.workCalendar"
+                             (onFilter)="onFiltered('workCalendar', $event.filteredValue)"
+                             [scrollable]="true" scrollHeight="flex">
+                        <ng-template #header>
+                            <tr>
+                                <th class="col-code">{{ i18n.t('workCalendar.calendarCode') }}</th>
+                                <th class="col-name">{{ i18n.t('workCalendar.calendarName') }}</th>
+                                <th class="col-date">{{ i18n.t('workCalendar.calendarDate') }}</th>
+                                <th class="col-date">{{ i18n.t('workCalendar.effectiveFrom') }}</th>
+                                <th class="col-date">{{ i18n.t('workCalendar.effectiveTo') }}</th>
+                                <th class="col-status">{{ i18n.t('workCalendar.status') }}</th>
+                                <th class="col-description">{{ i18n.t('workCalendar.description') }}</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-row>
+                            <tr class="row" [class.row--selected]="selectedCalendar()?.id === row.id"
+                                (click)="selectCalendar(row)" (dblclick)="openEdit()">
+                                <td class="col-code">{{ row.calendarCode || '—' }}</td>
+                                <td class="col-name">{{ row.calendarName || '—' }}</td>
+                                <td class="col-date">{{ (row.calendarDate | date) || '—' }}</td>
+                                <td class="col-date">{{ (row.effectiveFrom | date) || '—' }}</td>
+                                <td class="col-date">{{ (row.effectiveTo | date) || '—' }}</td>
+                                <td class="col-status">
+                                    @if (row.status) {
+                                    <p-tag [severity]="statusSeverity(row.status)?.severity" [value]="statusLabel(row.status)" [rounded]="true" />
+                                    } @else {
+                                    <span class="muted">—</span>
+                                    }
+                                </td>
+                                <td class="col-description">
+                                    <span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template #emptymessage>
+                            <tr>
+                                <td colspan="7">
+                                    <p class="empty">
+                                        {{ i18n.t('workCalendar.empty') }}
+                                    </p>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </section>
+        </ng-template>
+
+        <ng-template #panel>
+
+            <p-splitter class="workspace__right" layout="horizontal" [panelSizes]="split.sizes('workCalendar:split-x', [30, 70])"
+                        [minSizes]="[15, 25]" [gutterSize]="6" (onResizeEnd)="split.save('workCalendar:split-x', $event.sizes)">
+
+                <ng-template #panel>
+                    <section class="panel">
+                        <div class="panel__head">
+                            <h2 class="panel__title">{{ i18n.t('workCalendarShift.title') }}</h2>
+                            @if (selectedCalendar(); as t) {
+                            <span class="panel__scope">
+                                {{ i18n.t('workCalendarShift.scopeOf', { name: t.calendarCode || '—' }) }}
+                            </span>
+                            <span class="panel__count">{{ workCalendarShifts().length }}</span>
+                            }
+                        </div>
+
+                        <div class="table-scroll">
+                            <p-table #shiftTable [value]="workCalendarShifts()" [showGridlines]="true"
+                                     class="grid" [globalFilterFields]="filterFields.workCalendarShift"
+                                     (onFilter)="onFiltered('workCalendarShift', $event.filteredValue)"
+                                     [scrollable]="true" scrollHeight="flex">
+                                <ng-template #header>
+                                    <tr>
+                                        <th class="col-day">{{ i18n.t('workCalendarShift.dayOfWeek') }}</th>
+                                        <th class="col-shift">{{ i18n.t('workCalendarShift.shift') }}</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template #body let-row>
+                                    <tr class="row" [class.row--selected]="selectedShift()?.id === row.id"
+                                        (click)="selectShift(row)" (dblclick)="openEdit()">
+                                        <td class="col-day">{{ dayOfWeekLabel(row.dayOfWeek) || '—' }}</td>
+                                        <td class="col-shift">
+
+                                            <span class="cell-clamp" [title]="''">{{ shiftLabel(row.shiftId) || '—' }}</span>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template #emptymessage>
+                                    <tr>
+                                        <td colspan="2">
+                                            <p class="empty">
+                                                {{ selectedCalendar() ? i18n.t('workCalendarShift.empty') : i18n.t('workCalendar.emptyHint') }}
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </section>
+                </ng-template>
+
+                <ng-template #panel>
+                    <section class="panel">
+                        <div class="panel__head">
+                            <h2 class="panel__title">{{ i18n.t('workCalendarException.title') }}</h2>
+                            @if (selectedCalendar(); as t) {
+                            <span class="panel__scope">
+                                {{ i18n.t('workCalendarException.scopeOf', { name: t.calendarCode || '—' }) }}
+                            </span>
+                            <span class="panel__count">{{ workCalendarExceptions().length }}</span>
+                            }
+                        </div>
+
+
+                        <div class="table-scroll">
+                            <p-table #exceptionTable [value]="workCalendarExceptions()" [showGridlines]="true"
+                                     class="grid" [globalFilterFields]="filterFields.workCalendarException"
+                                     (onFilter)="onFiltered('workCalendarException', $event.filteredValue)"
+                                     [scrollable]="true" scrollHeight="flex">
+                                <ng-template #header>
+                                    <tr>
+                                        <th class="col-date">{{ i18n.t('workCalendarException.exceptionDate') }}</th>
+                                        <th class="col-name">{{ i18n.t('workCalendarException.exceptionName') }}</th>
+                                        <th class="col-type">{{ i18n.t('workCalendarException.exceptionType') }}</th>
+                                        <!-- <th class="col-working">{{ i18n.t('workCalendarException.isWorking') }}</th> -->
+                                        <th class="col-description">{{ i18n.t('workCalendarException.description') }}</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template #body let-row>
+                                    <tr class="row" [class.row--selected]="selectedException()?.id === row.id"
+                                        (click)="selectException(row)" (dblclick)="openEdit()">
+                                        <td class="col-date">{{ (row.exceptionDate | date) || '—' }}</td>
+                                        <td class="col-name">{{ row.exceptionName || '—' }}</td>
+                                        <td class="col-type">
+                                            @if (row.exceptionType) {
+                                            <p-tag [severity]="exceptionTypeSeverity(row.exceptionType)?.severity"
+                                                   [value]="exceptionTypeLabel(row.exceptionType)" [rounded]="true" />
+                                            } @else {
+                                            <span class="muted">—</span>
+                                            }
+
+                                            @if(row.isWorking){
+                                            <span class="badge"> | <p-tag [severity]="'secondary'" [value]="i18n.t('workCalendarException.isWorking')" [rounded]="true" /></span>
+                                            }
+                                        </td>
+                                        <!-- <td class="col-working">
+                                            <p-tag [severity]="row.isWorking ? 'success' : 'secondary'"
+                                                   [value]="row.isWorking ? i18n.t('common.yes') : i18n.t('common.no')"
+                                                   [rounded]="true" />
+                                        </td> -->
+                                        <td class="col-description">
+                                            <span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span>
+                                        </td>
+
+                                    </tr>
+                                </ng-template>
+                                <ng-template #emptymessage>
+                                    <tr>
+                                        <td colspan="5">
+                                            <p class="empty">
+                                                {{ selectedCalendar() ? i18n.t('workCalendarException.empty') : i18n.t('workCalendar.emptyHint') }}
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </section>
+                </ng-template>
+
+                <!-- <ng-template #panel >
+                    <section class="panel">
+                        <div class="panel__head">
+                            <h2 class="panel__title">{{ i18n.t('workCalendarAssignment.title') }}</h2>
+                            @if (selectedCalendar(); as t) {
+                            <span class="panel__scope">
+                                {{ i18n.t('workCalendarAssignment.scopeOf', { name: t.calendarCode || '—' }) }}
+                            </span>
+                            <span class="panel__count">{{ workCalendarAssignments().length }}</span>
+                            }
+                        </div>
+
+
+                        <div class="table-scroll">
+                            <p-table #assignmentTable [value]="workCalendarAssignments()" [showGridlines]="true"
+                                     class="grid" [globalFilterFields]="filterFields.workCalendarAssignment"
+                                     (onFilter)="onFiltered('workCalendarAssignment', $event.filteredValue)"
+                                     [scrollable]="true" scrollHeight="flex">
+                                <ng-template #header>
+                                    <tr>
+                                        <th class="col-type">{{ i18n.t('workCalendarAssignment.objectType') }}</th>
+                                        <th class="col-name">{{ i18n.t('workCalendarAssignment.object') }}</th>
+                                        <th class="col-date">{{ i18n.t('workCalendarAssignment.effectiveFrom') }}</th>
+                                        <th class="col-date">{{ i18n.t('workCalendarAssignment.effectiveTo') }}</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template #body let-row>
+                                    <tr class="row" [class.row--selected]="selectedAssignment()?.id === row.id"
+                                        (click)="selectAssignment(row)" (dblclick)="openEdit()">
+                                        <td class="col-type">{{ objectTypeLabel(row.objectType) || '—' }}</td>
+                                        <td class="col-name">{{ objectLabel(row.objectType, row.objectId) || '—' }}</td>
+                                        <td class="col-date">{{ (row.effectiveFrom | date) || '—' }}</td>
+                                        <td class="col-date">{{ (row.effectiveTo | date) || '—' }}</td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template #emptymessage>
+                                    <tr>
+                                        <td colspan="4">
+                                            <p class="empty">
+                                                {{ selectedCalendar() ? i18n.t('workCalendarAssignment.empty') : i18n.t('workCalendar.emptyHint') }}
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </section>
+                </ng-template> -->
+
+
+            </p-splitter>
+
+            <!-- <section class="panel">
+                <div class="panel__head">
+                    <h2 class="panel__title">{{ i18n.t('workCalendar.details') }}</h2>
+                    @if (selectedCalendar(); as cal) {
+                    <span class="panel__scope">
+                        {{ cal.calendarCode }} · {{ cal.calendarName }}
+                    </span>
+                    }
+                </div>
+
+                <p-tabs value="shifts" class="flex-1 flex flex-col min-h-0">
+                    <p-tablist>
+                        <p-tab value="shifts">
+                            {{ i18n.t('workCalendarShift.title') }} ({{ workCalendarShifts().length }})
+                        </p-tab>
+                        <p-tab value="exceptions">
+                            {{ i18n.t('workCalendarException.title') }} ({{ workCalendarExceptions().length }})
+                        </p-tab>
+                        <p-tab value="assignments">
+                            {{ i18n.t('workCalendarAssignment.title') }} ({{ workCalendarAssignments().length }})
+                        </p-tab>
+                    </p-tablist>
+
+                    <p-tabpanels class="flex-1 min-h-0 p-0">
+                        <p-tabpanel value="shifts" class="h-full">
+
+                        </p-tabpanel>
+
+                        <p-tabpanel value="exceptions" class="h-full">
+
+                        </p-tabpanel>
+
+                        <p-tabpanel value="assignments" class="h-full">
+
+                        </p-tabpanel>
+                    </p-tabpanels>
+                </p-tabs>
+            </section> -->
+        </ng-template>
+    </p-splitter>
+</div>
+
+<p-dialog [header]="dialogTitle()" [visible]="dialogOpen()" (visibleChange)="dialogOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false" [style]="{ width: '90vw', height: '90vh' }">
+
+    <div class="form">
+        @if (formError()) {
+        <div class="form__error">{{ formError() }}</div>
+        }
+
+        <div class="field-row">
+            <div class="field">
+                <label for="wc-calendarCode">
+                    {{ i18n.t('workCalendar.calendarCode') }}
+                    <span class="req">*</span>
+                </label>
+                <input pInputText id="wc-calendarCode" name="calendarCode" [(ngModel)]="form.calendarCode" autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="wc-calendarName">
+                    {{ i18n.t('workCalendar.calendarName') }}
+                    <span class="req">*</span>
+                </label>
+                <input pInputText id="wc-calendarName" name="calendarName" [(ngModel)]="form.calendarName" autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="wc-status">
+                    {{ i18n.t('workCalendar.status') }}
+                    <span class="req">*</span>
+                </label>
+                <p-select id="wc-status" [options]="statusOptions()" optionLabel="label" optionValue="value"
+                          [(ngModel)]="form.status" [filter]="true" filterBy="label" [showClear]="false"
+                          appendTo="body" class="w-full" [placeholder]="i18n.t('workCalendar.status.unset')" />
+            </div>
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label for="wc-calendarDate">{{ i18n.t('workCalendar.calendarDate') }}</label>
+                <input pInputText id="wc-calendarDate" type="date" name="calendarDate" [(ngModel)]="form.calendarDate" autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="wc-effectiveFrom">
+                    {{ i18n.t('workCalendar.effectiveFrom') }}
+                    <span class="req">*</span>
+                </label>
+                <input pInputText id="wc-effectiveFrom" type="date" name="effectiveFrom" [(ngModel)]="form.effectiveFrom" autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="wc-effectiveTo">{{ i18n.t('workCalendar.effectiveTo') }}</label>
+                <input pInputText id="wc-effectiveTo" type="date" name="effectiveTo" [(ngModel)]="form.effectiveTo" autocomplete="off" />
+            </div>
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label for="wc-description">{{ i18n.t('workCalendar.description') }}</label>
+                <textarea pInputTextarea id="wc-description" name="description" [(ngModel)]="form.description" autocomplete="off" [rows]="2"></textarea>
+            </div>
+        </div>
+        <section class="panel lines">
+            <p-tabs value="shifts" class="flex-1 flex flex-col min-h-0">
+                <p-tablist>
+                    <p-tab value="shifts">{{ i18n.t('workCalendarShift.title') }} ({{ shiftRows().length }})</p-tab>
+                    <p-tab value="exceptions">{{ i18n.t('workCalendarException.title') }} ({{ exceptionRows().length }})</p-tab>
+                    <!-- <p-tab value="assignments">{{ i18n.t('workCalendarAssignment.title') }} ({{ assignmentRows().length }})</p-tab> -->
+                </p-tablist>
+
+                <p-tabpanels class="flex-1 min-h-0 p-0">
+                    <p-tabpanel value="shifts" class="h-full">
+                        <section class="panel lines">
+                            <div class="panel__head">
+                                <h2 class="panel__title">{{ i18n.t('workCalendarShift.title') }}</h2>
+                                <span class="panel__scope">
+                                    {{ i18n.t('workCalendarShift.lineCount', { count: shiftRows().length || 0 }) }}
+                                </span>
+                                <button type="button" class="lines__add" (click)="addShiftRow()">
+                                    <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    <span>{{ i18n.t('workCalendarShift.addLine') }}</span>
+                                </button>
+                            </div>
+
+                            <div class="lines__scroll">
+                                <p-table [value]="shiftRows()" [showGridlines]="true" class="grid grid--edit"
+                                         [scrollable]="true" scrollHeight="flex">
+                                    <ng-template #header>
+                                        <tr>
+                                            <th class="col-idx">#</th>
+                                            <th class="col-shift">{{ i18n.t('workCalendarShift.shift') }}</th>
+                                            <!-- <th class="col-day">{{ i18n.t('workCalendarShift.dayOfWeek') }}</th> -->
+                                            @for (item of dayOfWeekOptions(); track $index) {
+                                            <th [class]="'col-day-'+item.value">{{ item.label }}</th>
+                                            }
+                                            <th class="col-act">{{ i18n.t('common.actions') }}</th>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template #body let-row let-i="rowIndex">
+                                        <tr class="row row--edit">
+                                            <td class="col-idx">{{ i + 1 }}</td>
+                                            <!-- <td class="col-day">
+                                            <p-select [options]="dayOfWeekOptions()" optionLabel="label" optionValue="value"
+                                                      class="w-full" [(ngModel)]="row.dayOfWeek" appendTo="body"
+                                                      [placeholder]="i18n.t('workCalendarShift.dayOfWeek.unset')" />
+                                        </td> -->
+                                            <td class="col-shift">
+                                                <p-select [options]="shiftOptions()" optionLabel="label" optionValue="value"
+                                                          class="w-full" [(ngModel)]="row.shiftId" [filter]="true" filterBy="label"
+                                                          appendTo="body" [placeholder]="i18n.t('workCalendarShift.shift.unset')">
+                                                    <ng-template #item let-option>
+                                                        <span style="white-space: pre-line">{{ option.label }}</span>
+                                                    </ng-template>
+                                                </p-select>
+                                            </td>
+                                            @for (item of dayOfWeekOptions(); track item.value) {
+                                            <td class="col-code">
+                                                <p-checkbox [name]="'dayOfWeek-' + i + '-' + item.value" [value]="item.value" [(ngModel)]="row.dayOfWeeks" />
+                                            </td>
+                                            }
+                                            <td class="col-act">
+                                                <button type="button" class="row-del"
+                                                        [title]="i18n.t('workCalendarShift.removeLine')"
+                                                        [attr.aria-label]="i18n.t('workCalendarShift.removeLine')"
+                                                        (click)="removeShiftRow(row)">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                                    </svg>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template #emptymessage>
+                                        <tr>
+                                            <td colSpan="10">
+                                                <p class="empty">{{ i18n.t('workCalendarShift.emptyLine') }}</p>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
+                        </section>
+                    </p-tabpanel>
+
+                    <p-tabpanel value="exceptions" class="h-full">
+                        <section class="panel lines">
+                            <div class="panel__head">
+                                <h2 class="panel__title">{{ i18n.t('workCalendarException.title') }}</h2>
+                                <span class="panel__scope">
+                                    {{ i18n.t('workCalendarException.lineCount', { count: exceptionRows().length || 0 }) }}
+                                </span>
+                                <button type="button" class="lines__add" (click)="addExceptionRow()">
+                                    <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    <span>{{ i18n.t('workCalendarException.addLine') }}</span>
+                                </button>
+                            </div>
+
+                            <div class="lines__scroll">
+                                <p-table [value]="exceptionRows()" [showGridlines]="true" class="grid grid--edit"
+                                         [scrollable]="true" scrollHeight="flex">
+                                    <ng-template #header>
+                                        <tr>
+                                            <th class="col-idx">#</th>
+                                            <th class="col-date">{{ i18n.t('workCalendarException.exceptionDate') }}</th>
+                                            <th class="col-name">{{ i18n.t('workCalendarException.exceptionName') }}</th>
+                                            <th class="col-type" colspan="2">{{ i18n.t('workCalendarException.exceptionType') }}</th>
+                                            <!-- <th class="col-working">{{ i18n.t('workCalendarException.isWorking') }}</th> -->
+                                            <th class="col-description">{{ i18n.t('workCalendarException.description') }}</th>
+                                            <th class="col-act">{{ i18n.t('common.actions') }}</th>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template #body let-row let-i="rowIndex">
+                                        <tr class="row row--edit">
+                                            <td class="col-idx">{{ i + 1 }}</td>
+                                            <td class="col-date">
+                                                <input pInputText class="cell-input w-full" type="date" name="exceptionDate"
+                                                       [(ngModel)]="row.exceptionDate" autocomplete="off" />
+                                            </td>
+                                            <td class="col-name">
+                                                <input pInputText class="cell-input w-full" name="exceptionName"
+                                                       [(ngModel)]="row.exceptionName" autocomplete="off" />
+                                            </td>
+                                            <td class="col-type">
+                                                <p-select [options]="exceptionTypeOptions()" optionLabel="label" optionValue="value"
+                                                          class="w-full" [(ngModel)]="row.exceptionType" appendTo="body"
+                                                          [placeholder]="i18n.t('workCalendarException.exceptionType.unset')" />
+                                            </td>
+                                            <td class="col-working">
+                                                <!-- <p-toggleswitch [(ngModel)]="row.isWorking" /> -->
+                                                <div class="field field--inline">
+                                                    <p-toggleswitch inputId="c-isWorking" [(ngModel)]="row.isWorking" />
+                                                    <label for="c-isWorking">{{ i18n.t('workCalendarException.isWorking') }}</label>
+                                                </div>
+                                            </td>
+                                            <td class="col-description">
+                                                <textarea pInputTextarea name="exceptionDescription" class="w-full"
+                                                          [(ngModel)]="row.description" autocomplete="off" [rows]="1"></textarea>
+                                            </td>
+                                            <td class="col-act">
+                                                <button type="button" class="row-del"
+                                                        [title]="i18n.t('workCalendarException.removeLine')"
+                                                        [attr.aria-label]="i18n.t('workCalendarException.removeLine')"
+                                                        (click)="removeExceptionRow(row)">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                                    </svg>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template #emptymessage>
+                                        <tr>
+                                            <td colspan="7">
+                                                <p class="empty">{{ i18n.t('workCalendarException.emptyLine') }}</p>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
+                        </section>
+                    </p-tabpanel>
+
+                    <!-- <p-tabpanel value="assignments" class="h-full">
+                        <section class="panel lines">
+                            <div class="panel__head">
+                                <h2 class="panel__title">{{ i18n.t('workCalendarAssignment.title') }}</h2>
+                                <span class="panel__scope">
+                                    {{ i18n.t('workCalendarAssignment.lineCount', { count: assignmentRows().length || 0 }) }}
+                                </span>
+                                <button type="button" class="lines__add" (click)="addAssignmentRow()">
+                                    <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    <span>{{ i18n.t('workCalendarAssignment.addLine') }}</span>
+                                </button>
+                            </div>
+
+                            <div class="lines__scroll">
+                                <p-table [value]="assignmentRows()" [showGridlines]="true" class="grid grid--edit"
+                                         [scrollable]="true" scrollHeight="flex">
+                                    <ng-template #header>
+                                        <tr>
+                                            <th class="col-idx">#</th>
+                                            <th class="col-type">{{ i18n.t('workCalendarAssignment.objectType') }}</th>
+                                            <th class="col-name">{{ i18n.t('workCalendarAssignment.object') }}</th>
+                                            <th class="col-date">{{ i18n.t('workCalendarAssignment.effectiveFrom') }}</th>
+                                            <th class="col-date">{{ i18n.t('workCalendarAssignment.effectiveTo') }}</th>
+                                            <th class="col-act">{{ i18n.t('common.actions') }}</th>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template #body let-row let-i="rowIndex">
+                                        <tr class="row row--edit">
+                                            <td class="col-idx">{{ i + 1 }}</td>
+                                            <td class="col-type">
+                                                <p-select [options]="objectTypeOptions()" optionLabel="label" optionValue="value"
+                                                          class="w-full" [(ngModel)]="row.objectType"
+                                                          (ngModelChange)="onObjectTypeChange($event, row)"
+                                                          appendTo="body"
+                                                          [placeholder]="i18n.t('workCalendarAssignment.objectType.unset')" />
+                                            </td>
+                                            <td class="col-name">
+                                                <p-select [options]="objectOptionsFor(row.objectType)" optionLabel="label" optionValue="value"
+                                                          class="w-full" [(ngModel)]="row.objectId" [filter]="true" filterBy="label"
+                                                          appendTo="body"
+                                                          [placeholder]="i18n.t('workCalendarAssignment.object.unset')" />
+                                            </td>
+                                            <td class="col-date">
+                                                <input pInputText class="cell-input w-full" type="date" name="assignmentEffectiveFrom"
+                                                       [(ngModel)]="row.effectiveFrom" autocomplete="off" />
+                                            </td>
+                                            <td class="col-date">
+                                                <input pInputText class="cell-input w-full" type="date" name="assignmentEffectiveTo"
+                                                       [(ngModel)]="row.effectiveTo" autocomplete="off" />
+                                            </td>
+                                            <td class="col-act">
+                                                <button type="button" class="row-del"
+                                                        [title]="i18n.t('workCalendarAssignment.removeLine')"
+                                                        [attr.aria-label]="i18n.t('workCalendarAssignment.removeLine')"
+                                                        (click)="removeAssignmentRow(row)">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                                    </svg>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template #emptymessage>
+                                        <tr>
+                                            <td colspan="6">
+                                                <p class="empty">{{ i18n.t('workCalendarAssignment.emptyLine') }}</p>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
+                        </section>
+                    </p-tabpanel> -->
+                </p-tabpanels>
+            </p-tabs>
+        </section>
+
+    </div>
+
+    <ng-template #footer>
+        <button pButton type="button" severity="secondary" text [disabled]="saving()" (click)="dialogOpen.set(false)">
+            <span pButtonLabel>{{ i18n.t('common.cancel') }}</span>
+        </button>
+        <button pButton type="button" [disabled]="saving()" (click)="save()">
+            <span pButtonLabel>{{ saving() ? i18n.t('common.saving') : i18n.t('common.save') }}</span>
+        </button>
+    </ng-template>
+</p-dialog>
+
+<p-confirmDialog />
+<p-toast position="top-right" />

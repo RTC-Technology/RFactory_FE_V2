@@ -936,6 +936,23 @@ export const routes: Routes = [
 				},
 			},
 
+			//work-calendar
+			{
+				path: 'work-calendar',
+				loadComponent: () =>
+					import('./pages/work-calendar/work-calendar.component').then(m => m.WorkCalendarComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.workCalendar.view,
+						PERMISSIONS.workCalendarShift.view,
+						PERMISSIONS.workCalendarException.view,
+						PERMISSIONS.workCalendarAssignment.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+
 			{
 				path: 'gantt-demo',
 				loadComponent: () => import('./pages/gantt-demo/gantt-demo.component').then(m => m.GanttDemoComponent),
