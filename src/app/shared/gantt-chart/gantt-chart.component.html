@@ -1,0 +1,434 @@
+@let cfg = resolvedConfig();
+
+<div class="gantt-shell">
+	<!-- Toolbar -->
+	@if (cfg.showToolbar) {
+	<div class="gantt-toolbar">
+		<div class="gantt-toolbar__left">
+			@if (cfg.showSearch) {
+			<div class="gantt-search">
+				<i class="pi pi-search"></i>
+				<input
+					   type="text"
+					   [ngModel]="searchQuery()"
+					   (ngModelChange)="searchQuery.set($event)"
+					   [placeholder]="cfg.labels.searchPlaceholder" />
+				@if (searchQuery()) {
+				<button
+						type="button"
+						class="gantt-search__clear"
+						(click)="searchQuery.set('')"
+						[title]="i18n.t('gantt.clearSearch')">
+					<i class="pi pi-times"></i>
+				</button>
+				}
+			</div>
+			}
+
+			@if (cfg.showStatusFilter) {
+			<div class="gantt-status-pills">
+				@for (opt of statusOptions(); track opt.value) {
+				<button
+						type="button"
+						class="gantt-pill"
+						[class.is-active]="statusFilter() === opt.value"
+						(click)="statusFilter.set(opt.value)">
+					{{ opt.label }}
+				</button>
+				}
+			</div>
+			}
+		</div>
+
+		<div class="gantt-toolbar__right">
+			<div class="gantt-btn-group">
+				<button
+						type="button"
+						class="gantt-icon-btn"
+						(click)="expandAll()"
+						[pTooltip]="i18n.t('gantt.expandAll')"
+						tooltipPosition="bottom">
+					<i class="pi pi-angle-double-down"></i>
+				</button>
+				<button
+						type="button"
+						class="gantt-icon-btn"
+						(click)="collapseAll()"
+						[pTooltip]="i18n.t('gantt.collapseAll')"
+						tooltipPosition="bottom">
+					<i class="pi pi-angle-double-up"></i>
+				</button>
+			</div>
+
+			@if (cfg.showTodayLine) {
+			<button
+					type="button"
+					class="gantt-today-btn"
+					(click)="scrollToToday()"
+					[disabled]="todayLeftPx() === null">
+				<i class="pi pi-calendar"></i>
+				<span>{{ cfg.labels.todayButton }}</span>
+			</button>
+			}
+
+			<div class="gantt-view-switch">
+				@for (m of viewModeOptions(); track m.value) {
+				<button
+						type="button"
+						class="gantt-view-btn"
+						[class.is-active]="viewMode() === m.value"
+						(click)="setViewMode(m.value)">
+					{{ m.label }}
+				</button>
+				}
+			</div>
+		</div>
+	</div>
+	}
+
+	<!-- Main Scrollable Gantt Viewport -->
+	<div
+		 class="gantt-viewport"
+		 #timelineScroll
+		 [style.maxHeight.px]="cfg.maxHeight">
+		<div
+			 class="gantt-canvas"
+			 [style.minWidth.px]="cfg.sidebarWidth + timelineData().totalWidthPx">
+			<!-- Sticky Header Row -->
+			<div class="gantt-header" [style.height.px]="cfg.headerHeight">
+				<div
+					 class="gantt-header__left"
+					 [style.width.px]="cfg.sidebarWidth"
+					 [style.minWidth.px]="cfg.sidebarWidth">
+					<span class="gantt-header__title">{{ cfg.labels.leftHeaderTitle }}</span>
+					<span class="gantt-header__meta">{{ cfg.labels.leftHeaderMeta }}</span>
+				</div>
+
+				<div
+					 class="gantt-header__right"
+					 [style.width.px]="timelineData().totalWidthPx">
+					<div class="gantt-top-groups">
+						@for (grp of timelineData().topGroups; track grp.key) {
+						<div class="gantt-top-group" [style.width.px]="grp.widthPx">
+							{{ grp.label }}
+						</div>
+						}
+					</div>
+					<div class="gantt-sub-cols">
+						@for (col of timelineData().columns; track col.key) {
+						<div
+							 class="gantt-sub-col"
+							 [style.width.px]="col.widthPx"
+							 [class.is-weekend]="col.isWeekend"
+							 [class.is-today]="col.isToday">
+							<span class="gantt-sub-col__main">{{ col.label }}</span>
+							@if (col.subLabel) {
+							<span class="gantt-sub-col__sub">{{ col.subLabel }}</span>
+							}
+						</div>
+						}
+					</div>
+				</div>
+			</div>
+
+			<!-- Rows Area -->
+			<div class="gantt-body">
+				@if (renderedRows().length === 0) {
+				<div class="gantt-empty">
+					<i class="pi pi-inbox"></i>
+					<p>{{ cfg.labels.emptyMessage }}</p>
+				</div>
+				} @else {
+				<!-- Left Sticky Column -->
+				<div
+					 class="gantt-left-col"
+					 [style.width.px]="cfg.sidebarWidth"
+					 [style.minWidth.px]="cfg.sidebarWidth">
+					@for (row of renderedRows(); track row.key) {
+					@if (row.type === 'group' && row.group) {
+					<div
+						 class="gantt-row-left gantt-row-left--group"
+						 [style.height.px]="cfg.rowHeight"
+						 (click)="toggleGroup(row.group.id)">
+						<button type="button" class="gantt-chevron">
+							<i
+							   class="pi"
+							   [class.pi-chevron-right]="isGroupCollapsed(row.group.id)"
+							   [class.pi-chevron-down]="!isGroupCollapsed(row.group.id)"></i>
+						</button>
+						<div class="gantt-row-left__info">
+							<span class="gantt-row-left__title">{{ row.group.title }}</span>
+							@if (row.group.subtitle) {
+							<span class="gantt-row-left__sub">{{ row.group.subtitle }}</span>
+							}
+						</div>
+						<span class="gantt-row-left__badge">{{ row.groupTaskCount }}</span>
+					</div>
+					} @else if (row.task) {
+					<div
+						 class="gantt-row-left gantt-row-left--task"
+						 [style.height.px]="cfg.rowHeight"
+						 [class.is-selected]="selectedTaskId() === row.task.id"
+						 [class.is-reorder-source]="reorderSourceId() === row.task.id"
+						 [class.is-reorder-target]="reorderTargetId() === row.task.id"
+						 [attr.draggable]="cfg.editable && editingTaskId() !== row.task.id ? true : null"
+						 (dragstart)="onReorderDragStart($event, row.task)"
+						 (dragover)="onReorderDragOver($event, row.task)"
+						 (dragleave)="onReorderDragLeave(row.task)"
+						 (drop)="onReorderDrop($event, row.task)"
+						 (dragend)="onReorderDragEnd()"
+						 (click)="onTaskClick(row.task)"
+						 (dblclick)="onTaskDblClick(row.task)">
+						@if (editingTaskId() === row.task.id) {
+						<div class="gantt-inline-edit" (click)="$event.stopPropagation()">
+							<input
+								type="text"
+								class="gantt-inline-edit__title"
+								[ngModel]="editTitle()"
+								(ngModelChange)="editTitle.set($event)"
+								(keydown)="onEditKeydown($event, row.task)"
+								autofocus />
+							<input
+								type="number"
+								class="gantt-inline-edit__progress"
+								min="0"
+								max="100"
+								[ngModel]="editProgress()"
+								(ngModelChange)="editProgress.set($event)"
+								(keydown)="onEditKeydown($event, row.task)" />
+							<button
+								type="button"
+								class="gantt-inline-btn gantt-inline-btn--save"
+								(click)="saveInlineEdit(row.task, $event)">
+								<i class="pi pi-check"></i>
+							</button>
+							<button
+								type="button"
+								class="gantt-inline-btn"
+								(click)="cancelInlineEdit($event)">
+								<i class="pi pi-times"></i>
+							</button>
+						</div>
+						} @else if (taskRowTemplate(); as customRowTpl) {
+						<ng-container
+									  [ngTemplateOutlet]="customRowTpl"
+									  [ngTemplateOutletContext]="{ $implicit: row.task }" />
+						} @else {
+						@if (cfg.editable) {
+						<span class="gantt-drag-grip" title="Drag to swap">
+							<i class="pi pi-bars"></i>
+						</span>
+						}
+						<span
+							  class="gantt-status-dot"
+							  [style.background]="row.barColor"></span>
+						<div class="gantt-row-left__info">
+							<span class="gantt-row-left__title" [title]="row.task.title">
+								@if (row.task.code) {
+								<span class="gantt-code">{{ row.task.code }}</span>
+								}
+								{{ row.task.title }}
+							</span>
+							@if (row.task.assignee) {
+							<span class="gantt-row-left__sub">{{ row.task.assignee }}</span>
+							}
+						</div>
+						@if (cfg.editable) {
+						<button
+							type="button"
+							class="gantt-row-edit-btn"
+							(click)="startInlineEdit(row.task, $event)">
+							<i class="pi pi-pencil"></i>
+						</button>
+						}
+						<span class="gantt-row-left__progress">{{ row.task.progress }}%</span>
+						}
+					</div>
+					}
+					}
+				</div>
+
+				<!-- Right Timeline Grid & Bars -->
+				<div
+					 class="gantt-right-grid"
+					 [style.width.px]="timelineData().totalWidthPx"
+					 [style.height.px]="renderedRows().length * cfg.rowHeight">
+					<!-- Vertical Grid Columns -->
+					<div class="gantt-grid-columns">
+						@for (col of timelineData().columns; track col.key) {
+						<div
+							 class="gantt-grid-col"
+							 [style.width.px]="col.widthPx"
+							 [class.is-weekend]="col.isWeekend"
+							 [class.is-today]="col.isToday"></div>
+						}
+					</div>
+
+					<!-- Today Marker -->
+					@if (todayLeftPx() !== null) {
+					<div class="gantt-today-line" [style.left.px]="todayLeftPx()">
+						<span class="gantt-today-tag">{{ cfg.labels.todayTag }}</span>
+					</div>
+					}
+
+					<!-- Dependency SVG Layer -->
+					@if (cfg.showDependencies) {
+					<svg
+						 class="gantt-deps-svg"
+						 [attr.width]="timelineData().totalWidthPx"
+						 [attr.height]="renderedRows().length * cfg.rowHeight">
+						<defs>
+							<marker
+									id="gantt-arrow"
+									markerWidth="6"
+									markerHeight="6"
+									refX="5"
+									refY="3"
+									orient="auto">
+								<path d="M0,0 L6,3 L0,6 Z" fill="var(--gantt-text-muted, var(--text-muted, #9ca3af))" />
+							</marker>
+							<marker
+									id="gantt-arrow-delayed"
+									markerWidth="6"
+									markerHeight="6"
+									refX="5"
+									refY="3"
+									orient="auto">
+								<path d="M0,0 L6,3 L0,6 Z" [attr.fill]="cfg.statusColors.delayed" />
+							</marker>
+						</defs>
+						@for (line of dependencyLines(); track line.id) {
+						<path
+							  [attr.d]="line.path"
+							  fill="none"
+							  [attr.stroke]="line.isDelayed ? cfg.statusColors.delayed : 'var(--gantt-text-muted, var(--text-muted, #9ca3af))'"
+							  stroke-width="1.4"
+							  stroke-opacity="0.65"
+							  [attr.marker-end]="line.isDelayed ? 'url(#gantt-arrow-delayed)' : 'url(#gantt-arrow)'" />
+						}
+					</svg>
+					}
+
+					<!-- Horizontal Rows & Task Bars -->
+					@for (row of renderedRows(); track row.key) {
+					<div
+						 class="gantt-grid-row"
+						 [class.is-group]="row.type === 'group'"
+						 [class.is-drop-target]="
+							row.type === 'group' &&
+							row.group &&
+							dragState()?.hasMoved &&
+							dragState()?.previewGroupId === row.group.id &&
+							dragState()?.task?.groupId !== row.group.id
+						 "
+						 [style.height.px]="cfg.rowHeight"
+						 [style.top.px]="row.rowIndex * cfg.rowHeight">
+						@if (row.type === 'group' && row.barWidthPx > 0) {
+						<div
+							 class="gantt-group-bar"
+							 [style.left.px]="row.barLeftPx"
+							 [style.width.px]="row.barWidthPx">
+							<div
+								 class="gantt-group-bar__fill"
+								 [style.width.%]="row.groupProgress ?? 0"></div>
+						</div>
+						} @else if (row.type === 'task' && row.task) {
+						@if (row.task.isMilestone) {
+						<div
+							 class="gantt-milestone"
+							 [class.is-selected]="selectedTaskId() === row.task.id"
+							 [class.is-editable]="cfg.editable"
+							 [class.is-dragging]="isTaskDragging(row.task.id)"
+							 [style.left.px]="row.barLeftPx"
+							 [style.background]="row.barColor"
+							 [pTooltip]="isTaskDragging(row.task.id) ? '' : getTaskTooltip(row.task)"
+							 tooltipPosition="top"
+							 (pointerdown)="startDrag($event, row.task, 'move', row.rowIndex)"
+							 (click)="onTaskClick(row.task)"
+							 (dblclick)="onTaskDblClick(row.task)"></div>
+						<span
+							  class="gantt-milestone-label"
+							  [style.left.px]="row.barLeftPx + 24">
+							{{ row.task.title }}
+						</span>
+						} @else {
+						<div
+							 class="gantt-task-bar"
+							 [class.is-selected]="selectedTaskId() === row.task.id"
+							 [class.is-delayed]="row.task.status === 'delayed'"
+							 [class.is-editable]="cfg.editable"
+							 [class.is-dragging]="isTaskDragging(row.task.id)"
+							 [style.left.px]="row.barLeftPx"
+							 [style.width.px]="row.barWidthPx"
+							 [style.--bar-color]="row.barColor"
+							 [pTooltip]="isTaskDragging(row.task.id) ? '' : getTaskTooltip(row.task)"
+							 tooltipPosition="top"
+							 (pointerdown)="startDrag($event, row.task, 'move', row.rowIndex)"
+							 (click)="onTaskClick(row.task)"
+							 (dblclick)="onTaskDblClick(row.task)">
+							@if (cfg.editable) {
+							<span
+								  class="gantt-resize-handle gantt-resize-handle--left"
+								  (pointerdown)="startDrag($event, row.task, 'resize-start', row.rowIndex)"></span>
+							}
+							<div
+								 class="gantt-task-bar__progress"
+								 [style.width.%]="row.task.progress"></div>
+							@if (taskBarTemplate(); as customBarTpl) {
+							<ng-container
+										  [ngTemplateOutlet]="customBarTpl"
+										  [ngTemplateOutletContext]="{ $implicit: row.task }" />
+							} @else {
+							<span class="gantt-task-bar__label">
+								{{ row.task.title }} ({{ row.task.progress }}%)
+							</span>
+							}
+							@if (cfg.editable) {
+							<span
+								  class="gantt-resize-handle gantt-resize-handle--right"
+								  (pointerdown)="startDrag($event, row.task, 'resize-end', row.rowIndex)"></span>
+							}
+						</div>
+						}
+						@if (isTaskDragging(row.task.id)) {
+						<div
+							 class="gantt-drag-badge"
+							 [style.left.px]="row.barLeftPx">
+							{{ row.task.startDate }} → {{ row.task.endDate }}
+						</div>
+						}
+						}
+					</div>
+					}
+				</div>
+				}
+			</div>
+		</div>
+	</div>
+
+	<!-- Legend Footer -->
+	@if (cfg.showLegend) {
+	<div class="gantt-legend">
+		<div class="gantt-legend__item">
+			<span class="gantt-legend__dot" [style.background]="cfg.statusColors.in_progress"></span>
+			<span>{{ cfg.labels.statuses.in_progress }}</span>
+		</div>
+		<div class="gantt-legend__item">
+			<span class="gantt-legend__dot" [style.background]="cfg.statusColors.completed"></span>
+			<span>{{ cfg.labels.statuses.completed }}</span>
+		</div>
+		<div class="gantt-legend__item">
+			<span class="gantt-legend__dot" [style.background]="cfg.statusColors.planned"></span>
+			<span>{{ cfg.labels.statuses.planned }}</span>
+		</div>
+		<div class="gantt-legend__item">
+			<span class="gantt-legend__dot" [style.background]="cfg.statusColors.delayed"></span>
+			<span>{{ cfg.labels.statuses.delayed }}</span>
+		</div>
+		<div class="gantt-legend__item">
+			<span class="gantt-legend__diamond"></span>
+			<span>{{ cfg.labels.milestoneLegend }}</span>
+		</div>
+	</div>
+	}
+</div>

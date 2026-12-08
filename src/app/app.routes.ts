@@ -937,6 +937,10 @@ export const routes: Routes = [
 			},
 
 			{
+				path: 'gantt-demo',
+				loadComponent: () => import('./pages/gantt-demo/gantt-demo.component').then(m => m.GanttDemoComponent),
+			},
+			{
 				path: 'forbidden',
 				loadComponent: () => import('./pages/forbidden/forbidden.component').then(m => m.ForbiddenComponent),
 			},

@@ -110,9 +110,9 @@
 								<td class="col-receiptDate">{{ row.receiptDate ? (row.receiptDate | date ):'—'}}</td>
 								<td class="col-status">{{ statusLabel(row.status) || '—' }}</td>
 								<td class="col-remark">{{ row.remark || '—' }}</td>
-								<td class="col-approvedBy">{{ row.approvedBy || '—' }}</td>
+								<td class="col-approvedBy">{{ userLabel(row.approvedBy) || '—' }}</td>
 								<td class="col-approvedDate">{{ row.approvedDate ? (row.approvedDate | date) : '—' }} </td>
-								<td class="col-postedBy">{{ row.postedBy || '—' }}</td>
+								<td class="col-postedBy">{{ userLabel(row.postedBy) || '—' }}</td>
 								<td class="col-postedDate">{{ row.postedDate ? (row.postedDate | date) : '—' }}</td>
 								<td class="col-receiptType">{{ typeLabel(row.receiptType) || '—' }}</td>
 							</tr>
