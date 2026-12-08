@@ -188,8 +188,11 @@
 								<td class="col-serialNo">{{ row.serialNo || '—' }}</td>
 
 
+								<!-- "Số lượng nhận" chỉ là bản sao của "Số lượng", nên cột này hiển thị đúng con
+									 số đã vào kho, kể cả với phiếu cũ lưu lệch. -->
+
 								<td class="col-receivedQty">
-									{{ row.quantity != null ? (row.receivedQty | number:'1.0-2') : '—' }}
+									{{ row.quantity != null ? (row.quantity | number:'1.0-2') : '—' }}
 								</td>
 								<!-- <td class="col-unitPrice">{{ row.unitPrice ?? '—' }}</td> -->
 								<td class="col-unitPrice">

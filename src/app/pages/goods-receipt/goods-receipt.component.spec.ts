@@ -56,6 +56,7 @@ describe('GoodsReceiptComponent (phiếu nhập kho thành phẩm từ KTCL)', (
     ...emptyCrud(),
     buildFromQc: jasmine.createSpy('buildFromQc').and.returnValue(of(prefill)),
     create: jasmine.createSpy('create').and.returnValue(of({ id: 1 })),
+    update: jasmine.createSpy('update').and.returnValue(of({ id: 1 })),
   };
 
   const mockExecutionApi = {
@@ -83,6 +84,7 @@ describe('GoodsReceiptComponent (phiếu nhập kho thành phẩm từ KTCL)', (
   beforeEach(async () => {
     mockReceiptApi.buildFromQc.calls.reset();
     mockReceiptApi.create.calls.reset();
+    mockReceiptApi.update.calls.reset();
     mockSettingApi.getActiveQcWarehouseSettings.calls.reset();
     mockSettingApi.getActiveQcWarehouseSettings.and.returnValue(of(qcGateOn));
 
@@ -188,6 +190,36 @@ describe('GoodsReceiptComponent (phiếu nhập kho thành phẩm từ KTCL)', (
     expect(body.receiptType).toBe(2);
     expect(body.referenceType).toBe('ProductionOrder');
     expect(body.referenceId).toBe(22);
+  });
+
+  /**
+   * Phiếu thành phẩm do bản FE cũ lập trỏ vào Phiếu kiểm tra (`ReferenceType = 'InspectionExecution'`
+   * và `ReferenceId` là id Phiếu kiểm tra). Sửa lại chính phiếu đó mà đổi nhãn sang 'ProductionOrder'
+   * sẽ biến id Phiếu kiểm tra thành id Lệnh sản xuất, và cổng KTCL đối chiếu sang một lệnh khác.
+   */
+  it('should keep the legacy inspection reference when saving a stored production receipt', () => {
+    component.openCreate();
+    component.form.receiptType = 2;
+    component.form.referenceType = 'InspectionExecution';
+    component.form.referenceId = 99;
+    component.form.warehouseId = 3;
+
+    const row = component.detailRows()[0];
+    row.productId = 11;
+    row.unitId = 5;
+    row.locationId = 7;
+    row.serialNo = 'SN-1';
+    row.quantity = 10;
+    row.receivedQty = 10;
+
+    // id khác null: đang sửa phiếu đã lưu, không phải lập phiếu mới.
+    component.editingId.set(5);
+    component.save();
+
+    expect(mockReceiptApi.update).toHaveBeenCalled();
+    const body = mockReceiptApi.update.calls.mostRecent().args[1];
+    expect(body.referenceType).toBe('InspectionExecution');
+    expect(body.referenceId).toBe(99);
   });
 
   it('should pin the reference type when the receipt type is switched to production', () => {

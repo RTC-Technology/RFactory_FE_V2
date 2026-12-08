@@ -872,7 +872,7 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 			// A production receipt always references the production order, whatever was typed in
 			// the free-text field: the QC gate reads ReferenceId as ProductionOrder.Id. Writing
 			// 'InspectionExecution' here used to make the server look up a non-existent order.
-			referenceType: this.form.receiptType === 2
+			referenceType: this.form.receiptType === 2 && !this._keepsLegacyReference(id)
 				? 'ProductionOrder'
 				: this.form.referenceType?.trim() || null,
 			referenceId: this.form.referenceId,
@@ -904,6 +904,18 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 			})),
 		};
 		return id ? this.goodsReceiptApi.update(id, body) : this.goodsReceiptApi.create(body);
+	}
+
+	/**
+	 * Phiếu thành phẩm do bản FE cũ lập ghi `ReferenceType = 'InspectionExecution'` với
+	 * `ReferenceId` là Phiếu kiểm tra. Khi sửa chính phiếu đó, `ReferenceId` vẫn là id Phiếu kiểm tra,
+	 * nên đổi nhãn sang `'ProductionOrder'` sẽ biến nó thành id Lệnh sản xuất và cổng KTCL đối chiếu
+	 * sang một lệnh khác. Giữ nguyên nhãn cũ — máy chủ quy đổi được cả hai kiểu.
+	 * Phiếu mới (id = null) thì luôn ghi `'ProductionOrder'`.
+	 */
+	private _keepsLegacyReference(id: number | null): boolean {
+		return id != null
+			&& this.form.referenceType?.trim().toLowerCase() === 'inspectionexecution';
 	}
 
 	private _approveReceipt(id: number | null, isApprove: boolean): Observable<GoodsReceiptDto> {
