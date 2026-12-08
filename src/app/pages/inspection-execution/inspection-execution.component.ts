@@ -86,7 +86,6 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 
 	private readonly productApi = inject(ProductApiService);
 	private readonly unitApi = inject(UnitApiService);
-	private readonly authService = inject(AuthService);
 	private readonly employeeApi = inject(EmployeeApiService);
 	private readonly defectApi = inject(DefectApiService);
 
@@ -96,7 +95,6 @@ export class InspectionExecutionComponent extends PermissionAwarePage implements
 	readonly split = inject(SplitStateService);
 	readonly loading = computed(() => false);
 	readonly exporting = signal(false);
-	readonly currentUser = computed(() => this.authService.currentUser());
 	readonly resultOf = inspectionResultOf;
 
 	// ─── Lookups ────────────────────────────────────────────────────────────────

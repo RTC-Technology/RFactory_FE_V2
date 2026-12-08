@@ -64,8 +64,6 @@
     </div>
 </ng-template>
 
-
-
 <div class="page">
     <p-splitter class="workspace__right" layout="vertical" [panelSizes]="split.sizes('product:split-y', [42,58])"
                 [minSizes]="[20, 20]" [gutterSize]="6" (onResizeEnd)="split.save('product:split-y', $event.sizes)">
@@ -80,9 +78,10 @@
                               *ngTemplateOutlet="toolbar; context: { kind: 'goodsIssue', perms: perms.goodsIssue, canAdd: true, hasSelection: !!selectedIssue(), showReload: true }" />
 
                 <div class="table-scroll">
-                    <p-table #issueTable [value]="issue()" [showGridlines]="true" class="grid"
-                             [globalFilterFields]="filterFields.goodsIssue"
-                             (onFilter)="onFiltered('goodsIssue', $event.filteredValue)">
+                    <p-table #poTable [value]="issue()" [showGridlines]="true" dataKey="id"
+                             class="grid" [globalFilterFields]="filterFields.goodsIssue"
+                             (onFilter)="onFiltered('goodsIssue', $event.filteredValue)"
+                             [scrollable]="true" scrollHeight="flex">
                         <ng-template #header>
                             <tr>
                                 <th class="col-issueNo">{{ i18n.t('goodsIssue.issueNo') }}</th>
@@ -98,6 +97,16 @@
                                 <th class="col-approvedDate">{{ i18n.t('goodsIssue.approvedDate') }}</th>
                                 <th class="col-postedBy">{{ i18n.t('goodsIssue.postedBy') }}</th>
                                 <th class="col-postedDate">{{ i18n.t('goodsIssue.postedDate') }}</th>
+                                <th class="col-requestDate">{{ i18n.t('goodsIssue.requestDate') }}</th>
+                                <th class="col-requiredDate">{{ i18n.t('goodsIssue.requiredDate') }}</th>
+                                <th class="col-requestBy">{{ i18n.t('goodsIssue.requestBy') }}</th>
+                                <th class="col-factoryId">{{ i18n.t('goodsIssue.factory') }}</th>
+                                <th class="col-calculationGroupId">{{ i18n.t('goodsIssue.calculationGroup') }}</th>
+                                <th class="col-productionPlanId">{{ i18n.t('goodsIssue.productionPlan') }}</th>
+                                <th class="col-productionOrderId">{{ i18n.t('goodsIssue.productionOrder') }}</th>
+                                <th class="col-rejectedBy">{{ i18n.t('goodsIssue.rejectedBy') }}</th>
+                                <th class="col-rejectedDate">{{ i18n.t('goodsIssue.rejectedDate') }}</th>
+                                <th class="col-rejectedReason">{{ i18n.t('goodsIssue.rejectedReason') }}</th>
                             </tr>
                         </ng-template>
                         <ng-template #body let-row>
@@ -105,7 +114,7 @@
                                 (click)="selectIssue(row)" (dblclick)="openEdit()">
                                 <td class="col-issueNo">
                                     <div>{{row.issueNo || '—' }}</div>
-                                    @if(row.isExportByCustomer){a
+                                    @if(row.isExportByCustomer){
                                     <p-tag [severity]="'success'" [value]="i18n.t('goodsIssueDetail.exportByCustomer')" [rounded]="true" />
                                     }
                                 </td>
@@ -117,16 +126,26 @@
                                 <td class="col-issueDate">{{ row.issueDate ? (row.issueDate | date) :'—' }}</td>
                                 <td class="col-status">{{ statusLabel(row.status) || '—' }}</td>
                                 <td class="col-remark">{{ row.remark || '—' }}</td>
-                                <td class="col-approvedBy">{{ row.approvedBy || '—' }}</td>
+                                <td class="col-approvedBy">{{ userLabel(row.approvedBy) || '—' }}</td>
                                 <td class="col-approvedDate">{{ row.approvedDate ? (row.approvedDate | date) : '—' }}
                                 </td>
                                 <td class="col-postedBy">{{ row.postedBy || '—' }}</td>
                                 <td class="col-postedDate">{{ row.postedDate ? (row.postedDate | date):'—' }}</td>
+                                <td class="col-requestDate">{{ row.requestDate ? (row.requestDate | date) : '—' }}</td>
+                                <td class="col-requiredDate">{{ row.requiredDate ? (row.requiredDate | date) : '—' }}</td>
+                                <td class="col-requestBy">{{ employeeLabel(row.requestBy) || '—' }}</td>
+                                <td class="col-factoryId">{{ factoryLabel(row.factoryId) || '—' }}</td>
+                                <td class="col-calculationGroupId">{{ calculationLabel(row.calculationGroupId) || '—' }}</td>
+                                <td class="col-productionPlanId">{{ productionPlanLabel(row.productionPlanId) || '—' }}</td>
+                                <td class="col-productionOrderId">{{ productionOrderLabel(row.productionOrderId) || '—' }}</td>
+                                <td class="col-rejectedBy">{{ userLabel(row.rejectedBy) || '—' }}</td>
+                                <td class="col-rejectedDate">{{ row.rejectedDate ? (row.rejectedDate | date) : '—' }}</td>
+                                <td class="col-rejectedReason">{{ row.rejectedReason || '—' }}</td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
                             <tr>
-                                <td colspan="13">
+                                <td colspan="23">
                                     <p class="empty">{{ i18n.t('goodsIssue.empty') }}</p>
                                 </td>
                             </tr>
@@ -163,12 +182,17 @@
                                 <th class="col-lotNo">{{ i18n.t('goodsIssueDetail.lotNo') }}</th>
                                 <th class="col-serialNo">{{ i18n.t('goodsIssueDetail.serialNo') }}</th>
                                 <th class="col-unitPrice">{{ i18n.t('goodsIssueDetail.unitPrice') }}</th>
+                                <th class="col-quantity">{{ i18n.t('goodsIssueDetail.requestedQty') }}</th>
+                                <th class="col-quantity">{{ i18n.t('goodsIssueDetail.approvedQty') }}</th>
+                                <th class="col-inventoryLotId">{{ i18n.t('goodsIssueDetail.inventoryLotId') }}</th>
+                                <th class="col-inventoryReservationId">{{ i18n.t('goodsIssueDetail.inventoryReservationId') }}</th>
+                                <th class="col-productionPlanMaterialId">{{ i18n.t('goodsIssueDetail.productionPlanMaterialId') }}</th>
                                 <th class="col-remark">{{ i18n.t('goodsIssueDetail.remark') }}</th>
                             </tr>
                         </ng-template>
                         <ng-template #groupheader let-row let-expanded="expanded">
                             <tr pRowGroupHeader>
-                                <td colspan="11">
+                                <td colspan="15">
 
                                     <button
                                             type="button"
@@ -187,7 +211,7 @@
                                     <p-tag [severity]="'warn'" [value]="(quantityTotal(issueDetail(),row.productId) |number:'1.0-2')  + ' ' + unitLabel(row.unitId)" [rounded]="true" />|
                                     <p-tag [severity]="'warn'" [value]="(Math.ceil(quantityTotal(issueDetail(),row.productId)) |number:'1.0-0')  + ' ' + unitLabel(row.unitId)" [rounded]="true" />
                                     <!-- <div class="flex items-center gap-2">
-                                    </div> -->
+                                            </div> -->
                                 </td>
                             </tr>
                         </ng-template>
@@ -211,12 +235,21 @@
                                 <td class="col-unitPrice">
                                     {{ row.unitPrice != null ? (row.unitPrice | number:'1.0-2') :'—' }}
                                 </td>
+                                <td class="col-quantity">
+                                    {{ row.requestedQty != null ? (row.requestedQty | number:'1.0-2') : '—' }}
+                                </td>
+                                <td class="col-quantity">
+                                    {{ row.approvedQty != null ? (row.approvedQty | number:'1.0-2') : '—' }}
+                                </td>
+                                <td class="col-inventoryLotId">{{ row.inventoryLotId ?? '—' }}</td>
+                                <td class="col-inventoryReservationId">{{ row.inventoryReservationId ?? '—' }}</td>
+                                <td class="col-productionPlanMaterialId">{{ row.productionPlanMaterialId ?? '—' }}</td>
                                 <td class="col-remark">{{ row.remark || '—' }}</td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
                             <tr>
-                                <td colspan="11">
+                                <td colspan="15">
                                     <p class="empty">
                                         {{ selectedIssue() ? i18n.t('goodsIssueDetail.emptyLine') :
                                         i18n.t('goodsIssueDetail.emptyLineHint') }}
@@ -228,91 +261,187 @@
                 </div>
             </section>
         </ng-template>
-
     </p-splitter>
 </div>
 
 
 <p-dialog [header]="dialogTitle()" [visible]="dialogOpen()" (visibleChange)="dialogOpen.set($event)" [modal]="true"
-          [draggable]="false" [resizable]="false" [style]="{ width: '90vw', maxWidth: '1280px',height:'90vh' }">
+          [draggable]="false" [resizable]="false" [style]="{ width: '90vw',height:'90vh' }">
 
     <div class="form">
         @if (formError()) {
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
-                <label for="gi-issueNo">
-                    {{ i18n.t('goodsIssue.issueNo') }}
-                    <span class="req">*</span>
-                </label>
-                <input pInputText id="gi-issueNo" name="issueNo" [(ngModel)]="form.issueNo" autocomplete="off" />
-            </div>
+        <p-tabs [(value)]="activeTab">
+            <p-tablist>
+                <p-tab value="general">{{ i18n.t('goodsIssue.tab.general') }}</p-tab>
+                <p-tab value="request">{{ i18n.t('goodsIssue.tab.request') }}</p-tab>
+            </p-tablist>
+            <p-tabpanels>
+                <p-tabpanel value="general">
+                    <div class="form">
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="gi-issueNo">
+                                    {{ i18n.t('goodsIssue.issueNo') }}
+                                    <span class="req">*</span>
+                                </label>
+                                <input pInputText id="gi-issueNo" name="issueNo" [(ngModel)]="form.issueNo" autocomplete="off" />
+                            </div>
 
-            <div class="field">
-                <label for="gi-warehouseId">
-                    {{ i18n.t('goodsIssue.warehouse') }}
-                    <span class="req">*</span>
-                </label>
-                <p-select inputId="gi-warehouseId" [options]="warehouseOptions()" optionLabel="label"
-                          optionValue="value" [(ngModel)]="form.warehouseId"
-                          [placeholder]="i18n.t('goodsIssue.warehouse.unset')" appendTo="body" class="w-full" />
-            </div>
+                            <div class="field">
+                                <label for="gi-warehouseId">
+                                    {{ i18n.t('goodsIssue.warehouse') }}
+                                    <span class="req">*</span>
+                                </label>
+                                <p-select inputId="gi-warehouseId" [options]="warehouseOptions()" optionLabel="label"
+                                          optionValue="value" [(ngModel)]="form.warehouseId"
+                                          [placeholder]="i18n.t('goodsIssue.warehouse.unset')" appendTo="body" class="w-full" />
+                            </div>
 
-            <div class="field">
-                <label for="gi-issueType">
-                    {{ i18n.t('goodsIssue.issueType') }}
-                    <span class="req">*</span>
-                </label>
-                <p-select inputId="gi-issueType" [options]="typeOptions()" optionLabel="label" optionValue="value"
-                          [(ngModel)]="form.issueType" [placeholder]="i18n.t('goodsIssue.issueType.unset')" appendTo="body"
-                          class="w-full" />
-            </div>
-        </div>
-        <div class="field">
-            <label for="gi-customerId">{{ i18n.t('goodsIssue.customer') }}</label>
-            <p-select inputId="gi-customerId" [options]="customerOptions()" optionLabel="label" optionValue="value"
-                      [(ngModel)]="form.customerId" [placeholder]="i18n.t('goodsIssue.customer.unset')" appendTo="body"
-                      class="w-full" [showClear]="true" />
-        </div>
-        <div class="field-row">
-            <div class="field">
-                <label for="gi-referenceType">{{ i18n.t('goodsIssue.referenceType') }}</label>
-                <input pInputText id="gi-referenceType" name="referenceType" [(ngModel)]="form.referenceType"
-                       autocomplete="off" />
-            </div>
+                            <div class="field">
+                                <label for="gi-issueType">
+                                    {{ i18n.t('goodsIssue.issueType') }}
+                                    <span class="req">*</span>
+                                </label>
+                                <p-select inputId="gi-issueType" [options]="typeOptions()" optionLabel="label" optionValue="value"
+                                          [(ngModel)]="form.issueType" [placeholder]="i18n.t('goodsIssue.issueType.unset')" appendTo="body"
+                                          class="w-full" />
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="gi-customerId">{{ i18n.t('goodsIssue.customer') }}</label>
+                            <p-select inputId="gi-customerId" [options]="customerOptions()" optionLabel="label" optionValue="value"
+                                      [(ngModel)]="form.customerId" [placeholder]="i18n.t('goodsIssue.customer.unset')" appendTo="body"
+                                      class="w-full" [showClear]="true" />
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="gi-referenceType">{{ i18n.t('goodsIssue.referenceType') }}</label>
+                                <input pInputText id="gi-referenceType" name="referenceType" [(ngModel)]="form.referenceType"
+                                       autocomplete="off" />
+                            </div>
 
-            <div class="field">
-                <label for="gi-referenceId">{{ i18n.t('goodsIssue.reference') }}</label>
-                <input pInputText type="number" min="0" id="gi-referenceId" name="referenceId"
-                       [(ngModel)]="form.referenceId" />
-            </div>
+                            <div class="field">
+                                <label for="gi-referenceId">{{ i18n.t('goodsIssue.reference') }}</label>
+                                <input pInputText type="number" min="0" id="gi-referenceId" name="referenceId"
+                                       [(ngModel)]="form.referenceId" />
+                            </div>
 
-            <div class="field">
-                <label for="gi-issueDate">
-                    {{ i18n.t('goodsIssue.issueDate') }}
-                    <span class="req">*</span>
-                </label>
-                <input pInputText id="gi-issueDate" name="issueDate" type="datetime-local"
-                       [(ngModel)]="form.issueDate" />
-            </div>
+                            <div class="field">
+                                <label for="gi-issueDate">
+                                    {{ i18n.t('goodsIssue.issueDate') }}
+                                    <span class="req">*</span>
+                                </label>
+                                <input pInputText id="gi-issueDate" name="issueDate" type="datetime-local"
+                                       [(ngModel)]="form.issueDate" />
+                            </div>
 
-            <div class="field">
-                <label for="gi-status">
-                    {{ i18n.t('goodsIssue.status') }}
-                    <span class="req">*</span>
-                </label>
-                <p-select inputId="gi-status" [options]="statusOptions()" optionLabel="label" optionValue="value"
-                          [(ngModel)]="form.status" [placeholder]="i18n.t('goodsIssue.status.unset')" appendTo="body"
-                          class="w-full" />
-            </div>
-        </div>
+                            <div class="field">
+                                <label for="gi-status">
+                                    {{ i18n.t('goodsIssue.status') }}
+                                    <span class="req">*</span>
+                                </label>
+                                <p-select inputId="gi-status" [options]="statusOptions()" optionLabel="label" optionValue="value"
+                                          [(ngModel)]="form.status" [placeholder]="i18n.t('goodsIssue.status.unset')" appendTo="body"
+                                          class="w-full" />
+                            </div>
+                        </div>
 
-        <div class="field">
-            <label for="gi-remark">{{ i18n.t('goodsIssue.remark') }}</label>
-            <textarea pTextarea id="gi-remark" name="remark" rows="2" [(ngModel)]="form.remark"></textarea>
-        </div>
+                        <!-- <div class="field-row">
+                            <div class="field">
+                                <label for="gi-rejectedBy">{{ i18n.t('goodsIssue.rejectedBy') }}</label>
+                                <input pInputText type="number" min="0" id="gi-rejectedBy" name="rejectedBy"
+                                       [(ngModel)]="form.rejectedBy" />
+                            </div>
+
+                            <div class="field">
+                                <label for="gi-rejectedDate">{{ i18n.t('goodsIssue.rejectedDate') }}</label>
+                                <input pInputText id="gi-rejectedDate" name="rejectedDate" type="datetime-local"
+                                       [(ngModel)]="form.rejectedDate" />
+                            </div>
+
+                            <div class="field">
+                                <label for="gi-rejectedReason">{{ i18n.t('goodsIssue.rejectedReason') }}</label>
+                                <input pInputText id="gi-rejectedReason" name="rejectedReason"
+                                       [(ngModel)]="form.rejectedReason" autocomplete="off" />
+                            </div>
+                        </div> -->
+
+                        <div class="field">
+                            <label for="gi-remark">{{ i18n.t('goodsIssue.remark') }}</label>
+                            <textarea pTextarea id="gi-remark" name="remark" rows="2" [(ngModel)]="form.remark"></textarea>
+                        </div>
+                    </div>
+                </p-tabpanel>
+
+                <p-tabpanel value="request">
+                    <div class="form">
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="gi-requestDate">{{ i18n.t('goodsIssue.requestDate') }}</label>
+                                <input pInputText id="gi-requestDate" name="requestDate" type="datetime-local"
+                                       [(ngModel)]="form.requestDate" />
+                            </div>
+
+                            <div class="field">
+                                <label for="gi-requiredDate">{{ i18n.t('goodsIssue.requiredDate') }}</label>
+                                <input pInputText id="gi-requiredDate" name="requiredDate" type="datetime-local"
+                                       [(ngModel)]="form.requiredDate" />
+                            </div>
+
+                            <div class="field">
+                                <label for="gi-requestBy">{{ i18n.t('goodsIssue.requestBy') }}</label>
+                                <p-select inputId="gi-requestBy" [options]="employeeOptions()" optionLabel="label"
+                                          optionValue="value" [(ngModel)]="form.requestBy" [filter]="true"
+                                          filterBy="label" [showClear]="true"
+                                          [placeholder]="i18n.t('goodsIssue.customer.unset')" appendTo="body"
+                                          class="w-full" />
+                            </div>
+
+                            <div class="field">
+                                <label for="gi-factoryId">{{ i18n.t('goodsIssue.factory') }}</label>
+                                <p-select inputId="gi-factoryId" [options]="factoryOptions()" optionLabel="label"
+                                          optionValue="value" [(ngModel)]="form.factoryId" [filter]="true"
+                                          filterBy="label" [showClear]="true"
+                                          [placeholder]="i18n.t('goodsIssue.customer.unset')" appendTo="body"
+                                          class="w-full" />
+                            </div>
+                        </div>
+
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="gi-calculationGroupId">{{ i18n.t('goodsIssue.calculationGroup') }}</label>
+                                <p-select inputId="gi-calculationGroupId" [options]="calculationOptions()"
+                                          optionLabel="label" optionValue="value" [(ngModel)]="form.calculationGroupId"
+                                          [filter]="true" filterBy="label" [showClear]="true"
+                                          [placeholder]="i18n.t('goodsIssue.customer.unset')" appendTo="body"
+                                          class="w-full" />
+                            </div>
+
+                            <div class="field">
+                                <label for="gi-productionPlanId">{{ i18n.t('goodsIssue.productionPlan') }}</label>
+                                <p-select inputId="gi-productionPlanId" [options]="productionPlanOptions()"
+                                          optionLabel="label" optionValue="value" [(ngModel)]="form.productionPlanId"
+                                          [filter]="true" filterBy="label" [showClear]="true"
+                                          [placeholder]="i18n.t('goodsIssue.customer.unset')" appendTo="body"
+                                          class="w-full" />
+                            </div>
+
+                            <div class="field">
+                                <label for="gi-productionOrderId">{{ i18n.t('goodsIssue.productionOrder') }}</label>
+                                <p-select inputId="gi-productionOrderId" [options]="productionOrderOptions()"
+                                          optionLabel="label" optionValue="value" [(ngModel)]="form.productionOrderId"
+                                          [filter]="true" filterBy="label" [showClear]="true"
+                                          [placeholder]="i18n.t('goodsIssue.customer.unset')" appendTo="body"
+                                          class="w-full" />
+                            </div>
+                        </div>
+                    </div>
+                </p-tabpanel>
+            </p-tabpanels>
+        </p-tabs>
 
         <section class="panel lines">
             <div class="panel__head">
@@ -374,13 +503,18 @@
                             </th>
 
                             <th class="col-unitPrice">{{ i18n.t('goodsIssueDetail.unitPrice') }}</th>
+                            <th class="col-quantity">{{ i18n.t('goodsIssueDetail.requestedQty') }}</th>
+                            <th class="col-quantity">{{ i18n.t('goodsIssueDetail.approvedQty') }}</th>
+                            <!-- <th class="col-inventoryLotId">{{ i18n.t('goodsIssueDetail.inventoryLotId') }}</th>
+                            <th class="col-inventoryReservationId">{{ i18n.t('goodsIssueDetail.inventoryReservationId') }}</th>
+                            <th class="col-productionPlanMaterialId">{{ i18n.t('goodsIssueDetail.productionPlanMaterialId') }}</th> -->
                             <th class="col-remark">{{ i18n.t('goodsIssueDetail.remark') }}</th>
                             <th class="col-act">{{ i18n.t('common.actions') }}</th>
                         </tr>
                     </ng-template>
                     <ng-template #groupheader let-row>
                         <tr pRowGroupHeader>
-                            <td colspan="12">
+                            <td colspan="17">
                                 <div class="flex items-center gap-2">
                                     <span class="font-bold">{{ productLabel(row.productId) || '—' }}: </span>
                                     <p-tag [severity]="'secondary'" [value]="(defaultQuantityTotal(detailRows(),row.productId) | number:'1.0-2') + ' ' + unitLabel(row.defaultUnitId)" [rounded]="true" /> /
@@ -474,7 +608,7 @@
                                           optionValue="value" optionDisabled="disabled" [(ngModel)]="row.locationId"
                                           (ngModelChange)="row.locationId = $event ?? 0" [filter]="true" filterBy="label"
                                           [placeholder]="i18n.t('goodsIssueDetail.selectLocation')" optionLabel="label"
-                                          optionValue="value" class="w-full md:w-56" appendTo="body"
+                                          optionValue="value" class="w-full" appendTo="body"
                                           panelStyleClass="grid-picker" scrollHeight="18rem">
                                     <ng-template #header>
                                         <div class="picker-row picker-row--head">
@@ -507,7 +641,7 @@
                                                 [suggestions]="filteredSerialNoGroups()"
                                                 (completeMethod)="onSearchSerialNo($event,row.productId)" optionLabel="label"
                                                 optionGroupLabel="label" optionGroupChildren="items" placeholder=""
-                                                inputStyleClass="w-full md:w-200 xl:w-200 lg:w-200" appendTo="body"
+                                                inputStyleClass="w-full" appendTo="body"
                                                 (onFocus)="onSerialFocus(serialAutoComplete, row.productId)" scrollHeight="18rem"
                                                 [pt]="{ optionGroup: 'border-b border-surface' }">
 
@@ -544,6 +678,37 @@
                                                locale="en-US" />
                             </td>
 
+                            <td class="col-quantity">
+                                <p-inputnumber inputStyleClass="cell-input cell-input--num" [(ngModel)]="row.requestedQty"
+                                               mode="decimal" [showButtons]="true" [min]="0"
+                                               [minFractionDigits]="2"
+                                               [maxFractionDigits]="2"
+                                               locale="en-US" />
+                            </td>
+
+                            <td class="col-quantity">
+                                <p-inputnumber inputStyleClass="cell-input cell-input--num" [(ngModel)]="row.approvedQty"
+                                               mode="decimal" [showButtons]="true" [min]="0"
+                                               [minFractionDigits]="2"
+                                               [maxFractionDigits]="2"
+                                               locale="en-US" />
+                            </td>
+
+                            <!-- <td class="col-inventoryLotId">
+                                <input pInputText type="number" min="0" class="cell-input cell-input--num"
+                                       [(ngModel)]="row.inventoryLotId" />
+                            </td>
+
+                            <td class="col-inventoryReservationId">
+                                <input pInputText type="number" min="0" class="cell-input cell-input--num"
+                                       [(ngModel)]="row.inventoryReservationId" />
+                            </td>
+
+                            <td class="col-productionPlanMaterialId">
+                                <input pInputText type="number" min="0" class="cell-input cell-input--num"
+                                       [(ngModel)]="row.productionPlanMaterialId" />
+                            </td> -->
+
                             <td class="col-remark">
                                 <textarea pTextarea class="cell-input" autocomplete="off" rows="2"
                                           [(ngModel)]="row.remark"></textarea>
@@ -566,13 +731,13 @@
                         <tr class="lines__total">
                             <td colspan="9">{{ i18n.t('goodsIssueDetail.total') }}</td>
                             <td class="col-unitPrice">{{ detailTotal() | number: '1.0-2' }}</td>
-                            <td colspan="2"></td>
+                            <td colspan="4"></td>
                         </tr>
                     </ng-template>
 
                     <ng-template #emptymessage>
                         <tr>
-                            <td colspan="12">
+                            <td colspan="14">
                                 <p class="empty">{{ i18n.t('goodsIssueDetail.emptyLine') }}</p>
                             </td>
                         </tr>

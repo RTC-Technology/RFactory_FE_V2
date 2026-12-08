@@ -1,5 +1,107 @@
 @use '../../shared/styles/master-detail';
 
+.grid {
+    th {
+        white-space: nowrap;
+    }
+
+    .col-check {
+        width: 4rem;
+        min-width: 4rem;
+        max-width: 4rem;
+        text-align: center;
+    }
+
+    .col-stt {
+        width: 60px;
+        min-width: 60px;
+        text-align: center;
+    }
+
+    .col-pono {
+        width: 145px;
+        min-width: 145px;
+    }
+
+    .col-supplier,
+    .col-supplierId {
+        width: 220px;
+        min-width: 200px;
+    }
+
+    .col-orderDate,
+    .col-expectedDeliveryDate,
+    .col-requestedDate,
+    .col-approvedDate,
+    .col-requiredDate {
+        width: 135px;
+        min-width: 130px;
+        text-align: center;
+    }
+
+    .col-status {
+        width: 145px;
+        min-width: 145px;
+        text-align: center;
+    }
+
+    .col-currency {
+        width: 120px;
+        min-width: 115px;
+        text-align: center;
+    }
+
+    .col-exchangeRate {
+        width: 110px;
+        min-width: 105px;
+        text-align: right;
+    }
+
+    .col-paymentTerm,
+    .col-deliveryTerm,
+    .col-employee,
+    .col-approvedBy {
+        width: 150px;
+        min-width: 140px;
+    }
+
+    .col-product {
+        width: 230px;
+        min-width: 220px;
+    }
+
+    .col-unit {
+        width: 135px;
+        min-width: 135px;
+    }
+
+    .col-warehouse {
+        width: 180px;
+        min-width: 170px;
+    }
+
+    .col-quantity,
+    .col-unitPrice,
+    .col-discountPercent,
+    .col-discountAmount,
+    .col-taxPercent,
+    .col-taxAmount,
+    .col-subTotal,
+    .col-shippingAmount,
+    .col-otherAmount,
+    .col-totalAmount,
+    .col-receivedQuantity,
+    .col-rejectedQuantity {
+        width: 135px;
+        min-width: 130px;
+    }
+
+    .col-remark {
+        width: 200px;
+        min-width: 180px;
+    }
+}
+
 /* Text alignment */
 .text-right {
     text-align: right !important;
@@ -282,8 +384,82 @@
 .lines__scroll {
     flex: 1;
     min-height: 0;
+    max-height: none;
 }
 
-:host ::ng-deep .lines__scroll .p-datatable {
-    height: 100%;
+:host ::ng-deep .lines__scroll {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .p-datatable {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .p-datatable .p-datatable-table-container {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+    }
+}
+
+:host ::ng-deep .grid--schedule {
+    .p-datatable-table {
+        width: 100%;
+    }
+
+    .col-quantity,
+    .col-deliveryDate {
+        width: auto;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .p-inputnumber .p-inputtext {
+        max-width: none;
+    }
+}
+
+:host ::ng-deep {
+
+    p-tabs,
+    .p-tabs {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    p-tablist,
+    .p-tablist {
+        flex: 0 0 auto;
+    }
+
+    p-tabpanels,
+    .p-tabpanels {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 12px 0 0;
+        overflow: hidden;
+    }
+
+    p-tabpanel,
+    .p-tabpanel {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+
+        &[hidden] {
+            display: none !important;
+        }
+    }
 }

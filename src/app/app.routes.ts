@@ -308,6 +308,21 @@ export const routes: Routes = [
 				},
 			},
 
+			//purchase-request
+			{
+				path: 'purchase-request',
+				loadComponent: () =>
+					import('./pages/purchase-request/purchase-request.component').then(m => m.PurchaseRequestComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.purchaseRequest.view,
+						PERMISSIONS.purchaseRequestDetail.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+
 			//production-orders
 			{
 				path: 'production-orders',
@@ -873,6 +888,7 @@ export const routes: Routes = [
 					permissionMode: 'all',
 				},
 			},
+
 			//production-request
 			{
 				path: 'production-request',
@@ -888,6 +904,72 @@ export const routes: Routes = [
 				},
 			},
 
+			//production-plan
+			{
+				path: 'production-plan',
+				loadComponent: () =>
+					import('./pages/production-plan/production-plan.component').then(m => m.ProductionPlanComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.productionPlan.view,
+						PERMISSIONS.productionPlanDetail.view,
+						PERMISSIONS.productionPlanDemand.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+			//production-pla-material
+			{
+				path: 'production-plan-material',
+				loadComponent: () =>
+					import('./pages/production-plan-material/production-plan-material.component').then(m => m.ProductionPlanMaterialComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.productionPlanMaterial.view,
+						PERMISSIONS.productionPlanMaterialBalance.view,
+						PERMISSIONS.productionPlanMaterialSource.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+			//production-pla-material-Reservation
+			{
+				path: 'production-plan-material-reservation',
+				loadComponent: () =>
+					import('./pages/production-plan-material-reservation/production-plan-material-reservation.component').then(m => m.ProductionPlanMaterialReservationComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.productionPlanMaterialReservation.view,
+						PERMISSIONS.productionPlanMaterialReservationDetail.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+
+			//work-calendar
+			{
+				path: 'work-calendar',
+				loadComponent: () =>
+					import('./pages/work-calendar/work-calendar.component').then(m => m.WorkCalendarComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.workCalendar.view,
+						PERMISSIONS.workCalendarShift.view,
+						PERMISSIONS.workCalendarException.view,
+						PERMISSIONS.workCalendarAssignment.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+
+			{
+				path: 'gantt-demo',
+				loadComponent: () => import('./pages/gantt-demo/gantt-demo.component').then(m => m.GanttDemoComponent),
+			},
 			{
 				path: 'forbidden',
 				loadComponent: () => import('./pages/forbidden/forbidden.component').then(m => m.ForbiddenComponent),

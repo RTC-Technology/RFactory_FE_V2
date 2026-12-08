@@ -2,6 +2,7 @@ import { Directive, computed, effect, inject, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService, PermissionMode } from '../services/auth.service';
 import { PERMISSIONS } from './permissions';
+import { UserApiService } from '../services/organization-api.service';
 
 /** The four codes `crud()` mints for one entity — see `permissions.ts`. */
 export interface CrudPermissions {
@@ -37,6 +38,7 @@ export abstract class PermissionAwarePage {
   protected readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   protected readonly router = inject(Router);
+  readonly userApi = inject(UserApiService);
 
   /** The whole catalogue, so templates keep reading `perms.area.add`. */
   readonly perms = PERMISSIONS;
@@ -53,6 +55,14 @@ export abstract class PermissionAwarePage {
   readonly canEdit = computed(() => this._canWrite('edit'));
   readonly canDelete = computed(() => this._canWrite('delete'));
 
+  readonly currentUser = computed(() => this.auth.currentUser());
+
+  userLabel(id?: number | null): string {
+    if (id == null) return '';
+    const user = this.userApi.items().find(u => u.id === id);
+    return user ? `${user.code} · ${user.fullName}` : '';
+  }
+
   /**
    * @param entity codes for the page's primary entity, feeding `canAdd`/`canEdit`/
    *   `canDelete`. Screens driving several panels from one `<ng-template #toolbar>` leave
@@ -61,6 +71,10 @@ export abstract class PermissionAwarePage {
    *   say which panel they belong to.
    */
   constructor(protected readonly entity?: CrudPermissions) {
+    if (!this.userApi.items().length && !this.userApi.loading()) {
+      this.userApi.load().subscribe({ error: () => { } });
+    }
+
     effect(() => {
       if (!this.denied()) return;
       // untracked: the redirect reads `missing`/`mode` and touches the router, none of

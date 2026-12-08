@@ -8,12 +8,15 @@ import {
   GoodsReceiptDetailRequest
 } from '../../domain/models/goods-receipt.model';
 import { CrudApiService } from './crud-api.service';
-
 @Injectable({
   providedIn: 'root',
 })
 export class GoodsReceiptApiService extends CrudApiService<GoodsReceiptDto, GoodsReceiptRequest> {
   protected readonly baseUrl = `${environment.apiUrl}/goods-receipt/receipts`;
+
+  approve(id: number, body: GoodsReceiptRequest): Observable<GoodsReceiptDto> {
+    return this.http.put<ApiResponse<GoodsReceiptDto>>(`${this.baseUrl}/approve/${id}`, body).pipe(map(res => res.data));
+  }
 
   /**
    * Gợi ý lập phiếu nhập kho thành phẩm từ một Phiếu kiểm tra chất lượng (Guide #8).

@@ -1,5 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, computed, effect, inject, OnInit, signal, untracked, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, OnInit, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { AutoCompleteModule } from 'primeng/autocomplete';
@@ -25,7 +25,7 @@ import { CurrencyApiService, SupplierApiService } from '../../core/services/mast
 import { PurchaseOrderApiService, PurchaseOrderDeliveryScheduleApiService, PurchaseOrderDetailApiService } from '../../core/services/purchase-order-api.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { SplitStateService } from '../../core/services/split-state.service';
-import { PURCHASE_ORDER_STATUSES, PurchaseOrderDeliveryScheduleDto, PurchaseOrderDeliveryScheduleRequest, PurchaseOrderDetailDto, PurchaseOrderDetailRequest, PurchaseOrderDto, PurchaseOrderRequest } from '../../domain/models/purchase-order.model';
+import { PURCHASE_ORDER_STATUSES, PurchaseOrderDeliveryScheduleDto, PurchaseOrderDeliveryScheduleRequest, PurchaseOrderDetailDto, PurchaseOrderDetailRequest, PurchaseOrderDto, PurchaseOrderRequest, PurchaseRequestDto } from '../../domain/models/purchase-order.model';
 import { productStatusOf } from '../../domain/models/product.model';
 import { forkJoin, Observable, throwError } from 'rxjs';
 import { PERMISSIONS } from '../../core/auth/permissions';
@@ -33,6 +33,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChevronDownIcon, ChevronRightIcon } from 'primeng/icons';
 import { TabsModule } from 'primeng/tabs';
 import { ListboxModule } from 'primeng/listbox';
+import { GoodsReceiptComponent } from '../goods-receipt/goods-receipt.component';
+import { EmployeeApiService } from '../../core/services/employee-api.service';
 
 type EntityKind = 'po' | 'poDetail' | 'deliverySchedule';
 
@@ -67,13 +69,16 @@ interface PoDetailOption {
 		TableModule, SplitterModule, ButtonModule, DialogModule, ConfirmDialogModule, ToastModule,
 		InputTextModule, TextareaModule, SelectModule, TagModule, ToggleSwitchModule,
 		HasPermissionDirective, PanelModule, CardModule, InputNumberModule, AutoCompleteModule,
-		ChevronDownIcon, ChevronRightIcon, TabsModule, ListboxModule
+		ChevronDownIcon, ChevronRightIcon, TabsModule, ListboxModule, GoodsReceiptComponent
 	],
 	providers: [MessageService, ConfirmationService],
 	templateUrl: './purchase-order.component.html',
 	styleUrl: './purchase-order.component.scss',
 })
 export class PurchaseOrderComponent extends PermissionAwarePage implements OnInit {
+	readonly _purchaseRequestDtos = input<PurchaseRequestDto[] | null>([]);
+	readonly purchaseRequestDtos = linkedSignal<PurchaseRequestDto[]>(() => this._purchaseRequestDtos() ?? [],);
+
 	private readonly productApi = inject(ProductApiService);
 	private readonly unitApi = inject(UnitApiService);
 	private readonly warehouseApi = inject(WarehouseApiService);
@@ -84,6 +89,7 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 	private readonly detailApi = inject(PurchaseOrderDetailApiService);
 	private readonly scheduleApi = inject(PurchaseOrderDeliveryScheduleApiService);
 	private readonly currencyApi = inject(CurrencyApiService);
+	private readonly employeeApi = inject(EmployeeApiService);
 
 	private readonly messages = inject(MessageService);
 	private readonly confirm = inject(ConfirmationService);
@@ -123,10 +129,17 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 		const type = PURCHASE_ORDER_STATUSES.find(s => s.value === value);
 		return type ? this.i18n.t(type.labelKey) : '';
 	}
+
 	currencyLabel(id?: number | null): string {
 		if (id == null) return '';
 		const currency = this.currencyApi.items().find(u => u.id === id);
 		return currency ? `${currency.currencyCode} · ${currency.currencyName}` : '';
+	}
+
+	employeeLabel(id?: number | null): string {
+		if (id == null) return '';
+		const employee = this.employeeApi.items().find(e => e.id === id);
+		return employee ? `${employee.employeeCode} · ${employee.fullName}` : '';
 	}
 
 	readonly unitOptions = computed(() =>
@@ -204,7 +217,7 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 		PURCHASE_ORDER_STATUSES.map(s => ({ label: this.i18n.t(s.labelKey), value: s.value })));
 
 	readonly employeeOptions = computed(() =>
-		PURCHASE_ORDER_STATUSES.map(s => ({ label: this.i18n.t(s.labelKey), value: s.value })));
+		this.employeeApi.items().map(e => ({ label: `${e.employeeCode} · ${e.fullName}`, value: e.id })));
 
 	readonly detailOptions = computed<PoDetailOption[]>(() => {
 
@@ -231,6 +244,9 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 	readonly selectedPo = signal<PurchaseOrderDto | null>(null);
 	readonly selectedDetail = signal<PurchaseOrderDetailDto | null>(null);
 	readonly selectedSchedule = signal<PurchaseOrderDeliveryScheduleDto | null>(null);
+
+	readonly selectedOrders = signal<PurchaseOrderDto[] | []>([]);
+	readonly selectedDetails = signal<PurchaseOrderDetailDto[] | []>([]);
 
 	/** Type filter above the product list — the first thing an operator reaches for. */
 	readonly typeFilter = signal<string | null>(null);
@@ -308,6 +324,7 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 			warehouse: this.warehouseApi.load(),
 			suppliers: this.supplierApi.load(),
 			currencies: this.currencyApi.load(),
+			employees: this.employeeApi.load(),
 		}).subscribe({
 			error: (err: HttpErrorResponse) => this._fail(this.i18n.t('purchaseOrder.err.load'), err),
 		});
@@ -354,8 +371,55 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 		this.selectedSchedule.set(schedule);
 	}
 
+	onOrderSelectionChange(orders: PurchaseOrderDto[]): void {
+		const prevIds = new Set(this.selectedOrders().map(o => o.id));
+		const nextIds = new Set(orders.map(o => o.id));
+
+		const addedIds = new Set([...nextIds].filter(id => !prevIds.has(id)));
+		const removedIds = new Set([...prevIds].filter(id => !nextIds.has(id)));
+
+		this.selectedOrders.set(orders);
+
+		if (addedIds.size === 0 && removedIds.size === 0) return;
+
+		const allDetails = this.detailApi.items();
+		this.selectedDetails.update(current => {
+			const kept = current.filter(d => !removedIds.has(d.purchaseOrderId) && !addedIds.has(d.purchaseOrderId));
+			const added = allDetails.filter(d => addedIds.has(d.purchaseOrderId));
+			return [...kept, ...added];
+		});
+	}
+
+	onDetailSelectionChange(details: PurchaseOrderDetailDto[]): void {
+		const currentPoId = this.selectedPo()?.id;
+		const currentVisibleIds = new Set(this.poDetail().map(d => d.id));
+		const nextForCurrent = details.filter(d => currentVisibleIds.has(d.id));
+
+		this.selectedDetails.update(prev => {
+			const otherDetails = prev.filter(d => !currentVisibleIds.has(d.id));
+			return [...otherDetails, ...nextForCurrent];
+		});
+
+		const hasAnyForCurrent = nextForCurrent.length > 0;
+
+		this.selectedOrders.update(current => {
+			if (currentPoId == null) return current;
+			const currentIds = new Set(current.map(o => o.id));
+
+			if (hasAnyForCurrent && !currentIds.has(currentPoId)) {
+				const order = this.po().find(o => o.id === currentPoId);
+				return order ? [...current, order] : current;
+			}
+			if (!hasAnyForCurrent && currentIds.has(currentPoId)) {
+				return current.filter(o => o.id !== currentPoId);
+			}
+			return current;
+		});
+	}
+
 	// ─── Dialog ─────────────────────────────────────────────────────────────────
 	readonly dialogOpen = signal(false);
+	readonly goodsReceiptOpen = signal(false);
 	readonly activeTab = signal<string>('info');
 	readonly editingId = signal<number | null>(null);
 	readonly saving = signal(false);
@@ -376,19 +440,64 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 		return this.detailRows().reduce((sum, row) => sum + (row.quantity ?? 0) * (row.unitPrice ?? 0), 0);
 	}
 
+	detailTotalQuantity(): number {
+		return this.detailRows().reduce((sum, row) => sum + (row.quantity ?? 0), 0);
+	}
+
+	detailTotalDiscountAmount(): number {
+		return this.detailRows().reduce((sum, row) => sum + (row.discountAmount ?? 0), 0);
+	}
+
+	detailTotalTaxAmount(): number {
+		return this.detailRows().reduce((sum, row) => sum + (row.taxAmount ?? 0), 0);
+	}
+
+	detailTotalAmount(): number {
+		return this.detailRows().reduce((sum, row) => sum + (row.totalAmount ?? 0), 0);
+	}
+
+	updateOrderSubTotal(): void {
+		this.form.subTotal = this.detailTotal();
+	}
+
+	updateOrderDiscountAmount(): void {
+		this.form.discountAmount = this.detailTotalDiscountAmount();
+	}
+
+	updateOrderTaxAmount(): void {
+		this.form.taxAmount = this.detailTotalTaxAmount();
+	}
+
+	updateOrderTotalAmount(): void {
+		this.form.totalAmount = this.detailTotalAmount()
+			+ (this.form.shippingAmount ?? 0)
+			+ (this.form.otherAmount ?? 0);
+	}
+
+	updateOrderTotals(): void {
+		this.updateOrderSubTotal();
+		this.updateOrderDiscountAmount();
+		this.updateOrderTaxAmount();
+		this.updateOrderTotalAmount();
+	}
+
 	scheduleTotalQuantity(): number {
 		return this.scheduleRows().reduce((sum, row) => sum + (row.quantity ?? 0), 0);
 	}
 
-
-
 	openCreate(): void {
 		this.editingId.set(null);
 		this.formError.set('');
+
 		this.form = { ...this._emptyForm(), pono: this._nextPoNo() };
 		// An issue with no line is meaningless, so start the operator on one.
-		this.detailRows.set([this._emptyDetailRow()]);
+
+
+		this._handleRequest();
+
+		// this.detailRows.set([this._emptyDetailRow()]);
 		this.scheduleRows.set([this._emptyScheduleRow()]);
+
 		this.dialogOpen.set(true);
 	}
 
@@ -440,16 +549,32 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 		this.dialogOpen.set(true);
 	}
 
+	openGoodsReceipt() {
+		const details = this.selectedDetails();
+		this.selectedOrders.update(p =>
+			p.map(r => ({
+				...r,
+				purchaseOrderDetails: details.filter(x => x.purchaseOrderId === r.id),
+			})),
+		);
+
+		console.log('selectedOrders:', this.selectedOrders());
+
+		this.goodsReceiptOpen.set(true);
+	}
+
 	// ─── Detail grid ────────────────────────────────────────────────────────────
 
 	addDetailRow(): void {
 		this.detailRows.update(rows => [...rows, this._emptyDetailRow()]);
+		this.updateOrderTotals();
 	}
 
 	removeDetailRow(row: PurchaseOrderDetailDto): void {
 		// No bookkeeping for lines the server already stores: the save sends the whole set and
 		// the backend deletes whatever is missing from it.
 		this.detailRows.update(rows => rows.filter(r => r !== row));
+		this.updateOrderTotals();
 	}
 
 	/** Picking a product pulls in its default unit; the operator can still override it. */
@@ -458,6 +583,19 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 		const product = this.productApi.items().find(p => p.id === productId);
 		// const receipDetail = this.goodsReceiptDetailApi.items().find(p => p.productId === productId);
 		row.unitId = product?.defaultUnitId ?? row.unitId;
+		row.unitPrice = product?.fixedPurchasePrice ?? row.unitPrice;
+		this.onCalculateAmount(row);
+	}
+
+	onCalculateAmount(row: PurchaseOrderDetailDto): void {
+		const amount = (row.quantity ?? 0) * (row.unitPrice ?? 0);
+		row.discountAmount = amount * ((row.discountPercent ?? 0) / 100);
+
+		const taxableAmount = amount - row.discountAmount;
+		row.taxAmount = taxableAmount * ((row.taxPercent ?? 0) / 100);
+		row.totalAmount = taxableAmount + row.taxAmount;
+
+		this.updateOrderTotals();
 	}
 
 	/** Received quantity tracks the ordered one until someone edits it apart. */
@@ -619,6 +757,8 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 						this._ok(this.i18n.t(this.formSchedule.purchaseOrderDetailId ? 'plant.ok.updated' : 'plant.ok.created', {
 							entity: this.i18n.t('purchaseOrderDeliverySchedule.lower'),
 						}));
+
+						this.purchaseRequestDtos.set([]);
 					},
 					error: (err: HttpErrorResponse) => {
 						this.saving.set(false);
@@ -739,7 +879,8 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 			taxAmount: 0,
 			totalAmount: 0,
 			warehouseId: null as number | null,
-			remark: null as string | null
+			remark: null as string | null,
+			purchaseRequestDetailId: null as number | null
 		};
 	}
 
@@ -887,6 +1028,7 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 				totalAmount: row.totalAmount,
 				warehouseId: row.warehouseId,
 				remark: row.remark?.trim() || null,
+				purchaseRequestDetailId: row.purchaseRequestDetailId ?? null
 			})),
 		};
 		return id ? this.poApi.update(id, body) : this.poApi.create(body);
@@ -947,6 +1089,7 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 			totalAmount: 0,
 			warehouseId: 0,
 			remark: '',
+
 			purchaseOrderDeliveryScheduleRequests: this.scheduleRows().map((row, i) => ({
 				id: row.id > 0 ? row.id : 0,
 				purchaseOrderDetailId: row.purchaseOrderDetailId ?? 0,
@@ -957,6 +1100,26 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 		return id ? this.detailApi.update(id, body) : this.detailApi.create(body);
 	}
 
+	private _handleRequest() {
+		// console.log('purchaseRequestDtos:', this.purchaseRequestDtos());
+
+		if (this.purchaseRequestDtos()?.length) {
+			const details: PurchaseOrderDetailDto[] = this.purchaseRequestDtos()
+				.flatMap(r =>
+					r.purchaseRequestDetails
+						.filter(x => x.requestedQty > 0)
+						.map(d => ({
+							...this._emptyDetailRow(),
+							productId: d.productId,
+							unitId: d.unitId,
+							quantity: d.requestedQty,
+							purchaseRequestDetailId: d.id
+						}))
+				);
+
+			this.detailRows.set(details.length ? details : [this._emptyDetailRow()]);
+		} else this.detailRows.set([this._emptyDetailRow()]);
+	}
 
 	private _reconcile<T extends { id: number }>(current: T | null, rows: T[]): T | null {
 		const match = current ? rows.find(row => row.id === current.id) : undefined;

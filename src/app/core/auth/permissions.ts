@@ -29,6 +29,13 @@ export const PERMISSIONS = {
   routingOperation: crud('routing-operation'),
   shift: crud('shift'),
   shiftBreak: crud('shift-break'),
+
+  workCalendar: crud('work-calendar'),
+  workCalendarShift: crud('work-calendar-shift'),
+  workCalendarException: crud('work-calendar-exception'),
+  workCalendarExceptionShift: crud('work-calendar-exception-shift'),
+  workCalendarAssignment: crud('work-calendar-assignment'),
+
   machineType: crud('machine-type'),
   machine: crud('machine'),
   machineStatus: crud('machine-status'),
@@ -52,8 +59,13 @@ export const PERMISSIONS = {
   goodsIssueDetail: crud('goods-issue-detail'),
   inventory: crud('inventory'),
   inventoryTransaction: crud('inventory-transaction'),
+
   purchaseOrder: crud('purchase-order'),
   purchaseOrderDetail: crud('purchase-order-detail'),
+
+  purchaseRequest: crud('purchase-request'),
+  purchaseRequestDetail: crud('purchase-request-detail'),
+
   purchaseDeliverySchedule: crud('purchase-order-delivery-schedule'),
   productionOrder: {
     ...crud('production-order'),
@@ -150,6 +162,17 @@ export const PERMISSIONS = {
 
   productionRequest: crud('production-request'),
   productionRequestItem: crud('production-request-item'),
+
+  productionPlan: crud('production-plan'),
+  productionPlanDetail: crud('production-plan-detail'),
+  productionPlanDemand: crud('production-plan-demand'),
+
+  productionPlanMaterial: crud('production-plan-material'),
+  productionPlanMaterialSource: crud('production-plan-material-source'),
+  productionPlanMaterialBalance: crud('production-plan-material-balance'),
+
+  productionPlanMaterialReservation: crud('production-plan-material-reservation'),
+  productionPlanMaterialReservationDetail: crud('production-plan-material-reservation-detail'),
 
   settings: {
     view: 'settings.view',

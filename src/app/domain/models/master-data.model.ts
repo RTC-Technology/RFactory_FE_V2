@@ -691,3 +691,139 @@ export interface CurrencyDto {
 export type CurrencyRequest = Omit<CurrencyDto, 'id'>;
 
 //#endregion
+
+//#region WorkCalendar
+
+export interface WorkCalendarDto {
+	id: number;
+	calendarCode: string;
+	calendarName: string;
+	calendarDate?: string | null;
+	effectiveFrom: string;
+	effectiveTo?: string | null;
+	description?: string | null;
+	status: number;
+	workCalendarShifts?: WorkCalendarShiftDto[] | null;
+	workCalendarExceptions?: WorkCalendarExceptionDto[] | null;
+	workCalendarAssignments?: WorkCalendarAssignmentDto[] | null;
+}
+
+export interface WorkCalendarShiftDto {
+	id: number;
+	workCalendarId: number;
+	shiftId: number;
+	dayOfWeek: number;
+}
+
+export interface WorkCalendarExceptionDto {
+	id: number;
+	workCalendarId: number;
+	exceptionDate: string;
+	exceptionName: string;
+	exceptionType: number;
+	isWorking: boolean;
+	description?: string | null;
+}
+
+export interface WorkCalendarExceptionShiftDto {
+	id: number;
+	exceptionId: number;
+	shiftId: number;
+}
+
+export interface WorkCalendarAssignmentDto {
+	id: number;
+	workCalendarId: number;
+	objectType: number;
+	objectId: number;
+	effectiveFrom: string;
+	effectiveTo?: string | null;
+}
+
+export type WorkCalendarShiftRequest = Omit<WorkCalendarShiftDto, 'id'>;
+export type WorkCalendarExceptionRequest = Omit<WorkCalendarExceptionDto, 'id'>;
+export type WorkCalendarExceptionShiftRequest = Omit<WorkCalendarExceptionShiftDto, 'id'>;
+export type WorkCalendarAssignmentRequest = Omit<WorkCalendarAssignmentDto, 'id'>;
+
+export type WorkCalendarRequest = Omit<
+	WorkCalendarDto,
+	'id' | 'workCalendarShifts' | 'workCalendarExceptions' | 'workCalendarAssignments'
+> & {
+	workCalendarShifts?: WorkCalendarShiftRequest[] | null;
+	workCalendarExceptions?: WorkCalendarExceptionRequest[] | null;
+	workCalendarAssignments?: WorkCalendarAssignmentRequest[] | null;
+};
+
+export enum WORK_CALENDAR_STATUS_ENUM {
+	DRAFT = 1,
+	ACTIVE = 2,
+	INACTIVE = 3,
+}
+
+export enum WORK_CALENDAR_DAY_OF_WEEK_ENUM {
+	MONDAY = 1,
+	TUESDAY = 2,
+	WEDNESDAY = 3,
+	THURSDAY = 4,
+	FRIDAY = 5,
+	SATURDAY = 6,
+	SUNDAY = 7,
+}
+
+export enum WORK_CALENDAR_EXCEPTION_TYPE_ENUM {
+	HOLIDAY = 1,
+	COMPENSATORY_DAY = 2,
+	SPECIAL_WORKING_DAY = 3,
+}
+
+export enum WORK_CALENDAR_OBJECT_TYPE_ENUM {
+	FACTORY = 1,
+	WORKSHOP = 2,
+	WORK_CENTER = 3,
+}
+
+export const WORK_CALENDAR_STATUS = [
+	{ labelKey: 'workCalendar.status.draft', value: WORK_CALENDAR_STATUS_ENUM.DRAFT, severity: 'secondary' as const },
+	{ labelKey: 'workCalendar.status.active', value: WORK_CALENDAR_STATUS_ENUM.ACTIVE, severity: 'success' as const },
+	{ labelKey: 'workCalendar.status.inactive', value: WORK_CALENDAR_STATUS_ENUM.INACTIVE, severity: 'danger' as const },
+];
+
+export const WORK_CALENDAR_DAY_OF_WEEK = [
+	{ labelKey: 'workCalendar.dayOfWeek.monday', value: WORK_CALENDAR_DAY_OF_WEEK_ENUM.MONDAY },
+	{ labelKey: 'workCalendar.dayOfWeek.tuesday', value: WORK_CALENDAR_DAY_OF_WEEK_ENUM.TUESDAY },
+	{ labelKey: 'workCalendar.dayOfWeek.wednesday', value: WORK_CALENDAR_DAY_OF_WEEK_ENUM.WEDNESDAY },
+	{ labelKey: 'workCalendar.dayOfWeek.thursday', value: WORK_CALENDAR_DAY_OF_WEEK_ENUM.THURSDAY },
+	{ labelKey: 'workCalendar.dayOfWeek.friday', value: WORK_CALENDAR_DAY_OF_WEEK_ENUM.FRIDAY },
+	{ labelKey: 'workCalendar.dayOfWeek.saturday', value: WORK_CALENDAR_DAY_OF_WEEK_ENUM.SATURDAY },
+	{ labelKey: 'workCalendar.dayOfWeek.sunday', value: WORK_CALENDAR_DAY_OF_WEEK_ENUM.SUNDAY },
+];
+
+export const WORK_CALENDAR_EXCEPTION_TYPE = [
+	{ labelKey: 'workCalendarException.exceptionType.holiday', value: WORK_CALENDAR_EXCEPTION_TYPE_ENUM.HOLIDAY, severity: 'danger' as const },
+	{ labelKey: 'workCalendarException.exceptionType.compensatoryDay', value: WORK_CALENDAR_EXCEPTION_TYPE_ENUM.COMPENSATORY_DAY, severity: 'warn' as const },
+	{ labelKey: 'workCalendarException.exceptionType.specialWorkingDay', value: WORK_CALENDAR_EXCEPTION_TYPE_ENUM.SPECIAL_WORKING_DAY, severity: 'info' as const },
+];
+
+export const WORK_CALENDAR_OBJECT_TYPE = [
+	{ labelKey: 'workCalendarAssignment.objectType.factory', value: WORK_CALENDAR_OBJECT_TYPE_ENUM.FACTORY },
+	{ labelKey: 'workCalendarAssignment.objectType.workshop', value: WORK_CALENDAR_OBJECT_TYPE_ENUM.WORKSHOP },
+	{ labelKey: 'workCalendarAssignment.objectType.workCenter', value: WORK_CALENDAR_OBJECT_TYPE_ENUM.WORK_CENTER },
+];
+
+export function workCalendarStatusOf(value?: number | null) {
+	return WORK_CALENDAR_STATUS.find(s => s.value === value);
+}
+
+export function workCalendarDayOfWeekOf(value?: number | null) {
+	return WORK_CALENDAR_DAY_OF_WEEK.find(s => s.value === value);
+}
+
+export function workCalendarExceptionTypeOf(value?: number | null) {
+	return WORK_CALENDAR_EXCEPTION_TYPE.find(s => s.value === value);
+}
+
+export function workCalendarObjectTypeOf(value?: number | null) {
+	return WORK_CALENDAR_OBJECT_TYPE.find(s => s.value === value);
+}
+
+//#endregion

@@ -3,39 +3,120 @@
 
 @use '../../shared/styles/master-detail';
 
-.col-receiptNo {
-	width: 160px;
-}
+.grid {
+	::ng-deep .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
 
-.col-supplier,
-.col-referenceId,
-.col-approvedBy,
-.col-postedBy {
-	width: 110px;
-	text-align: center;
-}
+	th,
+	td {
+		box-sizing: border-box;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 
-.col-receiptDate,
-.col-approvedDate,
-.col-postedDate {
-	width: 130px;
-}
+	.col-receiptNo {
+		width: 160px;
+		min-width: 160px;
+		max-width: 160px;
+	}
 
-.col-unit {
-	width: 80px;
-	text-align: center;
-}
+	.col-warehouse {
+		width: 180px;
+		min-width: 180px;
+		max-width: 180px;
+	}
 
-.col-quantity,
-.col-receivedQty,
-.col-unitPrice {
-	width: 110px;
-	text-align: right;
-}
+	.col-supplier {
+		width: 220px;
+		min-width: 220px;
+		max-width: 220px;
+	}
 
-.col-expireDate {
-	width: 100px;
-	text-align: center;
+	.col-reference {
+		width: 130px;
+		min-width: 130px;
+		max-width: 130px;
+	}
+
+	.col-referenceId,
+	.col-approvedBy,
+	.col-postedBy {
+		width: 120px;
+		min-width: 120px;
+		max-width: 120px;
+		text-align: center;
+	}
+
+	.col-receiptDate,
+	.col-approvedDate,
+	.col-postedDate {
+		width: 135px;
+		min-width: 135px;
+		max-width: 135px;
+		text-align: center;
+	}
+
+	.col-receiptType,
+	.col-status {
+		width: 140px;
+		min-width: 140px;
+		max-width: 140px;
+		text-align: center;
+	}
+
+	.col-product {
+		width: 240px;
+		min-width: 240px;
+		max-width: 240px;
+	}
+
+	.col-unit,
+	.col-defaultUnit {
+		width: 120px;
+		min-width: 120px;
+		max-width: 120px;
+		text-align: center;
+	}
+
+	.col-quantity,
+	.col-defaultQuantity,
+	.col-receivedQty,
+	.col-unitPrice {
+		width: 170px;
+		min-width: 170px;
+		max-width: 170px;
+		text-align: right;
+	}
+
+	.col-location {
+		width: 200px;
+		min-width: 200px;
+		max-width: 200px;
+	}
+
+	.col-lotNo,
+	.col-serialNo {
+		width: 130px;
+		min-width: 130px;
+		max-width: 130px;
+	}
+
+	.col-expireDate {
+		width: 155px;
+		min-width: 155px;
+		max-width: 155px;
+		text-align: center;
+	}
+
+	.col-remark {
+		width: 200px;
+		min-width: 200px;
+		max-width: 200px;
+	}
 }
 
 .field-row {
@@ -92,43 +173,87 @@
 /* Edit-grid columns. Scoped to `.grid--edit` so the read-only grids above keep the
    narrower widths that suit plain text. */
 .grid--edit {
+	::ng-deep .p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+	}
+
+	th,
+	td {
+		box-sizing: border-box;
+		overflow: hidden;
+	}
+
 	.col-idx {
-		width: 42px;
+		width: 48px;
+		min-width: 48px;
+		max-width: 48px;
 		text-align: center;
 	}
 
 	.col-product {
-		width: 260px;
+		width: 250px;
+		min-width: 250px;
+		max-width: 250px;
 	}
 
 	.col-unit {
 		width: 150px;
+		min-width: 150px;
+		max-width: 150px;
 		text-align: center;
 	}
 
 	.col-location {
-		width: 96px;
+		width: 200px;
+		min-width: 200px;
+		max-width: 200px;
 	}
 
 	.col-lotNo,
 	.col-serialNo {
 		width: 130px;
+		min-width: 130px;
+		max-width: 130px;
 	}
 
 	.col-quantity,
 	.col-receivedQty,
 	.col-unitPrice {
-		width: 108px;
+		width: 170px;
+		min-width: 170px;
+		max-width: 170px;
+	}
+
+	.col-expireDate {
+		width: 200px;
+		min-width: 200px;
+		max-width: 200px;
 	}
 
 	.col-remark {
-		min-width: 150px;
+		width: auto;
+		min-width: 200px;
+		max-width: none;
+		overflow: visible;
+		white-space: normal;
+
+		textarea {
+			width: 200px;
+			min-width: 100%;
+			max-width: none;
+			box-sizing: border-box;
+			resize: both;
+			white-space: normal;
+		}
 	}
 
-	.col-act {
-		width: 50px;
-		text-align: center;
-	}
+	// .col-act {
+	// 	width: 56px;
+	// 	min-width: 56px;
+	// 	max-width: 56px;
+	// 	text-align: center;
+	// }
 }
 
 .cell-input {
@@ -322,9 +447,45 @@
 	flex-direction: column;
 }
 
+:host ::ng-deep {
+	.p-tabs {
+		flex: 1;
+		min-height: 0;
+		min-width: 0;
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.p-tablist {
+		flex: 0 0 auto;
+	}
+
+	.p-tabpanels {
+		flex: 1;
+		min-height: 0;
+		min-width: 0;
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		padding: 12px 0 0;
+	}
+
+	.p-tabpanel:not([hidden]) {
+		flex: 1;
+		min-height: 0;
+		min-width: 0;
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+	}
+}
+
 .form {
 	flex: 1;
 	min-height: 0;
+	min-width: 0;
+	width: 100%;
 	display: flex;
 	flex-direction: column;
 }
@@ -332,6 +493,8 @@
 .lines {
 	flex: 1;
 	min-height: 0;
+	min-width: 0;
+	width: 100%;
 	display: flex;
 	flex-direction: column;
 }
@@ -343,93 +506,13 @@
 .lines__scroll {
 	flex: 1;
 	min-height: 0;
+	min-width: 0;
+	width: 100%;
+	overflow: auto;
 }
 
 :host ::ng-deep .lines__scroll .p-datatable {
 	height: 100%;
-}
-
-/* ─── Bảng tóm tắt phiếu kiểm tra chất lượng (dialog "Tạo phiếu từ KTCL") ─────
-   Read-back of what the backend would put on the receipt, so the operator sees the
-   remaining quantity and the QC verdict before anything is written. */
-.qc-preview {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	margin-top: 12px;
-	padding: 10px 12px;
-	border: 1px solid var(--border);
-	border-radius: 8px;
-	background: var(--tab-bg);
-}
-
-.qc-preview__row {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	font-size: 12.5px;
-}
-
-.qc-preview__label {
-	color: var(--text-muted);
-}
-
-.qc-preview__value {
-	color: var(--text-primary);
-	font-variant-numeric: tabular-nums;
-}
-
-.qc-preview__value--strong {
-	font-weight: 600;
-}
-
-.qc-preview__message {
-	margin-top: 4px;
-	padding: 7px 10px;
-	border-radius: 6px;
-	font-size: 12px;
-	line-height: 1.45;
-	color: #92400e;
-	background: color-mix(in srgb, #f59e0b 14%, transparent);
-}
-
-.qc-preview__message--error {
-	color: var(--text-danger);
-	background: color-mix(in srgb, #dc3545 12%, transparent);
-}
-
-/* Explanatory line under a dialog field — the QC dialog uses it for the hint and for the
-   "no approved inspection" notice. */
-.hint {
-	margin: 0;
-	font-size: 11.5px;
-	line-height: 1.45;
-	color: var(--text-muted);
-}
-
-/* Nhắc cổng KTCL trước nhập kho trong dialog lập phiếu: chỉ hiện khi Thiết lập đang bật cổng
-   và người dùng đang lập phiếu thành phẩm, kèm lối tắt sang luồng "Tạo phiếu từ KTCL". */
-.qc-gate-hint {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: 4px 8px;
-	margin-bottom: 12px;
-	padding: 8px 10px;
-	border-radius: 8px;
-	color: #92400e;
-	background: color-mix(in srgb, #f59e0b 14%, transparent);
-}
-
-.qc-gate-hint__link {
-	padding: 0;
-	border: 0;
-	background: none;
-	font: inherit;
-	font-weight: 600;
-	color: var(--text-primary);
-	text-decoration: underline;
-	cursor: pointer;
-	white-space: nowrap;
+	width: 100%;
+	max-width: 100%;
 }

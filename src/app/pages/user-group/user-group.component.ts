@@ -51,7 +51,7 @@ export class UserGroupComponent extends PermissionAwarePage implements OnInit {
   private readonly groupApi = inject(UserGroupApiService);
   private readonly functionApi = inject(FunctionApiService);
   private readonly functionGroupApi = inject(FunctionGroupApiService);
-  private readonly userApi = inject(UserApiService);
+  // private readonly userApi = inject(UserApiService);
   private readonly orgApi = inject(OrganizationApiService);
   private readonly messages = inject(MessageService);
   private readonly confirm = inject(ConfirmationService);

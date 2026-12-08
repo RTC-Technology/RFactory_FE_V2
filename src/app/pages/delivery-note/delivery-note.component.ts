@@ -28,7 +28,7 @@ import { ProductApiService, UnitApiService } from '../../core/services/product-a
 import { SplitStateService } from '../../core/services/split-state.service';
 import { WarehouseApiService } from '../../core/services/warehouse-api.service';
 import { DELIVERY_NOTE_STATUSES, DELIVERY_NOTE_TRANSPORT_METHODS, DELIVERY_NOTE_VEHICLE_TYPES, DeliveryNoteDto, DeliveryNoteItemDto, DeliveryNoteReceiverDto, DeliveryNoteRequest, DeliveryNoteSenderDto, DeliveryNoteSourceDto } from '../../domain/models/delivery-note.model';
-import { GOODS_ISSUE_STATUSES } from '../../domain/models/goods-issue.model';
+import { GOODS_ISSUE_STATUSES, GOODS_ISSUE_TYPES } from '../../domain/models/goods-issue.model';
 import { productStatusOf } from '../../domain/models/product.model';
 import { forkJoin, Observable } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -193,7 +193,7 @@ export class DeliveryNoteComponent extends PermissionAwarePage implements OnInit
 		return this.goodsIssueApi.items()
 			// .filter(x => x.issueType == sourceType || sourceType == 0)
 			.map(p => {
-				const type = GOODS_ISSUE_STATUSES.find(s => s.value === p.issueType);
+				const type = GOODS_ISSUE_TYPES.find(s => s.value === p.issueType);
 				return {
 					value: p.id,
 					label: p.issueNo,

@@ -54,7 +54,7 @@ const LABEL_KEYS: Record<EntityKind, string> = {
 })
 export class OrganizationComponent extends PermissionAwarePage implements OnInit {
   private readonly orgApi = inject(OrganizationApiService);
-  private readonly userApi = inject(UserApiService);
+  // private readonly userApi = inject(UserApiService);
   private readonly messages = inject(MessageService);
   private readonly confirm = inject(ConfirmationService);
   readonly i18n = inject(I18nService);
@@ -209,21 +209,21 @@ export class OrganizationComponent extends PermissionAwarePage implements OnInit
     this.formError.set('');
     this.form = kind === 'org'
       ? {
-          ...this._emptyForm(),
-          code: (row as OrganizationDto).organizationCode,
-          name: (row as OrganizationDto).organizationName,
-          parentId: (row as OrganizationDto).parentId ?? null,
-        }
+        ...this._emptyForm(),
+        code: (row as OrganizationDto).organizationCode,
+        name: (row as OrganizationDto).organizationName,
+        parentId: (row as OrganizationDto).parentId ?? null,
+      }
       : {
-          ...this._emptyForm(),
-          code: (row as UserDto).code,
-          name: (row as UserDto).fullName,
-          loginName: (row as UserDto).loginName,
-          email: (row as UserDto).email ?? '',
-          isAdmin: (row as UserDto).isAdmin,
-          // Left blank on purpose: the backend reads null as "keep the stored hash".
-          password: '',
-        };
+        ...this._emptyForm(),
+        code: (row as UserDto).code,
+        name: (row as UserDto).fullName,
+        loginName: (row as UserDto).loginName,
+        email: (row as UserDto).email ?? '',
+        isAdmin: (row as UserDto).isAdmin,
+        // Left blank on purpose: the backend reads null as "keep the stored hash".
+        password: '',
+      };
     this.dialogOpen.set(true);
   }
 

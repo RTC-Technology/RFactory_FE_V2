@@ -5,6 +5,10 @@
   "compilerOptions": {
     "outDir": "./dist/out-tsc",
     "rootDir": "./src",
+    "baseUrl": ".",
+    "paths": {
+      "@rfactory/gantt-chart": ["src/app/shared/gantt-chart/index.ts"]
+    },
     "strict": true,
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
