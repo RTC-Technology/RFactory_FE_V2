@@ -15,8 +15,11 @@ import { PERMISSIONS } from '../../core/auth/permissions';
 import { GoodsReceiptApiService, GoodsReceiptDetailApiService } from '../../core/services/goods-receipt-api.service';
 import {
 	GOODS_RECEIPT_STATUS_ENUM,
-	GOODS_RECEIPT_STATUSES, GOODS_RECEIPT_TYPES, GoodsReceiptDetailDto, GoodsReceiptDto, GoodsReceiptRequest,
+	GOODS_RECEIPT_STATUSES, GOODS_RECEIPT_TYPES, GoodsReceiptDetailDto, GoodsReceiptDto, GoodsReceiptRequest, GoodsReceiptQcPrefillDto,
+
 } from '../../domain/models/goods-receipt.model';
+import { InspectionExecutionApiService } from '../../core/services/quality-api.service';
+import { isApprovedForWarehouse } from '../../domain/models/quality.model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -34,7 +37,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { SupplierApiService } from '../../core/services/master-data-api.service';
 import { PurchaseOrderDto } from '../../domain/models/purchase-order.model';
 import { TabsModule } from 'primeng/tabs';
-import { AuthService } from '../../core/services/auth.service';
+import { SystemSettingApiService } from '../../core/services/system-setting-api.service';
 
 type EntityKind = 'goodsReceipt' | 'goodsReceiptDetail';
 
@@ -265,6 +268,8 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 
 	ngOnInit(): void {
 		this.reload();
+		// Cổng KTCL chỉ là gợi ý trên màn hình này — việc chặn vẫn do máy chủ quyết định.
+		this.loadQcGateSettings();
 	}
 
 	reload(): void {
@@ -406,6 +411,16 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 	addDetailRow(tab: { content: GoodsReceiptDto }): void {
 		tab.content.goodsReceiptDetails = [...tab.content.goodsReceiptDetails, this._emptyDetailRow()];
 	}
+	/**
+	 * Phiếu nhập kho thành phẩm luôn tham chiếu Lệnh sản xuất — cổng KTCL đọc `ReferenceId` theo
+	 * đúng nghĩa đó — nên khoá sẵn `ReferenceType` khi chọn loại phiếu thay vì để người dùng gõ tay
+	 * một giá trị mà máy chủ sẽ bỏ qua (`_saveReceipt` cũng chuẩn hoá lại lần nữa).
+	 * Không xoá giá trị khi đổi sang loại phiếu khác: phiếu mua hàng có thể đang sửa tham chiếu sẵn.
+	 */
+	onReceiptTypeChange(receiptType: number | null | undefined): void {
+		this.form.receiptType = receiptType ?? 1;
+		if (this.form.receiptType === 2) this.form.referenceType = 'ProductionOrder';
+	}
 
 	removeDetailRow(tab: { content: GoodsReceiptDto }, row: GoodsReceiptDetailDto): void {
 		// No bookkeeping for lines the server already stores: the save sends the whole set and
@@ -427,7 +442,10 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 	// 	this.onUnitChange(row);
 	// }
 
-	/** Received quantity tracks the ordered one until someone edits it apart. */
+	/**
+	 * Received quantity is a mirror of the ordered one, never a second number: the grid no longer
+	 * offers it for editing because the gate and the stock ledger both read `quantity`.
+	 */
 	onDetailQuantityChange(row: GoodsReceiptDetailDto, quantity: number | null): void {
 		// const prev = row.quantity ?? 0;
 		// const next = quantity ?? 0;
@@ -435,6 +453,8 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 		// 	row.receivedQty = next;
 		// }
 		// row.quantity = next;
+		row.quantity = quantity ?? 0;
+		row.receivedQty = row.quantity;
 		this.onUnitChange(row);
 	}
 
@@ -585,6 +605,142 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 					});
 			},
 		});
+	}
+
+	// ─── Lập phiếu nhập kho thành phẩm từ KTCL (Guide #8) ───────────────────────
+
+	private readonly inspectionExecutionApi = inject(InspectionExecutionApiService);
+	private readonly systemSettingApi = inject(SystemSettingApiService);
+
+	readonly qcDialogOpen = signal(false);
+	readonly qcExecutionId = signal<number | null>(null);
+	readonly qcPrefill = signal<GoodsReceiptQcPrefillDto | null>(null);
+	readonly qcLoading = signal(false);
+	readonly qcError = signal('');
+
+	/**
+	 * Cổng KTCL trước nhập kho đang bật? Màn hình chỉ dùng cờ này để nhắc trước và mở luồng
+	 * "Tạo phiếu từ KTCL"; chặn hay không vẫn do `QcWarehouseGateService` quyết định ở máy chủ.
+	 */
+	readonly qcGateRequired = signal(false);
+
+	/**
+	 * `GET api/settings/qc-warehouse/active` là bản đọc không cần quyền `settings.view`, nên
+	 * người lập phiếu nhập kho biết được cổng đang bật mà không phải là người quản trị thiết lập.
+	 */
+	loadQcGateSettings(): void {
+		this.systemSettingApi.getActiveQcWarehouseSettings().subscribe({
+			next: settings => this.qcGateRequired.set(!!settings?.requireBeforeWarehouseReceipt),
+			// Fail-open: một lần đọc thiết lập lỗi chỉ làm mất phần nhắc nhở, không được chặn
+			// người dùng — máy chủ vẫn kiểm tra lại khi lưu phiếu.
+			error: () => this.qcGateRequired.set(false),
+		});
+	}
+
+	/**
+	 * Cổng chỉ đứng trước phiếu nhập kho thành phẩm (loại 2), nên chỉ nhắc khi người dùng đang
+	 * lập đúng loại phiếu đó.
+	 */
+	showQcGateHint(): boolean {
+		return this.qcGateRequired() && this.form.receiptType === 2;
+	}
+
+	/**
+	 * Chỉ phiếu kiểm tra đã kết luận "Đồng ý nhập kho" mới lập được phiếu nhập thành phẩm,
+	 * nên danh sách chọn lọc sẵn — backend vẫn là nơi quyết định cuối cùng qua
+	 * `canCreateReceipt` trong dữ liệu gợi ý.
+	 */
+	readonly qcExecutionOptions = computed(() => {
+		const products = new Map(this.productApi.items().map(p => [p.id, `${p.productCode} · ${p.productName}`]));
+
+		return this.inspectionExecutionApi.items()
+			// Cùng quy tắc với backend: cờ rõ ràng thắng, còn phiếu Đạt / Đạt một phần mà chưa
+			// kết luận thì mặc định được phép nhập kho.
+			.filter(e => isApprovedForWarehouse(e))
+			.map(e => ({
+				value: e.id,
+				label: `${e.executionNo}${products.has(e.productId) ? ` · ${products.get(e.productId)}` : ''}`,
+			}));
+	});
+
+	openQcDialog(): void {
+		this.qcDialogOpen.set(true);
+		this.qcExecutionId.set(null);
+		this.qcPrefill.set(null);
+		this.qcError.set('');
+
+		// Danh sách phiếu kiểm tra thường chưa được tải trên màn hình này.
+		if (this.inspectionExecutionApi.items().length === 0) {
+			this.inspectionExecutionApi.load().subscribe({
+				error: (err: HttpErrorResponse) => this._fail(this.i18n.t('goodsReceipt.qc.errLoad'), err),
+			});
+		}
+	}
+
+	onQcExecutionChange(executionId: number | null): void {
+		this.qcExecutionId.set(executionId);
+		this.qcPrefill.set(null);
+		this.qcError.set('');
+
+		if (executionId == null) return;
+
+		this.qcLoading.set(true);
+		this.goodsReceiptApi.buildFromQc(executionId).subscribe({
+			next: prefill => {
+				this.qcLoading.set(false);
+				this.qcPrefill.set(prefill);
+			},
+			error: (err: HttpErrorResponse) => {
+				this.qcLoading.set(false);
+				this.qcError.set(err.error?.message || this.i18n.t('goodsReceipt.qc.errLoad'));
+			},
+		});
+	}
+
+	/**
+	 * Đổ dữ liệu gợi ý vào form tạo phiếu. Đây vẫn chỉ là bản nháp — phiếu chỉ được ghi
+	 * khi người dùng bấm Lưu, nên có thể sửa kho, vị trí, số lô trước khi lưu.
+	 */
+	applyQcPrefill(): void {
+		const prefill = this.qcPrefill();
+		if (!prefill?.canCreateReceipt) return;
+
+		// `ReferenceId` của phiếu nhập kho thành phẩm là Lệnh sản xuất, KHÔNG phải phiếu kiểm
+		// tra: `QcWarehouseGateService` đọc chính trường này để đối chiếu Trạng thái KTCL và để
+		// cộng số lượng đã nhập trước đó. Ghi id phiếu kiểm tra vào đây sẽ làm cổng báo
+		// "Không tìm thấy Lệnh sản xuất" và vô hiệu hoá phần giảm trừ số lượng.
+		const productionOrderId = prefill.productionOrderId ?? null;
+		if (!productionOrderId) {
+			this.qcError.set(this.i18n.t('goodsReceipt.qc.errNoProductionOrder'));
+			return;
+		}
+
+		this.editingId.set(null);
+		this.formError.set('');
+		this.form = {
+			...this._emptyForm(),
+			receiptNo: this._nextReceiptNo(),
+			// 2 = Nhập kho thành phẩm; phiếu sinh ra từ phiếu kiểm tra chất lượng.
+			receiptType: 2,
+			referenceType: 'ProductionOrder',
+			referenceId: productionOrderId,
+			remark: prefill.remark?.trim()
+				|| (prefill.executionNo ? `${this.i18n.t('goodsReceipt.qc.reference')}: ${prefill.executionNo}` : ''),
+		};
+
+		const row = this._emptyDetailRow();
+		row.productId = prefill.productId;
+		row.unitId = prefill.unitId ?? 0;
+		row.defaultUnitId = this.productApi.items().find(p => p.id === prefill.productId)?.defaultUnitId ?? row.unitId;
+		row.lotNo = prefill.lotNo ?? '';
+		// Số lượng còn được nhập = Đã kiểm tra đạt - Đã nhập trước đó.
+		row.quantity = prefill.remainingQuantity > 0 ? prefill.remainingQuantity : prefill.quantity;
+		row.receivedQty = row.quantity;
+		this.onUnitChange(row);
+
+		this.detailRows.set([row]);
+		this.qcDialogOpen.set(false);
+		this.dialogOpen.set(true);
 	}
 
 	// ─── Internals ──────────────────────────────────────────────────────────────
@@ -789,7 +945,10 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 			receiptNo: content.receiptNo.trim(),
 			warehouseId: content.warehouseId,
 			supplierId: content.supplierId,
-			referenceType: content.referenceType?.trim() || null,
+			// referenceType: content.referenceType?.trim() || null,
+			referenceType: content.receiptType === 2 && !this._keepsLegacyReference(id)
+				? 'ProductionOrder'
+				: this.form.referenceType?.trim() || null,
 			referenceId: content.referenceId,
 			receiptDate: content.receiptDate,
 			remark: content.remark?.trim() || null,
@@ -835,6 +994,10 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 		};
 
 		return this.goodsReceiptApi.approve(id, body);
+	}
+
+	private _keepsLegacyReference(id: number | null): boolean {
+		return id != null && this.form.referenceType?.trim().toLowerCase() === 'inspectionexecution';
 	}
 
 	private _reconcile<T extends { id: number }>(current: T | null, rows: T[]): T | null {

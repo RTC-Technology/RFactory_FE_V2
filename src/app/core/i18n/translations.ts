@@ -206,6 +206,71 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	},
 	'settings.menuCard.open': { vi: 'Mở trang khai báo menu →', en: 'Open menu declaration →' },
 
+	// KTCL trước nhập kho (Guide #8)
+	'settings.qc.title': { vi: 'Kiểm tra chất lượng trước nhập kho', en: 'Quality control before warehouse' },
+	'settings.qc.desc': {
+		vi: 'Quy tắc chặn lập phiếu nhập kho thành phẩm khi chưa đạt KTCL. Áp dụng cho cả màn hình Nhập kho và Lệnh sản xuất.',
+		en: 'Rules that block finished-goods receipts until QC passes. Applied by both the Warehouse receipt screen and Production orders.',
+	},
+	'settings.qc.readOnlyHint': {
+		vi: 'Bạn chỉ có quyền xem thiết lập — cần quyền sửa Cài đặt để thay đổi.',
+		en: 'You can only read these settings — the Settings edit permission is required to change them.',
+	},
+	'settings.qc.requireBeforeWarehouseReceipt': {
+		vi: 'Bắt buộc KTCL thành phẩm trước khi lập phiếu nhập kho',
+		en: 'Require finished-goods QC before creating a warehouse receipt',
+	},
+	'settings.qc.requireBeforeWarehouseReceiptHint': {
+		vi: 'Khi bật, phiếu nhập kho chỉ được lập từ một phiếu kiểm tra đã duyệt đạt nhập kho.',
+		en: 'When on, a receipt can only be created from an inspection that was approved for warehouse.',
+	},
+	'settings.qc.deductInspectedQtyOnReceipt': {
+		vi: 'Giảm trừ số lượng đã kiểm tra khi lập phiếu nhập kho',
+		en: 'Deduct inspected quantity when creating a receipt',
+	},
+	'settings.qc.deductInspectedQtyOnReceiptHint': {
+		vi: 'Số lượng còn được nhập = SL đã kiểm tra − SL đã nhập trước đó.',
+		en: 'Receivable quantity = inspected quantity − quantity already received.',
+	},
+	'settings.qc.productionStatusRule': {
+		vi: 'Quy tắc cập nhật Trạng thái KTCL của Lệnh sản xuất',
+		en: 'Rule for the Production order QC status',
+	},
+	'settings.qc.productionStatusRuleHint': {
+		vi: 'Quyết định khi nào một Lệnh sản xuất được coi là đã đạt KTCL.',
+		en: 'Decides when a production order counts as QC-approved.',
+	},
+	'settings.qc.autoCreateReceipt': {
+		vi: 'Tự động lập phiếu nhập kho khi đạt KTCL',
+		en: 'Auto-create a warehouse receipt on QC pass',
+	},
+	'settings.qc.autoCreateReceiptHint': {
+		vi: 'Phiếu nháp được sinh ngay khi phiếu kiểm tra được duyệt đạt.',
+		en: 'A draft receipt is generated as soon as an inspection is approved.',
+	},
+	'settings.qc.autoCreateReceiptBy': {
+		vi: 'Kết luận chất lượng cho phép tự động lập phiếu',
+		en: 'QC results that allow auto-creation',
+	},
+	'settings.qc.autoCreateReceiptByHint': {
+		vi: 'Chỉ áp dụng khi bật tuỳ chọn tự động lập phiếu nhập kho.',
+		en: 'Only applied when auto-create warehouse receipt is on.',
+	},
+	'settings.qc.rule.allApproved': { vi: 'Tất cả phiếu kiểm tra đều đạt', en: 'All inspections approved' },
+	'settings.qc.rule.anyApproved': { vi: 'Chỉ cần một phiếu kiểm tra đạt', en: 'Any inspection approved' },
+	'settings.qc.rule.latestExecution': { vi: 'Theo phiếu kiểm tra gần nhất', en: 'Latest inspection' },
+	'settings.qc.quality.passed': { vi: 'Đạt', en: 'Passed' },
+	'settings.qc.quality.repairable': { vi: 'Sửa được', en: 'Repairable' },
+	'settings.qc.quality.downgraded': { vi: 'Hạ cấp', en: 'Downgraded' },
+	'settings.qc.save': { vi: 'Lưu thiết lập KTCL', en: 'Save QC settings' },
+	'settings.qc.saved': { vi: 'Đã lưu thiết lập KTCL.', en: 'QC settings saved.' },
+	'settings.qc.errLoad': { vi: 'Không thể tải thiết lập KTCL.', en: 'Failed to load QC settings.' },
+	'settings.qc.errSave': { vi: 'Không thể lưu thiết lập KTCL.', en: 'Failed to save QC settings.' },
+	'settings.qc.errQualitiesRequired': {
+		vi: 'Chọn ít nhất một kết luận chất lượng khi bật tự động lập phiếu nhập kho.',
+		en: 'Select at least one QC result when auto-create receipt is on.',
+	},
+
 	// ─── Menu manager ─────────────────────────────────────────────────────────
 	'menu.title': { vi: 'Khai báo menu', en: 'Menu declaration' },
 	'menu.subtitle': {
@@ -932,6 +997,51 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'goodsReceipt.err.warehouseRequired': {
 		vi: 'Kho không được để trống.',
 		en: 'Warehouse is required.',
+	},
+	'goodsReceipt.err.notFound': {
+		vi: 'Không tìm thấy phiếu nhập kho.',
+		en: 'Goods receipt not found.',
+	},
+
+	// Lập phiếu nhập kho thành phẩm từ Phiếu kiểm tra chất lượng (Guide #8) — cổng QC
+	// đứng trước kho: chỉ hàng đã "Đồng ý nhập kho" mới sinh được phiếu nhập.
+	'goodsReceipt.qc.action': { vi: 'Tạo phiếu từ KTCL', en: 'Create from QC' },
+	'goodsReceipt.qc.actionHint': {
+		vi: 'Lập phiếu nhập kho thành phẩm từ phiếu kiểm tra chất lượng đã duyệt',
+		en: 'Create a finished-goods receipt from an approved QC inspection',
+	},
+	'goodsReceipt.qc.gateHint': {
+		vi: 'Cổng KTCL trước nhập kho đang bật: phiếu thành phẩm chỉ lập được cho Lệnh sản xuất đã đồng ý nhập kho và không vượt quá số lượng đã kiểm tra đạt.',
+		en: 'The pre-warehouse QC gate is on: a finished-goods receipt can only be created for a production order approved for warehouse and cannot exceed the inspected-passed quantity.',
+	},
+	'goodsReceipt.qc.dialogTitle': {
+		vi: 'Lập phiếu nhập từ phiếu kiểm tra chất lượng',
+		en: 'Create receipt from QC inspection',
+	},
+	'goodsReceipt.qc.dialogHint': {
+		vi: 'Chọn phiếu kiểm tra đã kết luận "Đồng ý nhập kho". Số lượng nhập được gợi ý bằng số lượng đã kiểm tra đạt trừ số đã nhập trước đó.',
+		en: 'Pick an inspection concluded "approved for warehouse". The quantity is pre-filled with the inspected quantity minus what was already received.',
+	},
+	'goodsReceipt.qc.execution': { vi: 'Phiếu kiểm tra', en: 'QC inspection' },
+	'goodsReceipt.qc.executionPlaceholder': { vi: 'Chọn phiếu kiểm tra…', en: 'Pick an inspection…' },
+	'goodsReceipt.qc.emptyExecutions': {
+		vi: 'Chưa có phiếu kiểm tra nào được duyệt nhập kho.',
+		en: 'No inspection has been approved for warehouse yet.',
+	},
+	'goodsReceipt.qc.product': { vi: 'Sản phẩm', en: 'Product' },
+	'goodsReceipt.qc.qcStatus': { vi: 'Kết luận KTCL', en: 'QC result' },
+	'goodsReceipt.qc.inspectedQuantity': { vi: 'SL đã kiểm tra', en: 'Inspected qty' },
+	'goodsReceipt.qc.receivedQuantity': { vi: 'SL đã nhập', en: 'Received qty' },
+	'goodsReceipt.qc.remainingQuantity': { vi: 'SL còn được nhập', en: 'Remaining qty' },
+	'goodsReceipt.qc.createDraft': { vi: 'Tạo phiếu nháp', en: 'Create draft' },
+	'goodsReceipt.qc.reference': { vi: 'Theo phiếu kiểm tra', en: 'Per QC inspection' },
+	'goodsReceipt.qc.errLoad': {
+		vi: 'Không tải được dữ liệu phiếu kiểm tra chất lượng.',
+		en: 'Could not load the QC inspection data.',
+	},
+	'goodsReceipt.qc.errNoProductionOrder': {
+		vi: 'Phiếu kiểm tra chưa gắn với Lệnh sản xuất nên chưa lập được phiếu nhập kho thành phẩm.',
+		en: 'The inspection is not linked to a production order, so no goods receipt can be created from it.',
 	},
 
 
@@ -3287,6 +3397,7 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'inspectionPlan.type.oqc': { vi: 'OQC - Kiểm tra xuất hàng', en: 'OQC - Outgoing Quality Control' },
 	'inspectionPlan.type.fqc': { vi: 'FQC - Kiểm tra thành phẩm', en: 'FQC - Final Quality Control' },
 	'inspectionPlan.version': { vi: 'Phiên bản', en: 'Version' },
+	'inspectionPlan.sampleSize': { vi: 'Cỡ mẫu', en: 'Sample Size' },
 	'inspectionPlan.status': { vi: 'Trạng thái', en: 'Status' },
 	'inspectionPlan.status.unset': { vi: '— Chọn trạng thái —', en: '— Select Status —' },
 	'inspectionPlan.status.draft': { vi: 'Bản nháp', en: 'Draft' },
@@ -3352,6 +3463,8 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'inspectionExecution.serialNo': { vi: 'Số serial', en: 'Serial No' },
 	'inspectionExecution.productionOrder': { vi: 'Lệnh sản xuất', en: 'Production Order' },
 	'inspectionExecution.productionOrder.unset': { vi: '— Chọn Lệnh sản xuất —', en: '— Select Production Order —' },
+	'inspectionExecution.inspectionRequest': { vi: 'Yêu cầu kiểm tra', en: 'Inspection Request' },
+	'inspectionExecution.inspectionRequest.unset': { vi: '— Chọn Yêu cầu kiểm tra —', en: '— Select Inspection Request —' },
 	'inspectionExecution.inspectionType': { vi: 'Loại kiểm tra', en: 'Inspection Type' },
 	'inspectionExecution.type': { vi: 'Loại kiểm tra', en: 'Inspection Type' },
 	'inspectionExecution.type.unset': { vi: '— Chọn loại kiểm tra —', en: '— Select Inspection Type —' },
@@ -3373,11 +3486,44 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'inspectionExecution.inspector': { vi: 'Người kiểm tra', en: 'Inspector' },
 	'inspectionExecution.inspector.unset': { vi: '— Chọn Người kiểm tra —', en: '— Select Inspector —' },
 	'inspectionExecution.remark': { vi: 'Ghi chú', en: 'Remark' },
+	'inspectionExecution.inspectedQuantity': { vi: 'Số lượng đã kiểm tra', en: 'Inspected Quantity' },
+	'inspectionExecution.approvedForWarehouse': { vi: 'Duyệt nhập kho', en: 'Approved For Warehouse' },
+	'inspectionExecution.approvedForWarehouse.unset': { vi: '— Chọn kết luận —', en: '— Select Decision —' },
+	'inspectionExecution.approvedForWarehouse.approved': { vi: 'Đạt — cho nhập kho', en: 'Approved — release to warehouse' },
+	'inspectionExecution.approvedForWarehouse.rejected': { vi: 'Không đạt — chặn nhập kho', en: 'Rejected — block warehouse' },
 	'inspectionExecution.empty': { vi: 'Chưa có thực thi kiểm tra nào.', en: 'No inspection executions yet.' },
 	'inspectionExecution.emptyHint': { vi: 'Chọn thực thi kiểm tra để xem chi tiết.', en: 'Select an inspection execution to view details.' },
 	'inspectionExecution.err.load': { vi: 'Không thể tải danh sách thực thi kiểm tra.', en: 'Failed to load inspection executions.' },
 	'inspectionExecution.err.executionNoRequired': { vi: 'Mã thực thi không được để trống.', en: 'Execution number is required.' },
 	'inspectionExecution.err.executionNoTaken': { vi: 'Mã thực thi "{executionNo}" đã tồn tại.', en: 'Execution number "{executionNo}" already exists.' },
+
+	// ─── Inspection Request (Yêu cầu kiểm tra chất lượng) ─────────────────────
+	'inspectionRequest.title': { vi: 'Yêu cầu kiểm tra chất lượng', en: 'Quality Inspection Requests' },
+	'inspectionRequest.lower': { vi: 'yêu cầu kiểm tra', en: 'inspection request' },
+	'inspectionRequest.requestNo': { vi: 'Số phiếu yêu cầu', en: 'Request No' },
+	'inspectionRequest.requestDate': { vi: 'Ngày yêu cầu', en: 'Request Date' },
+	'inspectionRequest.purpose': { vi: 'Mục đích kiểm tra', en: 'Inspection Purpose' },
+	'inspectionRequest.purpose.afterProduction': { vi: 'Kiểm tra TP sau sản xuất', en: 'Post-Production Inspection' },
+	'inspectionRequest.purpose.afterOutsourcing': { vi: 'Kiểm tra TP sau gia công', en: 'Post-Outsourcing Inspection' },
+	'inspectionRequest.object': { vi: 'Đối tượng kiểm tra', en: 'Inspection Object' },
+	'inspectionRequest.object.finishedGood': { vi: 'Thành phẩm', en: 'Finished Good' },
+	'inspectionRequest.object.operation': { vi: 'Công đoạn', en: 'Operation' },
+	'inspectionRequest.status.all': { vi: 'Tất cả', en: 'All' },
+	'inspectionRequest.status.pending': { vi: 'Chưa thực hiện', en: 'Pending' },
+	'inspectionRequest.status.inProgress': { vi: 'Đang thực hiện', en: 'In Progress' },
+	'inspectionRequest.status.completed': { vi: 'Đã hoàn thành', en: 'Completed' },
+	'inspectionRequest.status.cancelled': { vi: 'Hủy bỏ', en: 'Cancelled' },
+	'inspectionRequest.priority': { vi: 'Mức độ ưu tiên', en: 'Priority' },
+	'inspectionRequest.priority.low': { vi: 'Thấp', en: 'Low' },
+	'inspectionRequest.priority.medium': { vi: 'Vừa', en: 'Medium' },
+	'inspectionRequest.priority.high': { vi: 'Cao', en: 'High' },
+	'inspectionRequest.dueDate': { vi: 'Hạn kiểm tra', en: 'Inspection Due Date' },
+	'inspectionRequest.productionOrder': { vi: 'Lệnh sản xuất', en: 'Production Order' },
+	'inspectionRequest.outsourcingOrder': { vi: 'Đơn thuê gia công', en: 'Outsourcing Order' },
+	'inspectionRequest.statisticTicket': { vi: 'Phiếu thống kê', en: 'Statistical Ticket' },
+	'inspectionRequest.createExecution': { vi: 'Tạo phiếu kiểm tra', en: 'Create Inspection Ticket' },
+	'inspectionRequest.allowMultiple': { vi: 'YC kiểm tra nhiều lần', en: 'Allow multiple inspections' },
+	'common.exportExcel': { vi: 'Xuất Excel', en: 'Export Excel' },
 
 	// ─── Inspection Result ─────────────────────────────────────────────────────
 	'inspectionResult.title': { vi: 'Kết quả kiểm tra', en: 'Inspection Results' },
@@ -4361,6 +4507,31 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'productionOrder.stat.inProgress': { vi: 'Đang chạy', en: 'In Progress' },
 	'productionOrder.stat.completed': { vi: 'Hoàn thành', en: 'Completed' },
 	'productionOrder.stat.completionRate': { vi: 'Tỷ lệ hoàn thành', en: 'Completion Rate' },
+	// ─── QC trước nhập kho (Guide #8) ─────────────────────────────────────────
+	'productionOrder.qcStatus': { vi: 'KTCL', en: 'QC Status' },
+	'productionOrder.qcStatus.notInspected': { vi: 'Chưa kiểm tra', en: 'Not inspected' },
+	'productionOrder.qcStatus.approved': { vi: 'Đồng ý nhập kho', en: 'Approved for warehouse' },
+	'productionOrder.qcStatus.rejected': { vi: 'Không đồng ý nhập kho', en: 'Rejected for warehouse' },
+	'productionOrder.action.updateQcStatus': { vi: 'Cập nhật KTCL', en: 'Update QC' },
+	'productionOrder.action.updateQcStatusHint': {
+		vi: 'Cập nhật trạng thái kiểm tra chất lượng trước nhập kho cho các lệnh đã chọn',
+		en: 'Update the pre-warehouse QC status for the selected orders',
+	},
+	'productionOrder.qcDialog.title': { vi: 'Cập nhật trạng thái KTCL', en: 'Update QC status' },
+	'productionOrder.qcDialog.hint': {
+		vi: 'Áp dụng cho {count} lệnh sản xuất đã chọn.',
+		en: 'Applies to {count} selected production order(s).',
+	},
+	'productionOrder.qcDialog.remarkPlaceholder': {
+		vi: 'Lý do / ghi chú kiểm tra…',
+		en: 'Reason / inspection note…',
+	},
+	'productionOrder.ok.qcStatusUpdated': {
+		vi: 'Đã cập nhật KTCL cho {count} lệnh sản xuất',
+		en: 'QC status updated for {count} production order(s)',
+	},
+
+
 
 	// ─── Production Order Details ( Guide Features) ──────────────────────
 	'productionOrder.orderType': { vi: 'Loại lệnh', en: 'Order Type' },

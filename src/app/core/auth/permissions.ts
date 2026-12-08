@@ -67,7 +67,14 @@ export const PERMISSIONS = {
   purchaseRequestDetail: crud('purchase-request-detail'),
 
   purchaseDeliverySchedule: crud('purchase-order-delivery-schedule'),
-  productionOrder: crud('production-order'),
+  productionOrder: {
+    ...crud('production-order'),
+    /**
+     * Cập nhật nhanh Trạng thái KTCL trước nhập kho (Guide #8) — không phải một CRUD verb,
+     * nên đứng ngoài `crud()` để không mọc ra `update-qc-status` ở mọi entity khác.
+     */
+    updateQcStatus: 'production-order.update-qc-status',
+  },
   qrCode: crud('qrcode'),
   labelTemplate: crud('label-template'),
   packingSpecification: crud('packing-specification'),
@@ -103,6 +110,7 @@ export const PERMISSIONS = {
 
   inspectionPlan: crud('inspection-plan'),
   inspectionItem: crud('inspection-item'),
+  inspectionRequest: crud('inspection-request'),
   inspectionExecution: crud('inspection-execution'),
   inspectionResult: crud('inspection-result'),
 

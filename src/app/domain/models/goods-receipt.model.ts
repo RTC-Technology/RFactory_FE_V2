@@ -92,6 +92,41 @@ export type GoodsReceiptRequest = Omit<GoodsReceiptDto, 'id' | 'goodsReceiptDeta
 
 export type GoodsReceiptDetailRequest = Omit<GoodsReceiptDetailDto, 'id'>;
 
+/**
+ * Dữ liệu gợi ý để lập Phiếu nhập kho thành phẩm trực tiếp từ Phiếu kiểm tra chất lượng
+ * đã "Đồng ý nhập kho" (Guide #8). Backend: `GET api/goods-receipt/receipts/from-qc/{id}`.
+ */
+export interface GoodsReceiptQcPrefillDto {
+	inspectionExecutionId: number;
+	executionNo?: string | null;
+	productionOrderId?: number | null;
+	productionOrderNo?: string | null;
+	productId: number;
+	productCode?: string | null;
+	productName?: string | null;
+	unitId?: number | null;
+	unitName?: string | null;
+	/** Số lượng được phép nhập kho (số lượng đã kiểm tra đạt). */
+	quantity: number;
+	/** Số lượng đã nhập kho trước đó của Lệnh sản xuất này. */
+	receivedQuantity: number;
+	/** Số lượng còn được phép nhập kho = Đã kiểm tra - Đã nhập. */
+	remainingQuantity: number;
+	lotNo?: string | null;
+	approvedForWarehouse: boolean;
+	/** 0 = Chưa kiểm tra, 1 = Đồng ý nhập kho, 2 = Không đồng ý nhập kho. */
+	qcStatus: number;
+	qcStatusName: string;
+	completedAt?: string | null;
+	inspectorId?: number | null;
+	remark?: string | null;
+	/** `true` khi phiếu kiểm tra đủ điều kiện sinh phiếu nhập kho thành phẩm. */
+	canCreateReceipt: boolean;
+	/** Giải thích lý do khi `canCreateReceipt` = `false`. */
+	message?: string | null;
+}
+
+
 
 export const GOODS_RECEIPT_TYPES = [
 	{

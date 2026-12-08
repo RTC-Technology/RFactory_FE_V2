@@ -23,13 +23,16 @@ import { CustomerApiService, LineApiService } from '../../core/services/master-d
 import { WorkCenterApiService } from '../../core/services/organization-api.service';
 import { BomApiService, ProductApiService, RoutingApiService, RoutingOperationApiService, UnitApiService } from '../../core/services/product-api.service';
 import { ProductionOrderApiService } from '../../core/services/production-order-api.service';
+import { SystemSettingApiService } from '../../core/services/system-setting-api.service';
 import { WarehouseApiService } from '../../core/services/warehouse-api.service';
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
 import {
 	PRODUCTION_ORDER_PRIORITIES,
+	PRODUCTION_ORDER_QC_STATUSES,
 	PRODUCTION_ORDER_STATUSES,
 	PRODUCTION_ORDER_TYPES,
 	productionOrderPriorityOf,
+	productionOrderQcStatusOf,
 	productionOrderStatusOf,
 	productionOrderTypeOf,
 	ProductionOrderCreateRequest,
@@ -86,6 +89,7 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 	readonly employeeApi = inject(EmployeeApiService);
 	readonly customerApi = inject(CustomerApiService);
 	readonly unitApi = inject(UnitApiService);
+	private readonly systemSettingApi = inject(SystemSettingApiService);
 
 	private readonly messages = inject(MessageService);
 	private readonly confirm = inject(ConfirmationService);
@@ -94,6 +98,7 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 	readonly statusOptions = PRODUCTION_ORDER_STATUSES;
 	readonly priorityOptions = PRODUCTION_ORDER_PRIORITIES;
 	readonly orderTypeOptions = PRODUCTION_ORDER_TYPES;
+	readonly qcStatusOptions = PRODUCTION_ORDER_QC_STATUSES;
 
 	readonly orders = this.api.items;
 	readonly loading = this.api.loading;
@@ -112,6 +117,21 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 	readonly activeDialogTab = signal<string>('general');
 	readonly showProgressDialog = signal<boolean>(false);
 	readonly selectedOrder = signal<ProductionOrderDto | null>(null);
+
+	// ─── QC trước nhập kho (Guide #8) ─────────────────────────────────────────
+	/** Các lệnh được tick để cập nhật KTCL hàng loạt. */
+	readonly selectedOrders = signal<ProductionOrderDto[]>([]);
+	readonly showQcDialog = signal<boolean>(false);
+	readonly qcStatusValue = signal<number>(1);
+	readonly qcRemark = signal<string>('');
+	readonly qcSaving = signal<boolean>(false);
+
+	/**
+	 * Thiết lập "KTCL trước nhập kho" đang bật thì Trạng thái KTCL do Phiếu kiểm tra quyết định:
+	 * máy chủ từ chối cập nhật tay (`ProductionOrderService.BulkUpdateQcStatusAsync`), nên giấu
+	 * luôn lối sửa tay thay vì để người dùng bấm rồi nhận lỗi.
+	 */
+	readonly qcGateRequired = signal<boolean>(false);
 
 	// Form states
 	formOrderNo = signal<string>('');
@@ -304,6 +324,19 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 	ngOnInit(): void {
 		this.refresh();
 		this.loadLookups();
+		this.loadQcGateSettings();
+	}
+
+	/**
+	 * `GET api/settings/qc-warehouse/active` mở cho mọi người dùng đã đăng nhập, nên màn hình này
+	 * biết được cổng KTCL đang bật mà không cần quyền `settings.view`.
+	 * Lỗi đọc thiết lập thì coi như đang tắt: máy chủ vẫn là nơi chặn cuối cùng.
+	 */
+	private loadQcGateSettings(): void {
+		this.systemSettingApi.getActiveQcWarehouseSettings().subscribe({
+			next: settings => this.qcGateRequired.set(!!settings?.requireBeforeWarehouseReceipt),
+			error: () => this.qcGateRequired.set(false),
+		});
 	}
 
 	refresh(): void {
@@ -337,6 +370,52 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 
 	statusInfo(status: number) {
 		return productionOrderStatusOf(status);
+	}
+
+	// ─── QC trước nhập kho (Guide #8) ─────────────────────────────────────────
+	qcStatusInfo(qcStatus?: number | null) {
+		return productionOrderQcStatusOf(qcStatus);
+	}
+
+	openQcDialog(): void {
+		// Cổng KTCL đang bật thì sửa tay không còn giá trị; nút đã bị ẩn, chốt thêm ở đây để
+		// không có đường nào khác mở được hộp thoại.
+		if (this.qcGateRequired()) return;
+		if (this.selectedOrders().length === 0) return;
+		// Mặc định lấy theo lệnh đầu tiên; "Chưa kiểm tra" thì gợi ý luôn "Đồng ý nhập kho".
+		const first = this.selectedOrders()[0]?.qcStatus ?? 0;
+		this.qcStatusValue.set(first === 0 ? 1 : first);
+		this.qcRemark.set('');
+		this.showQcDialog.set(true);
+	}
+
+	applyQcStatus(): void {
+		const ids = this.selectedOrders().map(o => o.id);
+		if (ids.length === 0) return;
+		// Máy chủ chặn khi cổng KTCL đang bật; đừng gửi đi rồi hiện lỗi.
+		if (this.qcGateRequired()) return;
+
+		this.qcSaving.set(true);
+		this.api
+			.bulkQcStatus({
+				orderIds: ids,
+				qcStatus: this.qcStatusValue(),
+				remark: this.qcRemark()?.trim() || null,
+			})
+			.subscribe({
+				next: updated => {
+					this.qcSaving.set(false);
+					this.showQcDialog.set(false);
+					this.selectedOrders.set([]);
+					this._showSuccess(this.i18n.t('productionOrder.ok.qcStatusUpdated', { count: updated }));
+					// Tải lại để lấy `qcStatusName` do backend tính (quy tắc KTCL có thể ghi đè).
+					this.refresh();
+				},
+				error: err => {
+					this.qcSaving.set(false);
+					this._showError(this.i18n.t('common.error'), err?.error?.message || err?.message);
+				},
+			});
 	}
 
 	priorityInfo(priority: number) {
@@ -767,6 +846,12 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 				this.refresh();
 			},
 			error: err => this._showError(this.i18n.t('common.error'), err?.error?.message || err?.message),
+		});
+	}
+
+	requestQualityInspection(order: ProductionOrderDto): void {
+		this.router.navigate(['/inspection-request'], {
+			queryParams: { productionOrderId: order.id },
 		});
 	}
 
