@@ -97,6 +97,13 @@ export interface ProductionOrderDto {
   status: number;
   statusName: string;
 
+  /**
+   * Trạng thái KTCL trước khi nhập kho thành phẩm (Guide #8):
+   * 0 = Chưa kiểm tra, 1 = Đồng ý nhập kho, 2 = Không đồng ý nhập kho.
+   */
+  qcStatus?: number | null;
+  qcStatusName?: string | null;
+
   batchNo?: string | null;
   productionRequestNo?: string | null;
   remark?: string | null;
@@ -166,6 +173,16 @@ export interface ProductionOrderProgressRequest {
   remark?: string | null;
 }
 
+/**
+ * Cập nhật nhanh Trạng thái KTCL cho nhiều Lệnh sản xuất (Guide #8 - mục 3).
+ * `qcStatus`: 0 = Chưa kiểm tra, 1 = Đồng ý nhập kho, 2 = Không đồng ý nhập kho.
+ */
+export interface ProductionOrderBulkQcStatusRequest {
+  orderIds: number[];
+  qcStatus: number;
+  remark?: string | null;
+}
+
 export interface ProductionOrderFilter {
   status?: number | null;
   priority?: number | null;
@@ -201,6 +218,16 @@ export const PRODUCTION_ORDER_PRIORITIES = [
   { value: 4, labelKey: 'productionOrder.priority.urgent', severity: 'danger' as const },
 ];
 
+/**
+ * Trạng thái KTCL trước nhập kho (Guide #8). 0 also stands for "chưa có giá trị" —
+ * the backend leaves `QcStatus` NULL until pre-warehouse QC is switched on.
+ */
+export const PRODUCTION_ORDER_QC_STATUSES = [
+  { value: 0, labelKey: 'productionOrder.qcStatus.notInspected', severity: 'secondary' as const },
+  { value: 1, labelKey: 'productionOrder.qcStatus.approved', severity: 'success' as const },
+  { value: 2, labelKey: 'productionOrder.qcStatus.rejected', severity: 'danger' as const },
+];
+
 export function productionOrderStatusOf(status: number): { labelKey: string; severity: 'secondary' | 'info' | 'warn' | 'success' | 'danger' | 'contrast' } {
   const found = PRODUCTION_ORDER_STATUSES.find(s => s.value === status);
   return found ?? { labelKey: 'productionOrder.status.unknown', severity: 'secondary' };
@@ -209,6 +236,12 @@ export function productionOrderStatusOf(status: number): { labelKey: string; sev
 export function productionOrderPriorityOf(priority: number): { labelKey: string; severity: 'secondary' | 'info' | 'warn' | 'danger' } {
   const found = PRODUCTION_ORDER_PRIORITIES.find(p => p.value === priority);
   return found ?? { labelKey: 'productionOrder.priority.normal', severity: 'info' };
+}
+
+/** NULL reads as "chưa kiểm tra" — the column only fills once the gate is switched on. */
+export function productionOrderQcStatusOf(qcStatus?: number | null): { labelKey: string; severity: 'secondary' | 'success' | 'danger' } {
+  const found = PRODUCTION_ORDER_QC_STATUSES.find(s => s.value === (qcStatus ?? 0));
+  return found ?? PRODUCTION_ORDER_QC_STATUSES[0];
 }
 
 export function productionOrderTypeOf(orderType: number): { labelKey: string; code: string } {

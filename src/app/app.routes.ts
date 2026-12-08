@@ -545,6 +545,19 @@ export const routes: Routes = [
 					permissionMode: 'all',
 				},
 			},
+			//inspection-request
+			{
+				path: 'inspection-request',
+				loadComponent: () =>
+					import('./pages/inspection-request/inspection-request.component').then(m => m.InspectionRequestComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.inspectionRequest.view,
+					],
+					permissionMode: 'all',
+				},
+			},
 			//inspection-execution
 			{
 				path: 'inspection-execution',

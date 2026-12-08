@@ -1,5 +1,5 @@
 <ng-template #toolbar let-kind="kind" let-perms="perms" let-canAdd="canAdd" let-hasSelection="hasSelection"
-			 let-showReload="showReload">
+			 let-showReload="showReload" let-showFromQc="showFromQc">
 	<div class="toolbar">
 		<button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!canAdd" (click)="openCreate()">
 			<svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -59,6 +59,18 @@
 		</button>
 		}
 
+		@if (showFromQc) {
+		<span class="tool__sep"></span>
+		<button *appHasPermission="perms.add" type="button" class="tool" [disabled]="loading()"
+				[title]="i18n.t('goodsReceipt.qc.actionHint')" (click)="openQcDialog()">
+			<svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+				<path d="M9 11l3 3L22 4" />
+				<path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+			</svg>
+			<span>{{ i18n.t('goodsReceipt.qc.action') }}</span>
+		</button>
+		}
+
 		<input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
 			   [attr.aria-label]="i18n.t('common.search')" (input)="applyFilter(kind, $any($event.target).value)" />
 	</div>
@@ -77,7 +89,7 @@
 					<span class="panel__count">{{ receipt().length }}</span>
 				</div>
 				<ng-container
-							  *ngTemplateOutlet="toolbar; context: { kind: 'goodsReceipt', perms: perms.goodsReceipt, canAdd: true, hasSelection: !!selectedReceipt(), showReload: true }" />
+							  *ngTemplateOutlet="toolbar; context: { kind: 'goodsReceipt', perms: perms.goodsReceipt, canAdd: true, hasSelection: !!selectedReceipt(), showReload: true, showFromQc: true }" />
 
 				<div class="table-scroll">
 					<p-table #receiptTable [value]="receipt()" [showGridlines]="true" class="grid"
@@ -176,8 +188,11 @@
 								<td class="col-serialNo">{{ row.serialNo || '—' }}</td>
 
 
+								<!-- "Số lượng nhận" chỉ là bản sao của "Số lượng", nên cột này hiển thị đúng con
+									 số đã vào kho, kể cả với phiếu cũ lưu lệch. -->
+
 								<td class="col-receivedQty">
-									{{ row.quantity != null ? (row.receivedQty | number:'1.0-2') : '—' }}
+									{{ row.quantity != null ? (row.quantity | number:'1.0-2') : '—' }}
 								</td>
 								<!-- <td class="col-unitPrice">{{ row.unitPrice ?? '—' }}</td> -->
 								<td class="col-unitPrice">
@@ -251,8 +266,10 @@
 		<div class="field-row">
 			<div class="field">
 				<label for="gr-referenceType">{{ i18n.t('goodsReceipt.referenceType') }}</label>
+				<!-- Phiếu thành phẩm luôn tham chiếu Lệnh sản xuất; giá trị do `onReceiptTypeChange`
+				     đặt sẵn nên chỉ đọc, tránh gõ lại giá trị mà máy chủ sẽ bỏ qua. -->
 				<input pInputText id="gr-referenceType" name="referenceType" [(ngModel)]="form.referenceType"
-					   autocomplete="off" />
+					   autocomplete="off" [readonly]="form.receiptType === 2" />
 			</div>
 
 			<div class="field">
@@ -276,10 +293,22 @@
 					<span class="req">*</span>
 				</label>
 				<p-select inputId="gr-receiptType" [options]="typeOptions()" optionLabel="label" optionValue="value"
-						  [(ngModel)]="form.receiptType" [placeholder]="i18n.t('product.status.unset')" appendTo="body"
+						  [(ngModel)]="form.receiptType" (onChange)="onReceiptTypeChange($event.value)"
+						  [placeholder]="i18n.t('product.status.unset')" appendTo="body"
 						  class="w-full" />
 			</div>
 		</div>
+
+		<!-- Cổng KTCL trước nhập kho đang bật (Thiết lập hệ thống): báo trước để người lập phiếu
+		     không gõ tay mã tham chiếu rồi bị máy chủ chặn, và mở luôn luồng chuẩn bên dưới. -->
+		@if (showQcGateHint()) {
+			<p class="hint qc-gate-hint">
+				<span>{{ i18n.t('goodsReceipt.qc.gateHint') }}</span>
+				<button type="button" class="qc-gate-hint__link" (click)="openQcDialog()">
+					{{ i18n.t('goodsReceipt.qc.action') }}
+				</button>
+			</p>
+		}
 
 		<div class="field">
 			<label for="gr-remark">{{ i18n.t('goodsReceipt.remark') }}</label>
@@ -362,7 +391,7 @@
 										  (ngModelChange)="onDetailProductChange(row, $event)" [filter]="true"
 										  filterBy="code,name,unit,drawingNo" [resetFilterOnHide]="true"
 										  [filterPlaceholder]="i18n.t('common.search')"
-										  [placeholder]="i18n.t('goodsReceiptDetail.selectProduct')"
+											  [placeholder]="i18n.t('goodsReceiptDetail.selectProduct')"
 										  [emptyFilterMessage]="i18n.t('goodsReceiptDetail.noProduct')" appendTo="body"
 										  class="w-full" panelStyleClass="grid-picker" scrollHeight="18rem">
 
@@ -403,7 +432,7 @@
 								<p-select [options]="unitOptions()" optionLabel="label" optionValue="value"
 										  [(ngModel)]="row.unitId" (ngModelChange)="onUnitChange(row, $event)"
 										  [filter]="true" filterBy="label"
-										  [placeholder]="i18n.t('goodsReceiptDetail.selectUnit')" appendTo="body"
+											  [placeholder]="i18n.t('goodsReceiptDetail.selectUnit')" appendTo="body"
 										  class="w-full" />
 							</td>
 
@@ -417,7 +446,7 @@
 								<p-select [options]="unitOptions()" optionLabel="label" optionValue="value"
 										  [(ngModel)]="row.defaultUnitId" (ngModelChange)="onUnitChange(row, $event)"
 										  [filter]="true" filterBy="label" disabled=""
-										  [placeholder]="i18n.t('goodsReceiptDetail.selectUnit')" appendTo="body"
+											  [placeholder]="i18n.t('goodsReceiptDetail.selectUnit')" appendTo="body"
 										  class="w-full" />
 							</td>
 
@@ -431,7 +460,7 @@
 								<p-select [options]="locationOptions(form.warehouseId)" optionLabel="label"
 										  optionValue="value" [(ngModel)]="row.locationId"
 										  (ngModelChange)="row.locationId = $event ?? 0" [filter]="true" filterBy="label"
-										  [placeholder]="i18n.t('goodsReceiptDetail.selectLocation')" appendTo="body"
+											  [placeholder]="i18n.t('goodsReceiptDetail.selectLocation')" appendTo="body"
 										  [group]="true" optionLabel="label" optionValue="value" class="w-full md:w-56"
 										  class="w-full" />
 							</td>
@@ -446,9 +475,11 @@
 
 							<td class="col-receivedQty">
 
-								<p-inputnumber inputStyleClass="cell-input cell-input--num"
-											   [(ngModel)]="row.receivedQty" mode="decimal" [showButtons]="true"
-											   inputId="minmax-buttons" [min]="0" />
+								<!-- "Số lượng nhận" không còn ô nhập riêng: cổng KTCL, tồn kho và quy đổi
+									 đơn vị đều tính trên "Số lượng", nên con số thứ hai ở đây chỉ tạo ra
+									 một chỗ để lệch (nhập 40, hệ thống ghi nhận 10). Hiển thị đúng số
+									 lượng sẽ vào kho. -->
+								<span class="cell-static">{{ row.quantity != null ? (row.quantity | number:'1.0-2') : '—' }}</span>
 							</td>
 
 							<td class="col-unitPrice">
@@ -507,6 +538,79 @@
 		</button>
 		<button pButton type="button" [disabled]="saving()" (click)="save()">
 			<span pButtonLabel>{{ saving() ? i18n.t('common.saving') : i18n.t('common.save') }}</span>
+		</button>
+	</ng-template>
+</p-dialog>
+
+<!-- ── Lập phiếu nhập kho thành phẩm từ Phiếu kiểm tra chất lượng (Guide #8) ── -->
+<p-dialog [header]="i18n.t('goodsReceipt.qc.dialogTitle')" [visible]="qcDialogOpen()"
+		  (visibleChange)="qcDialogOpen.set($event)" [modal]="true" [draggable]="false" [resizable]="false"
+		  [style]="{ width: '620px' }">
+
+	<div class="form">
+		<p class="hint">{{ i18n.t('goodsReceipt.qc.dialogHint') }}</p>
+
+		@if (qcError()) {
+		<div class="form__error">{{ qcError() }}</div>
+		}
+
+		<div class="field">
+			<label for="gr-qcExecution">
+				{{ i18n.t('goodsReceipt.qc.execution') }}
+				<span class="req">*</span>
+			</label>
+			<p-select inputId="gr-qcExecution" [options]="qcExecutionOptions()" optionLabel="label"
+					  optionValue="value" [filter]="true" filterBy="label" [showClear]="true"
+						  [placeholder]="i18n.t('goodsReceipt.qc.executionPlaceholder')"
+					  [ngModel]="qcExecutionId()" (ngModelChange)="onQcExecutionChange($event)"
+					  appendTo="body" class="w-full" />
+			@if (qcExecutionOptions().length === 0) {
+			<p class="hint">{{ i18n.t('goodsReceipt.qc.emptyExecutions') }}</p>
+			}
+		</div>
+
+		@if (qcLoading()) {
+		<p class="hint"><i class="pi pi-spin pi-spinner"></i> {{ i18n.t('common.saving') }}</p>
+		}
+
+		@if (qcPrefill(); as prefill) {
+		<div class="qc-preview">
+			<div class="qc-preview__row">
+				<span class="qc-preview__label">{{ i18n.t('goodsReceipt.qc.product') }}</span>
+				<span>{{ prefill.productCode }}{{ prefill.productName ? ' · ' + prefill.productName : '' }}</span>
+			</div>
+			<div class="qc-preview__row">
+				<span class="qc-preview__label">{{ i18n.t('goodsReceipt.qc.qcStatus') }}</span>
+				<p-tag [severity]="prefill.approvedForWarehouse ? 'success' : 'danger'"
+					   [value]="prefill.qcStatusName" [rounded]="true" />
+			</div>
+			<div class="qc-preview__row">
+				<span class="qc-preview__label">{{ i18n.t('goodsReceipt.qc.inspectedQuantity') }}</span>
+				<span>{{ prefill.quantity | number:'1.0-4' }} {{ prefill.unitName }}</span>
+			</div>
+			<div class="qc-preview__row">
+				<span class="qc-preview__label">{{ i18n.t('goodsReceipt.qc.receivedQuantity') }}</span>
+				<span>{{ prefill.receivedQuantity | number:'1.0-4' }} {{ prefill.unitName }}</span>
+			</div>
+			<div class="qc-preview__row">
+				<span class="qc-preview__label">{{ i18n.t('goodsReceipt.qc.remainingQuantity') }}</span>
+				<span class="qc-preview__value qc-preview__value--strong">{{ prefill.remainingQuantity | number:'1.0-4' }} {{ prefill.unitName }}</span>
+			</div>
+			@if (prefill.message) {
+			<div class="qc-preview__message" [class.qc-preview__message--error]="!prefill.canCreateReceipt">
+				{{ prefill.message }}
+			</div>
+			}
+		</div>
+		}
+	</div>
+
+	<ng-template #footer>
+		<button pButton type="button" severity="secondary" text (click)="qcDialogOpen.set(false)">
+			<span pButtonLabel>{{ i18n.t('common.cancel') }}</span>
+		</button>
+		<button pButton type="button" [disabled]="!qcPrefill()?.canCreateReceipt" (click)="applyQcPrefill()">
+			<span pButtonLabel>{{ i18n.t('goodsReceipt.qc.createDraft') }}</span>
 		</button>
 	</ng-template>
 </p-dialog>

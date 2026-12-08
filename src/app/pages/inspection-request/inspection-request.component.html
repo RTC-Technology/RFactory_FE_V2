@@ -1,0 +1,547 @@
+<div class="qc-request-page">
+  <!-- Header & Quick Filters -->
+  <div class="page-header">
+    <div>
+      <div class="page-header__breadcrumb">
+        <span>Kiểm tra chất lượng</span>
+        <span class="sep">/</span>
+        <span class="current">{{ i18n.t('inspectionRequest.title') }}</span>
+      </div>
+      <div class="header-filters-row">
+        <h1 class="page-header__title">{{ i18n.t('inspectionRequest.title') }}</h1>
+        <div class="quick-filters">
+          <p-select [options]="datePresetOptions" optionLabel="label" optionValue="value"
+                    [ngModel]="filterDatePreset()" (ngModelChange)="onDatePresetChange($event)"
+                    styleClass="filter-select" />
+          @if (filterDatePreset() === 'CUSTOM') {
+            <input pInputText type="date" [ngModel]="filterFromDate()" (ngModelChange)="filterFromDate.set($event); reload()" />
+            <input pInputText type="date" [ngModel]="filterToDate()" (ngModelChange)="filterToDate.set($event); reload()" />
+          }
+          <p-select [options]="objectFilterOptions()" optionLabel="label" optionValue="value"
+                    [ngModel]="filterObject()" (ngModelChange)="filterObject.set($event); reload()"
+                    styleClass="filter-select" />
+          <p-select [options]="departmentFilterOptions()" optionLabel="label" optionValue="value"
+                    [ngModel]="filterDepartmentId()" (ngModelChange)="filterDepartmentId.set($event); reload()"
+                    [filter]="true" filterBy="label" styleClass="filter-select" />
+        </div>
+      </div>
+    </div>
+
+    <div class="page-header__actions">
+      <button *appHasPermission="PERMISSIONS.inspectionRequest.add" pButton type="button"
+              icon="pi pi-plus" label="Thêm" (click)="openCreate()"></button>
+    </div>
+  </div>
+
+  <!-- Main Card with AMIS Status Tabs -->
+  <div class="table-card">
+    <p-tabs [value]="activeStatusTab()" (valueChange)="onStatusTabChange($event)">
+      <p-tablist>
+        <p-tab value="0">
+          <span>Tất cả</span>
+          <span class="tab-badge tab-badge--neutral">{{ statusCounts().all }}</span>
+        </p-tab>
+        <p-tab value="1">
+          <span>Chưa thực hiện</span>
+          <span class="tab-badge tab-badge--secondary">{{ statusCounts().pending }}</span>
+        </p-tab>
+        <p-tab value="2">
+          <span>Đang thực hiện</span>
+          <span class="tab-badge tab-badge--warn">{{ statusCounts().inProgress }}</span>
+        </p-tab>
+        <p-tab value="3">
+          <span>Đã hoàn thành</span>
+          <span class="tab-badge tab-badge--success">{{ statusCounts().completed }}</span>
+        </p-tab>
+        <p-tab value="4">
+          <span>Hủy bỏ</span>
+          <span class="tab-badge tab-badge--danger">{{ statusCounts().cancelled }}</span>
+        </p-tab>
+      </p-tablist>
+    </p-tabs>
+
+    <div class="table-toolbar">
+      <div class="search-wrap">
+        <i class="pi pi-search"></i>
+        <input pInputText type="search" placeholder="Tìm kiếm số phiếu, LSX, ĐTGC, sản phẩm, lô..."
+               [ngModel]="filterKeyword()" (ngModelChange)="filterKeyword.set($event)"
+               (keyup.enter)="reload()" />
+      </div>
+      <div class="toolbar-right">
+        <button pButton type="button" icon="pi pi-search" severity="secondary" outlined
+                label="Tìm" (click)="reload()"></button>
+        <button pButton type="button" icon="pi pi-file-excel" severity="success" outlined
+                [loading]="exporting()" [label]="i18n.t('common.exportExcel')"
+                (click)="exportExcel()"></button>
+        <button pButton type="button" icon="pi pi-refresh" severity="secondary" outlined
+                [loading]="loading()" (click)="reload()" pTooltip="Tải lại"></button>
+      </div>
+    </div>
+
+    <p-table [value]="requests()" [loading]="loading()" [showGridlines]="true"
+             [paginator]="true" [rows]="20" [rowsPerPageOptions]="[20, 50, 100]"
+             styleClass="p-datatable-sm qc-table" [scrollable]="true">
+      <ng-template #header>
+        <tr>
+          <th style="min-width: 115px">Ngày yêu cầu</th>
+          <th style="min-width: 130px">Số phiếu yêu cầu</th>
+          <th style="min-width: 185px">Mục đích kiểm tra</th>
+          <th style="min-width: 125px">Đối tượng kiểm tra</th>
+          <th style="min-width: 115px">Hạn kiểm tra</th>
+          <th style="min-width: 120px">Lệnh sản xuất</th>
+          <th style="min-width: 130px">Đơn thuê gia công</th>
+          <th style="min-width: 190px">Sản phẩm</th>
+          <th style="min-width: 110px" class="text-right">SL yêu cầu</th>
+          <th style="min-width: 100px">Ưu tiên</th>
+          <th style="min-width: 90px" class="text-center">Phiếu KT</th>
+          <th style="min-width: 130px">Trạng thái</th>
+          <th style="width: 96px" alignFrozen="right" pFrozenColumn>Thao tác</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-row>
+        <tr (dblclick)="openDetail(row)">
+          <td>{{ row.requestDate | date:'dd/MM/yyyy' }}</td>
+          <td class="font-semibold text-primary cursor-pointer" (click)="openDetail(row)">
+            {{ row.requestNo }}
+          </td>
+          <td>{{ row.inspectionPurposeName }}</td>
+          <td>
+            <span>{{ row.inspectionObjectName }}</span>
+            @if (row.operationName) {
+              <div class="sub-text">{{ row.operationName }}</div>
+            }
+          </td>
+          <td>{{ row.inspectionDueDate | date:'dd/MM/yyyy' }}</td>
+          <td>{{ row.productionOrderNo || '—' }}</td>
+          <td>{{ row.outsourcingOrderNo || '—' }}</td>
+          <td>
+            @if (row.productCode || row.productName) {
+              <div class="font-medium">{{ row.productCode }}</div>
+              <div class="sub-text">{{ row.productName }}</div>
+            } @else {
+              <span>—</span>
+            }
+          </td>
+          <td class="text-right">
+            {{ row.requestedQuantity | number:'1.0-3' }}
+            @if (row.unitName) {
+              <span class="unit-muted">{{ row.unitName }}</span>
+            }
+          </td>
+          <td>
+            @if (priorityMeta(row.priority); as pri) {
+              <p-tag [severity]="pri.severity" [value]="i18n.t(pri.labelKey)" [rounded]="true" />
+            }
+          </td>
+          <td class="text-center">
+            <span class="exec-pill" [class.exec-pill--has]="row.activeExecutionCount > 0">
+              {{ row.activeExecutionCount }}
+            </span>
+          </td>
+          <td>
+            @if (statusMeta(row.status); as st) {
+              <p-tag [severity]="st.severity" [value]="i18n.t(st.labelKey)" [rounded]="true" />
+            }
+          </td>
+          <td alignFrozen="right" pFrozenColumn class="actions-cell">
+            <button pButton type="button" icon="pi pi-eye" text rounded severity="secondary"
+                    pTooltip="Xem chi tiết" (click)="openDetail(row)"></button>
+            <button pButton type="button" icon="pi pi-ellipsis-h" text rounded severity="secondary"
+                    (click)="prepareRowMenu(row); rowMenu.toggle($event)"></button>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="13" class="empty-cell">
+            <i class="pi pi-inbox empty-icon"></i>
+            <div>Không có dữ liệu yêu cầu kiểm tra chất lượng</div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-menu #rowMenu [model]="rowMenuItems" [popup]="true" appendTo="body" />
+
+<!-- Create / Edit Dialog (Matches AMIS Layout) -->
+<p-dialog [header]="editingId() ? 'Sửa Yêu cầu kiểm tra chất lượng' : 'Thêm Yêu cầu kiểm tra chất lượng'"
+          [visible]="showFormDialog()" (visibleChange)="showFormDialog.set($event)"
+          [modal]="true" [draggable]="false" [resizable]="false"
+          [style]="{ width: '82vw', maxWidth: '1180px' }">
+
+  @if (formError()) {
+    <div class="form-error">{{ formError() }}</div>
+  }
+
+  <div class="amis-form-layout">
+    <!-- Top Section: Left (Thông tin chung) + Right (Thông tin khác) -->
+    <div class="amis-top-grid">
+      <section class="amis-card">
+        <h3 class="amis-card__title">Thông tin chung</h3>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Mục đích kiểm tra <span class="req">*</span></label>
+            <p-select [options]="purposeOptions()" optionLabel="label" optionValue="value"
+                      [ngModel]="form.inspectionPurpose" (ngModelChange)="onPurposeChange($event)"
+                      appendTo="body" styleClass="w-full" />
+          </div>
+
+          @if (form.inspectionPurpose === 1) {
+            <div class="field">
+              <label>Phiếu thống kê</label>
+              <input pInputText [(ngModel)]="form.statisticTicketNo" (blur)="onStatisticTicketBlur()"
+                     placeholder="Nhập mã phiếu thống kê (nếu có)" />
+            </div>
+
+            <div class="field">
+              <label>Đối tượng kiểm tra <span class="req">*</span></label>
+              <p-select [options]="objectOptions()" optionLabel="label" optionValue="value"
+                        [(ngModel)]="form.inspectionObject" appendTo="body" styleClass="w-full" />
+            </div>
+
+            <div class="field">
+              <label>Lệnh sản xuất <span class="req">*</span></label>
+              <p-select [options]="productionOrderOptions()" optionLabel="label" optionValue="value"
+                        [ngModel]="form.productionOrderId" (ngModelChange)="onProductionOrderChange($event)"
+                        [filter]="true" filterBy="label" [showClear]="true" appendTo="body"
+                        placeholder="— Chọn lệnh sản xuất —" styleClass="w-full" />
+            </div>
+
+            @if (form.inspectionObject === 2) {
+              <div class="field">
+                <label>Công đoạn <span class="req">*</span></label>
+                <p-select [options]="operationOptions()" optionLabel="label" optionValue="value"
+                          [ngModel]="form.productionOrderOperationId" (ngModelChange)="onOperationChange($event)"
+                          [filter]="true" filterBy="label" appendTo="body"
+                          placeholder="— Chọn công đoạn —" styleClass="w-full" />
+              </div>
+            }
+
+            <div class="field">
+              <label>Sản phẩm</label>
+              <p-select [options]="productOptions()" optionLabel="label" optionValue="value"
+                        [ngModel]="form.productId" (ngModelChange)="onProductChange($event)"
+                        [filter]="true" filterBy="label" [showClear]="true" appendTo="body"
+                        placeholder="— Chọn sản phẩm —" styleClass="w-full" />
+            </div>
+
+            <div class="field">
+              <label>Hạn sản xuất</label>
+              <input pInputText type="date" [(ngModel)]="form.productionDeadline" />
+            </div>
+          } @else {
+            <div class="field">
+              <label>Đơn thuê gia công <span class="req">*</span></label>
+              <input pInputText [(ngModel)]="form.outsourcingOrderNo" (blur)="onOutsourcingOrderBlur()"
+                     placeholder="VD: ĐTGC00015" />
+            </div>
+
+            <div class="field">
+              <label>Sản phẩm <span class="req">*</span></label>
+              <p-select [options]="productOptions()" optionLabel="label" optionValue="value"
+                        [ngModel]="form.productId" (ngModelChange)="onProductChange($event)"
+                        [filter]="true" filterBy="label" appendTo="body"
+                        placeholder="— Chọn sản phẩm —" styleClass="w-full" />
+            </div>
+
+            <div class="field">
+              <label>Đơn vị gia công</label>
+              <input pInputText [(ngModel)]="form.outsourcingSupplierName"
+                     placeholder="Tên đơn vị gia công" />
+            </div>
+          }
+
+          <div class="field">
+            <label>Số lô</label>
+            <input pInputText [(ngModel)]="form.lotNo" placeholder="Nhập số lô" />
+          </div>
+
+          <div class="field">
+            <label>Hạn sử dụng</label>
+            <input pInputText type="date" [(ngModel)]="form.expiryDate" />
+          </div>
+        </div>
+      </section>
+
+      <section class="amis-card">
+        <h3 class="amis-card__title">Thông tin khác</h3>
+
+        <div class="form-stack">
+          <div class="field">
+            <label>Số phiếu yêu cầu <span class="req">*</span></label>
+            <input pInputText [(ngModel)]="form.requestNo" placeholder="YCKT00001" />
+          </div>
+
+          <div class="field">
+            <label>Ngày yêu cầu <span class="req">*</span></label>
+            <input pInputText type="date" [(ngModel)]="form.requestDate" />
+          </div>
+
+          <div class="field">
+            <label>Trạng thái</label>
+            <p-select [options]="statusOptions()" optionLabel="label" optionValue="value"
+                      [(ngModel)]="form.status" appendTo="body" styleClass="w-full" />
+          </div>
+
+          <div class="field">
+            <label>Tham chiếu</label>
+            <div class="ref-chips">
+              @for (ref of form.references ?? []; track ref) {
+                <span class="ref-chip">
+                  <span>{{ ref }}</span>
+                  <button type="button" (click)="removeReference(ref)" aria-label="Xóa tham chiếu">×</button>
+                </span>
+              }
+            </div>
+            <div class="ref-add-row">
+              <input pInputText [(ngModel)]="newReferenceText" placeholder="Thêm số chứng từ..."
+                     (keyup.enter)="addCustomReference()" />
+              <button pButton type="button" icon="pi pi-plus" severity="secondary" outlined
+                      (click)="addCustomReference()"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Section: Yêu cầu kiểm tra -->
+    <section class="amis-card">
+      <h3 class="amis-card__title">Yêu cầu kiểm tra</h3>
+
+      <div class="form-grid-4">
+        <div class="field">
+          <label>Người yêu cầu <span class="req">*</span></label>
+          <p-select [options]="employeeOptions()" optionLabel="label" optionValue="value"
+                    [(ngModel)]="form.requesterId" [filter]="true" filterBy="label"
+                    appendTo="body" placeholder="— Chọn người yêu cầu —" styleClass="w-full" />
+        </div>
+
+        <div class="field">
+          <label>Đơn vị yêu cầu</label>
+          <p-select [options]="departmentOptions()" optionLabel="label" optionValue="value"
+                    [(ngModel)]="form.requestingDepartmentId" [filter]="true" filterBy="label"
+                    [showClear]="true" appendTo="body" placeholder="— Chọn đơn vị —" styleClass="w-full" />
+        </div>
+
+        <div class="field">
+          <label>SL yêu cầu kiểm tra</label>
+          <div class="qty-unit-group">
+            <p-inputnumber [ngModel]="form.requestedQuantity" (ngModelChange)="onQuantityChange($event)"
+                           mode="decimal" [min]="0" [minFractionDigits]="0" [maxFractionDigits]="4"
+                           styleClass="flex-1" inputStyleClass="w-full text-right" />
+            <p-select [options]="unitOptions()" optionLabel="label" optionValue="value"
+                      [ngModel]="form.unitId" (ngModelChange)="onUnitChange($event)"
+                      [filter]="true" filterBy="label" appendTo="body" placeholder="ĐVT"
+                      styleClass="unit-pick" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Người nhận yêu cầu <span class="req">*</span></label>
+          <p-select [options]="employeeOptions()" optionLabel="label" optionValue="value"
+                    [(ngModel)]="form.assigneeId" [filter]="true" filterBy="label"
+                    appendTo="body" placeholder="— Chọn người nhận —" styleClass="w-full" />
+        </div>
+
+        <div class="field">
+          <label>ĐVT chính</label>
+          <input pInputText [value]="form.baseUnitName || 'Hiển thị sau khi chọn ĐVT'" disabled />
+        </div>
+
+        <div class="field">
+          <label>Tỷ lệ chuyển đổi</label>
+          <input pInputText class="text-right" [value]="form.conversionRate | number:'1.2-4'" disabled />
+        </div>
+
+        <div class="field">
+          <label>Phép tính</label>
+          <input pInputText [value]="form.conversionFormula || 'Hiển thị sau khi chọn ĐVT'" disabled />
+        </div>
+
+        <div class="field">
+          <label>SL yêu cầu kiểm tra theo ĐVT chính</label>
+          <input pInputText class="text-right" [value]="form.convertedQuantity | number:'1.0-4'" disabled />
+        </div>
+
+        <div class="field">
+          <label>Hạn kiểm tra <span class="req">*</span></label>
+          <input pInputText type="date" [(ngModel)]="form.inspectionDueDate" />
+        </div>
+
+        <div class="field">
+          <label>Mức độ ưu tiên</label>
+          <p-select [options]="priorityOptions()" optionLabel="label" optionValue="value"
+                    [(ngModel)]="form.priority" appendTo="body" styleClass="w-full" />
+        </div>
+
+        <div class="field field--span2">
+          <label>Diễn giải</label>
+          <textarea pInputTextarea [(ngModel)]="form.description" [rows]="2"
+                    placeholder="Nhập yêu cầu kiểm tra chi tiết"></textarea>
+        </div>
+      </div>
+
+      <div class="multi-check-row">
+        <p-checkbox inputId="allowMulti" [(ngModel)]="form.allowMultipleExecutions" [binary]="true" />
+        <label for="allowMulti">YC kiểm tra nhiều lần</label>
+        <span class="hint-text">(Cho phép chia nhỏ việc kiểm tra theo lô hoặc theo ca thành nhiều Phiếu kiểm tra)</span>
+      </div>
+    </section>
+  </div>
+
+  <ng-template #footer>
+    <button pButton type="button" severity="secondary" text [disabled]="saving()"
+            label="Hủy" (click)="showFormDialog.set(false)"></button>
+    <button pButton type="button" [loading]="saving()"
+            label="Lưu" (click)="save()"></button>
+  </ng-template>
+</p-dialog>
+
+<!-- Detail Dialog -->
+<p-dialog header="Chi tiết Yêu cầu kiểm tra chất lượng"
+          [visible]="showDetailDialog()" (visibleChange)="showDetailDialog.set($event)"
+          [modal]="true" [draggable]="false" [style]="{ width: '72vw', maxWidth: '1000px' }">
+  @if (selectedRequest(); as req) {
+    <div class="detail-header-bar">
+      <div>
+        <span class="detail-code">{{ req.requestNo }}</span>
+        @if (statusMeta(req.status); as st) {
+          <p-tag [severity]="st.severity" [value]="i18n.t(st.labelKey)" [rounded]="true" />
+        }
+      </div>
+      <div class="detail-actions">
+        <button pButton type="button" icon="pi pi-file-excel" severity="success" outlined
+                [loading]="exporting()" [label]="i18n.t('common.exportExcel')"
+                (click)="exportDetailExcel(req)"></button>
+        @if (authService.hasPermission(PERMISSIONS.inspectionExecution.add) && req.status !== 4) {
+          <button pButton type="button" icon="pi pi-file-plus" label="Tạo phiếu kiểm tra"
+                  [disabled]="!req.allowMultipleExecutions && req.activeExecutionCount > 0"
+                  (click)="openCreateExecution(req)"></button>
+        }
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div><span class="lbl">Ngày yêu cầu:</span> {{ req.requestDate | date:'dd/MM/yyyy' }}</div>
+      <div><span class="lbl">Hạn kiểm tra:</span> {{ req.inspectionDueDate | date:'dd/MM/yyyy' }}</div>
+      <div><span class="lbl">Mục đích:</span> {{ req.inspectionPurposeName }}</div>
+      <div><span class="lbl">Đối tượng:</span> {{ req.inspectionObjectName }} {{ req.operationName ? '(' + req.operationName + ')' : '' }}</div>
+      <div><span class="lbl">Lệnh sản xuất:</span> {{ req.productionOrderNo || '—' }}</div>
+      <div><span class="lbl">Đơn thuê gia công:</span> {{ req.outsourcingOrderNo || '—' }}</div>
+      <div><span class="lbl">Sản phẩm:</span> {{ req.productCode }} {{ req.productName }}</div>
+      <div><span class="lbl">Số lô:</span> {{ req.lotNo || '—' }}</div>
+      <div><span class="lbl">Người yêu cầu:</span> {{ req.requesterName || '—' }}</div>
+      <div><span class="lbl">Đơn vị yêu cầu:</span> {{ req.requestingDepartmentName || '—' }}</div>
+      <div><span class="lbl">Người nhận yêu cầu:</span> {{ req.assigneeName || '—' }}</div>
+      <div><span class="lbl">SL yêu cầu:</span> {{ req.requestedQuantity | number:'1.0-4' }} {{ req.unitName }}</div>
+      <div><span class="lbl">SL theo ĐVT chính:</span> {{ req.convertedQuantity | number:'1.0-4' }} {{ req.baseUnitName }}</div>
+      <div><span class="lbl">Kiểm tra nhiều lần:</span> {{ req.allowMultipleExecutions ? 'Có' : 'Không' }}</div>
+    </div>
+
+    <h4 class="section-subhead">Phiếu kiểm tra chất lượng đã lập ({{ req.executions.length }})</h4>
+    <p-table [value]="req.executions" [showGridlines]="true" styleClass="p-datatable-sm">
+      <ng-template #header>
+        <tr>
+          <th>Mã phiếu KT</th>
+          <th>Số lô</th>
+          <th class="text-right">Cỡ mẫu</th>
+          <th>Bắt đầu</th>
+          <th>Hoàn thành</th>
+          <th>Trạng thái</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-ex>
+        <tr>
+          <td class="font-semibold">{{ ex.executionNo }}</td>
+          <td>{{ ex.lotNo || '—' }}</td>
+          <td class="text-right">{{ ex.sampleSize ?? '—' }}</td>
+          <td>{{ ex.startedAt ? (ex.startedAt | date:'dd/MM/yyyy HH:mm') : '—' }}</td>
+          <td>{{ ex.completedAt ? (ex.completedAt | date:'dd/MM/yyyy HH:mm') : '—' }}</td>
+          <td>{{ executionStatusLabel(ex.status) }}</td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="6" class="text-center text-muted">Chưa có phiếu kiểm tra nào được lập từ yêu cầu này.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  }
+</p-dialog>
+
+<!-- Create Inspection Execution Modal -->
+<p-dialog header="Lập Phiếu kiểm tra chất lượng từ Yêu cầu"
+          [visible]="showExecDialog()" (visibleChange)="showExecDialog.set($event)"
+          [modal]="true" [draggable]="false" [style]="{ width: '560px' }">
+  @if (execTargetRequest(); as req) {
+    <div class="exec-banner">
+      Yêu cầu: <strong>{{ req.requestNo }}</strong> — {{ req.productCode }} {{ req.productName }}
+    </div>
+
+    <div class="form-stack">
+      <div class="field">
+        <label>Số phiếu kiểm tra (để trống để tự sinh)</label>
+        <input pInputText [(ngModel)]="execForm.executionNo" placeholder="VD: EXEC_01" />
+      </div>
+
+      <div class="field">
+        <label>Kế hoạch kiểm tra</label>
+        <p-select [options]="executionPlanOptions()" optionLabel="label" optionValue="value"
+                  [(ngModel)]="execForm.inspectionPlanId" [filter]="true" filterBy="label"
+                  [showClear]="true" appendTo="body" placeholder="— Chọn kế hoạch kiểm tra —" styleClass="w-full" />
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label>Loại kiểm tra</label>
+          <p-select [options]="executionTypeOptions()" optionLabel="label" optionValue="value"
+                    [(ngModel)]="execForm.inspectionType" appendTo="body" styleClass="w-full" />
+        </div>
+        <div class="field">
+          <label>Trạng thái ban đầu</label>
+          <p-select [options]="executionStatusOptions()" optionLabel="label" optionValue="value"
+                    [(ngModel)]="execForm.status" appendTo="body" styleClass="w-full" />
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label>Cỡ mẫu kiểm tra</label>
+          <p-inputnumber [(ngModel)]="execForm.sampleSize" mode="decimal" [min]="0"
+                         [minFractionDigits]="0" [maxFractionDigits]="4" styleClass="w-full" />
+        </div>
+        <div class="field">
+          <label>Số lô</label>
+          <input pInputText [(ngModel)]="execForm.lotNo" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Người kiểm tra</label>
+        <p-select [options]="employeeOptions()" optionLabel="label" optionValue="value"
+                  [(ngModel)]="execForm.inspectorId" [filter]="true" filterBy="label"
+                  [showClear]="true" appendTo="body" styleClass="w-full" />
+      </div>
+
+      <div class="field">
+        <label>Ghi chú</label>
+        <textarea pInputTextarea [(ngModel)]="execForm.remark" [rows]="2"></textarea>
+      </div>
+    </div>
+  }
+
+  <ng-template #footer>
+    <button pButton type="button" severity="secondary" text [disabled]="creatingExec()"
+            label="Hủy" (click)="showExecDialog.set(false)"></button>
+    <button pButton type="button" [loading]="creatingExec()"
+            label="Tạo phiếu kiểm tra" (click)="submitCreateExecution()"></button>
+  </ng-template>
+</p-dialog>
+
+<p-confirmDialog />
+<p-toast position="top-right" />
