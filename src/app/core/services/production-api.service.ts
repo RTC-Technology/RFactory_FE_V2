@@ -31,6 +31,10 @@ import {
 	ProductionPlanMaterialReservationRequest,
 	ProductionPlanMaterialReservationDetailDto,
 	ProductionPlanMaterialReservationDetailRequest,
+	ProductionScheduleDto,
+	ProductionScheduleRequest,
+	ProductionScheduleDetailDto,
+	ProductionScheduleDetailRequest,
 } from '../../domain/models/production.model';
 import { CrudApiService } from './crud-api.service';
 import { map, Observable } from 'rxjs';
@@ -131,5 +135,17 @@ export class ProductionPlanMaterialReservationApiService extends CrudApiService<
 @Injectable({ providedIn: 'root' })
 export class ProductionPlanMaterialReservationDetailApiService extends CrudApiService<ProductionPlanMaterialReservationDetailDto, ProductionPlanMaterialReservationDetailRequest> {
 	protected readonly baseUrl = `${environment.apiUrl}/production-plan/material-reservation/details`;
+}
+//#endregion
+
+//#region Production Schedule
+@Injectable({ providedIn: 'root' })
+export class ProductionScheduleApiService extends CrudApiService<ProductionScheduleDto, ProductionScheduleRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production-schedule`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class ProductionScheduleDetailApiService extends CrudApiService<ProductionScheduleDetailDto, ProductionScheduleDetailRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production-schedule/details`;
 }
 //#endregion
