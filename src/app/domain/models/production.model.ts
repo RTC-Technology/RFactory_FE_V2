@@ -699,3 +699,110 @@ export function getProductionPlanMaterialReservationDetailStatusOf(value: number
     return PRODUCTION_PLAN_MATERIAL_RESERVATION_DETAIL_STATUSES.find(x => x.value === value);
 }
 //#endregion
+
+
+//#region Production Schedule
+export interface ProductionScheduleDto {
+    id: number;
+    code: string;
+    name: string;
+    factoryId: number;
+    fromDate: string;
+    toDate: string;
+    status: number;
+    publishedDate?: string | null;
+    publishedBy?: number | null;
+    description?: string | null;
+    productionScheduleDetails?: ProductionScheduleDetailDto[] | null;
+}
+
+export interface ProductionScheduleDetailDto {
+    id: number;
+    productionScheduleId: number;
+    productionOrderId: number;
+    productionOrderOperationId: number;
+    routingOperationId: number;
+    sequence: number;
+    factoryId: number;
+    machineId: number;
+    plannedQuantity: number;
+    completedQuantity: number;
+    setupTime: number;
+    productionTime: number;
+    plannedStart: string;
+    plannedEnd: string;
+    actualStart?: string | null;
+    actualEnd?: string | null;
+    priority: number;
+    status: number;
+    isLocked: boolean;
+}
+
+export type ProductionScheduleRequest = Omit<ProductionScheduleDto, 'id' | 'productionScheduleDetails'> & {
+    productionScheduleDetails?: ProductionScheduleDetailRequest[] | null;
+};
+export type ProductionScheduleDetailRequest = ProductionScheduleDetailDto;
+
+// Enums
+export enum PRODUCTION_SCHEDULE_STATUS_ENUM {
+    DRAFT = 1,
+    PUBLISHED = 2,
+    IN_PROGRESS = 3,
+    COMPLETED = 4,
+    CANCELLED = 5,
+}
+
+export enum PRODUCTION_SCHEDULE_DETAIL_PRIORITY_ENUM {
+    URGENT = 1,
+    HIGH = 2,
+    NORMAL = 3,
+    LOW = 4,
+}
+
+export enum PRODUCTION_SCHEDULE_DETAIL_STATUS_ENUM {
+    SCHEDULED = 1,
+    READY = 2,
+    IN_PROGRESS = 3,
+    COMPLETED = 4,
+    PAUSED = 5,
+    CANCELLED = 6,
+}
+
+// Status & Priority Select Options
+export const PRODUCTION_SCHEDULE_STATUSES = [
+    { labelKey: 'productionSchedule.status.draft', value: 1, severity: 'secondary' as const },
+    { labelKey: 'productionSchedule.status.published', value: 2, severity: 'info' as const },
+    { labelKey: 'productionSchedule.status.inProgress', value: 3, severity: 'warn' as const },
+    { labelKey: 'productionSchedule.status.completed', value: 4, severity: 'success' as const },
+    { labelKey: 'productionSchedule.status.cancelled', value: 5, severity: 'danger' as const },
+];
+
+export const PRODUCTION_SCHEDULE_DETAIL_PRIORITIES = [
+    { labelKey: 'productionScheduleDetail.priority.urgent', value: 1, severity: 'danger' as const },
+    { labelKey: 'productionScheduleDetail.priority.high', value: 2, severity: 'warn' as const },
+    { labelKey: 'productionScheduleDetail.priority.normal', value: 3, severity: 'info' as const },
+    { labelKey: 'productionScheduleDetail.priority.low', value: 4, severity: 'secondary' as const },
+];
+
+export const PRODUCTION_SCHEDULE_DETAIL_STATUSES = [
+    { labelKey: 'productionScheduleDetail.status.scheduled', value: 1, severity: 'secondary' as const },
+    { labelKey: 'productionScheduleDetail.status.ready', value: 2, severity: 'info' as const },
+    { labelKey: 'productionScheduleDetail.status.inProgress', value: 3, severity: 'warn' as const },
+    { labelKey: 'productionScheduleDetail.status.completed', value: 4, severity: 'success' as const },
+    { labelKey: 'productionScheduleDetail.status.paused', value: 5, severity: 'warn' as const },
+    { labelKey: 'productionScheduleDetail.status.cancelled', value: 6, severity: 'danger' as const },
+];
+
+// Helper functions
+export function getProductionScheduleStatusOf(value: number) {
+    return PRODUCTION_SCHEDULE_STATUSES.find(x => x.value === value);
+}
+
+export function getProductionScheduleDetailPriorityOf(value: number) {
+    return PRODUCTION_SCHEDULE_DETAIL_PRIORITIES.find(x => x.value === value);
+}
+
+export function getProductionScheduleDetailStatusOf(value: number) {
+    return PRODUCTION_SCHEDULE_DETAIL_STATUSES.find(x => x.value === value);
+}
+//#endregion

@@ -1,6 +1,14 @@
 export type GanttViewMode = 'day' | 'week' | 'month';
 
-export type GanttTaskStatus = 'planned' | 'in_progress' | 'completed' | 'delayed';
+export type GanttDefaultTaskStatus = 'planned' | 'in_progress' | 'completed' | 'delayed';
+
+export type GanttTaskStatus = GanttDefaultTaskStatus | (string & {}) | number;
+
+export interface GanttStatusOption {
+	value: GanttTaskStatus;
+	label: string;
+	color?: string;
+}
 
 export interface GanttTask<T = unknown> {
 	id: string;
@@ -38,14 +46,14 @@ export interface GanttLabels {
 	emptyMessage: string;
 	milestoneLegend: string;
 	viewModes: Record<GanttViewMode, string>;
-	statuses: Record<GanttTaskStatus | 'all', string>;
+	statuses: Record<GanttDefaultTaskStatus | 'all', string>;
 }
 
 export interface GanttConfig {
 	rowHeight: number;
 	headerHeight: number;
 	sidebarWidth: number;
-	maxHeight: number;
+	maxHeight: number | null;
 	showToolbar: boolean;
 	showSearch: boolean;
 	showStatusFilter: boolean;
@@ -57,16 +65,19 @@ export interface GanttConfig {
 	dayColumnWidth: number;
 	weekColumnWidth: number;
 	monthColumnWidth: number;
-	statusColors: Record<GanttTaskStatus, string>;
+	tooltipWidth: string | number | null;
+	tooltipMaxWidth: string | number | null;
+	tooltipStyleClass: string | null;
+	statusColors: Record<GanttDefaultTaskStatus, string>;
 	labels: GanttLabels;
 }
 
 export type PartialGanttConfig = Partial<Omit<GanttConfig, 'labels' | 'statusColors'>> & {
 	labels?: Partial<Omit<GanttLabels, 'viewModes' | 'statuses'>> & {
 		viewModes?: Partial<Record<GanttViewMode, string>>;
-		statuses?: Partial<Record<GanttTaskStatus | 'all', string>>;
+		statuses?: Partial<Record<GanttDefaultTaskStatus | 'all', string>>;
 	};
-	statusColors?: Partial<Record<GanttTaskStatus, string>>;
+	statusColors?: Partial<Record<GanttDefaultTaskStatus, string>>;
 };
 
 export const DEFAULT_GANTT_CONFIG: GanttConfig = {
@@ -85,6 +96,9 @@ export const DEFAULT_GANTT_CONFIG: GanttConfig = {
 	dayColumnWidth: 40,
 	weekColumnWidth: 112,
 	monthColumnWidth: 160,
+	tooltipWidth: null,
+	tooltipMaxWidth: null,
+	tooltipStyleClass: null,
 	statusColors: {
 		completed: '#10b981',
 		in_progress: '#6366f1',

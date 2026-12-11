@@ -17,8 +17,10 @@ import { FormsModule } from '@angular/forms';
 import { TooltipModule } from 'primeng/tooltip';
 import { I18nService } from '../../core/services/i18n.service';
 import {
+	GanttDefaultTaskStatus,
 	GanttGroup,
 	GanttGroupToggleEvent,
+	GanttStatusOption,
 	GanttTask,
 	GanttTaskChangeAction,
 	GanttTaskChangeEvent,
@@ -98,6 +100,7 @@ export class GanttChartComponent implements OnDestroy {
 	readonly tasks = input<GanttTask[]>([]);
 	readonly referenceDate = input<string>(toIsoDate(new Date()));
 	readonly selectedTaskId = input<string | null>(null);
+	readonly statuses = input<GanttStatusOption[] | null>(null);
 	readonly config = input<PartialGanttConfig>({});
 
 	readonly taskSelected = output<GanttTask>();
@@ -109,6 +112,7 @@ export class GanttChartComponent implements OnDestroy {
 
 	readonly taskRowTemplate = contentChild<TemplateRef<{ $implicit: GanttTask }>>('taskRowTemplate');
 	readonly taskBarTemplate = contentChild<TemplateRef<{ $implicit: GanttTask }>>('taskBarTemplate');
+	readonly taskTooltipTemplate = contentChild<TemplateRef<{ $implicit: GanttTask }>>('taskTooltipTemplate');
 
 	@ViewChild('timelineScroll') timelineScrollRef?: ElementRef<HTMLDivElement>;
 
@@ -204,14 +208,52 @@ export class GanttChartComponent implements OnDestroy {
 		});
 	}
 
-	readonly statusOptions = computed(() => {
-		const labels = this.resolvedConfig().labels.statuses;
+	readonly tooltipWidthCss = computed<string | null>(() => {
+		const w = this.resolvedConfig().tooltipWidth;
+		if (w == null || w === '') return null;
+		return typeof w === 'number' ? `${w}px` : w;
+	});
+
+	readonly tooltipMaxWidthCss = computed<string | null>(() => {
+		const cfg = this.resolvedConfig();
+		const mw = cfg.tooltipMaxWidth;
+		if (mw != null && mw !== '') {
+			return typeof mw === 'number' ? `${mw}px` : mw;
+		}
+		return this.tooltipWidthCss();
+	});
+
+	readonly tooltipStyle = computed<Record<string, string> | null>(() => {
+		const style: Record<string, string> = {};
+		const w = this.tooltipWidthCss();
+		const mw = this.tooltipMaxWidthCss();
+		if (w) style['width'] = w;
+		if (mw) style['max-width'] = mw;
+		return Object.keys(style).length > 0 ? style : null;
+	});
+
+	readonly ptTooltipConfig = computed(() => {
+		const style = this.tooltipStyle();
+		return style ? { root: { style } } : undefined;
+	});
+
+	readonly statusItems = computed<GanttStatusOption[]>(() => {
+		const provided = this.statuses();
+		if (provided) return provided;
+		const cfg = this.resolvedConfig();
 		return [
-			{ value: 'all' as const, label: labels.all },
-			{ value: 'in_progress' as const, label: labels.in_progress },
-			{ value: 'planned' as const, label: labels.planned },
-			{ value: 'completed' as const, label: labels.completed },
-			{ value: 'delayed' as const, label: labels.delayed },
+			{ value: 'in_progress', label: cfg.labels.statuses.in_progress, color: cfg.statusColors.in_progress },
+			{ value: 'planned', label: cfg.labels.statuses.planned, color: cfg.statusColors.planned },
+			{ value: 'completed', label: cfg.labels.statuses.completed, color: cfg.statusColors.completed },
+			{ value: 'delayed', label: cfg.labels.statuses.delayed, color: cfg.statusColors.delayed },
+		];
+	});
+
+	readonly statusOptions = computed(() => {
+		const allLabel = this.resolvedConfig().labels.statuses.all;
+		return [
+			{ value: 'all' as const, label: allLabel },
+			...this.statusItems(),
 		];
 	});
 
@@ -877,17 +919,23 @@ export class GanttChartComponent implements OnDestroy {
 	}
 
 	getStatusLabel(status: GanttTaskStatus): string {
-		return this.resolvedConfig().labels.statuses[status];
+		const found = this.statusItems().find((s) => s.value === status);
+		if (found) return found.label;
+		const defaultLabels = this.resolvedConfig().labels.statuses;
+		return defaultLabels[status as GanttDefaultTaskStatus] ?? String(status);
 	}
 
 	getStatusColor(status: GanttTaskStatus): string {
-		return this.resolvedConfig().statusColors[status];
+		const found = this.statusItems().find((s) => s.value === status);
+		if (found?.color) return found.color;
+		const defaultColors = this.resolvedConfig().statusColors;
+		return defaultColors[status as GanttDefaultTaskStatus] ?? '#64748b';
 	}
 
 	getTaskTooltip(task: GanttTask): string {
 		const days = getTaskDurationDays(task);
 		const lines = [
-			`${task.code ? `[${task.code}] ` : ''}${task.title}`,
+			`${task.code ? `[${task.code}] ` : ''}\n${task.title}`,
 			this.i18n.t('gantt.tooltip.time', {
 				start: task.startDate,
 				end: task.endDate,

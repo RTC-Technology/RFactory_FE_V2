@@ -174,6 +174,9 @@ export const PERMISSIONS = {
   productionPlanMaterialReservation: crud('production-plan-material-reservation'),
   productionPlanMaterialReservationDetail: crud('production-plan-material-reservation-detail'),
 
+  productionSchedule: crud('production-schedule'),
+  productionScheduleDetail: crud('production-schedule-detail'),
+
   settings: {
     view: 'settings.view',
     edit: 'settings.edit',

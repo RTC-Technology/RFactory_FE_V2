@@ -1,0 +1,638 @@
+<!-- Toolbar shared by CRUD lists. -->
+<ng-template #toolbar let-kind="kind" let-perms="perms" let-canAdd="canAdd" let-hasSelection="hasSelection"
+             let-showReload="showReload">
+    <div class="toolbar">
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!canAdd"
+                (click)="openCreate()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="12" height="14" rx="1.5" />
+                <line x1="19" y1="9" x2="19" y2="17" />
+                <line x1="15" y1="13" x2="23" y2="13" />
+            </svg>
+            <span>{{ i18n.t('common.add') }}</span>
+        </button>
+        <button *appHasPermission="perms.edit" type="button" class="tool" [disabled]="!hasSelection"
+                (click)="openEdit()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 3h9l4 4v3" />
+                <path d="M4 3v18h13v-6" />
+                <path d="M20.5 12.5a1.6 1.6 0 0 1 2.3 2.3L18 19.5l-3 .8.8-3z" />
+            </svg>
+            <span>{{ i18n.t('common.edit') }}</span>
+        </button>
+        <button *appHasPermission="perms.delete" type="button" class="tool tool--danger" [disabled]="!hasSelection"
+                (click)="askDelete()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="6" y1="6" x2="18" y2="18" />
+                <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+            <span>{{ i18n.t('common.delete') }}</span>
+        </button>
+
+        @if (kind === 'productionSchedule') {
+        <span class="tool__sep"></span>
+        <button type="button" class="tool" [disabled]="!hasSelection" (click)="openGanttChart()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <line x1="3" y1="6" x2="14" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="5" y1="18" x2="17" y2="18" />
+            </svg>
+            <span>{{ i18n.t('productionSchedule.ganttChart') }}</span>
+        </button>
+        }
+
+        @if (showReload) {
+        <span class="tool__sep"></span>
+        <button type="button" class="tool" [disabled]="loading()" (click)="reload()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="23 4 23 10 17 10" />
+                <polyline points="1 20 1 14 7 14" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>{{ i18n.t('common.reload') }}</span>
+        </button>
+        }
+
+        <input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
+               [attr.aria-label]="i18n.t('common.search')" (input)="applyFilter(kind, $any($event.target).value)" />
+    </div>
+</ng-template>
+
+<div class="page">
+    <p-splitter class="workspace__right" layout="vertical" [panelSizes]="split.sizes('productionSchedule:split-y', [60, 40])"
+                [minSizes]="[20, 20]" [gutterSize]="6" (onResizeEnd)="split.save('productionSchedule:split-y', $event.sizes)">
+
+        <ng-template #panel>
+            <section class="panel">
+                <div class="panel__head">
+                    <h2 class="panel__title">{{ i18n.t('productionSchedule.title') }}</h2>
+                    <span class="panel__count">{{ productionSchedules().length }}</span>
+                </div>
+                <ng-container
+                              *ngTemplateOutlet="toolbar; context: { kind: 'productionSchedule', perms: perms.productionSchedule, canAdd: true, hasSelection: !!selectedSchedule(), showReload: true }" />
+
+                <div class="table-scroll">
+                    <p-table #scheduleTable [value]="productionSchedules()" [showGridlines]="true"
+                             class="grid" [globalFilterFields]="filterFields.productionSchedule"
+                             (onFilter)="onFiltered('productionSchedule', $event.filteredValue)"
+                             [scrollable]="true" scrollHeight="flex">
+                        <ng-template #header>
+                            <tr>
+                                <th class="col-code">{{ i18n.t('productionSchedule.code') }}</th>
+                                <th class="col-name">{{ i18n.t('productionSchedule.name') }}</th>
+                                <th class="col-name">{{ i18n.t('productionSchedule.factoryId') }}</th>
+                                <th class="col-date">{{ i18n.t('productionSchedule.fromDate') }}</th>
+                                <th class="col-date">{{ i18n.t('productionSchedule.toDate') }}</th>
+                                <th class="col-date">{{ i18n.t('productionSchedule.publishedDate') }}</th>
+                                <th class="col-name">{{ i18n.t('productionSchedule.publishedBy') }}</th>
+                                <th class="col-status">{{ i18n.t('productionSchedule.status') }}</th>
+                                <th class="col-description">{{ i18n.t('productionSchedule.description') }}</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-row>
+                            <tr class="row" [class.row--selected]="selectedSchedule()?.id === row.id"
+                                (click)="selectSchedule(row)" (dblclick)="openEdit()">
+                                <td class="col-code">{{ row.code || '—' }}</td>
+                                <td class="col-name">{{ row.name || '—' }}</td>
+                                <td class="col-name">{{ factoryLabel(row.factoryId) || '—' }}</td>
+                                <td class="col-date">{{ (row.fromDate | date) || '—' }}</td>
+                                <td class="col-date">{{ (row.toDate | date) || '—' }}</td>
+                                <td class="col-date">{{ (row.publishedDate | date) || '—' }}</td>
+                                <td class="col-name">{{ userLabel(row.publishedBy) || '—' }}</td>
+                                <td class="col-status">
+                                    @if (row.status) {
+                                    <p-tag [severity]="statusSeverity(row.status)?.severity" [value]="statusLabel(row.status)" [rounded]="true" />
+                                    } @else {
+                                    <span class="muted">—</span>
+                                    }
+                                </td>
+                                <td class="col-description">
+                                    <span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template #emptymessage>
+                            <tr>
+                                <td colspan="9">
+                                    <p class="empty">
+                                        {{ i18n.t('productionSchedule.empty') }}
+                                    </p>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </section>
+        </ng-template>
+
+        <ng-template #panel>
+            <section class="panel">
+                <div class="panel__head">
+                    <h2 class="panel__title">{{ i18n.t('productionScheduleDetail.title') }}</h2>
+                    @if (selectedSchedule(); as s) {
+                    <span class="panel__scope">
+                        {{ i18n.t('productionScheduleDetail.scopeOf', { name: s.code || '—' }) }}
+                    </span>
+                    <span class="panel__count">{{ productionScheduleDetails().length }}</span>
+                    }
+                </div>
+
+                <div class="table-scroll">
+                    <p-table #detailTable [value]="productionScheduleDetails()" [showGridlines]="true"
+                             class="grid" [globalFilterFields]="filterFields.productionScheduleDetail"
+                             (onFilter)="onFiltered('productionScheduleDetail', $event.filteredValue)"
+                             [scrollable]="true" scrollHeight="flex">
+                        <ng-template #header>
+                            <tr>
+                                <th class="col-idx">{{ i18n.t('productionScheduleDetail.sequence') }}</th>
+                                <th class="col-name">{{ i18n.t('productionScheduleDetail.productionOrderId') }}</th>
+                                <th class="col-name">{{ i18n.t('productionScheduleDetail.routingOperationId') }}</th>
+                                <th class="col-name">{{ i18n.t('productionScheduleDetail.machineId') }}</th>
+                                <th class="col-num">{{ i18n.t('productionScheduleDetail.plannedQuantity') }}</th>
+                                <th class="col-num">{{ i18n.t('productionScheduleDetail.completedQuantity') }}</th>
+                                <th class="col-num">{{ i18n.t('productionScheduleDetail.setupTime') }}</th>
+                                <th class="col-num">{{ i18n.t('productionScheduleDetail.productionTime') }}</th>
+                                <th class="col-date">{{ i18n.t('productionScheduleDetail.plannedStart') }}</th>
+                                <th class="col-date">{{ i18n.t('productionScheduleDetail.plannedEnd') }}</th>
+                                <th class="col-date">{{ i18n.t('productionScheduleDetail.actualStart') }}</th>
+                                <th class="col-date">{{ i18n.t('productionScheduleDetail.actualEnd') }}</th>
+                                <th class="col-status">{{ i18n.t('productionScheduleDetail.priority') }}</th>
+                                <th class="col-status">{{ i18n.t('productionScheduleDetail.status') }}</th>
+                                <th class="col-status">{{ i18n.t('productionScheduleDetail.isLocked') }}</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-row>
+                            <tr class="row" [class.row--selected]="selectedDetail()?.id === row.id"
+                                (click)="selectDetail(row)" (dblclick)="openEdit()">
+                                <td class="col-idx">{{ row.sequence }}</td>
+                                <td class="col-name">{{ productionOrderLabel(row.productionOrderId) || '—' }}</td>
+                                <td class="col-name">{{ routingOperationLabel(row.routingOperationId) || '—' }}</td>
+                                <td class="col-name">{{ machineLabel(row.machineId) || '—' }}</td>
+                                <td class="col-num">{{ row.plannedQuantity }}</td>
+                                <td class="col-num">{{ row.completedQuantity }}</td>
+                                <td class="col-num">{{ row.setupTime }}</td>
+                                <td class="col-num">{{ row.productionTime }}</td>
+                                <td class="col-date">{{ (row.plannedStart | date) || '—' }}</td>
+                                <td class="col-date">{{ (row.plannedEnd | date) || '—' }}</td>
+                                <td class="col-date">{{ (row.actualStart | date) || '—' }}</td>
+                                <td class="col-date">{{ (row.actualEnd | date) || '—' }}</td>
+                                <td class="col-status">
+                                    @if (row.priority) {
+                                    <p-tag [severity]="detailPrioritySeverity(row.priority)?.severity"
+                                           [value]="detailPriorityLabel(row.priority)" [rounded]="true" />
+                                    } @else {
+                                    <span class="muted">—</span>
+                                    }
+                                </td>
+                                <td class="col-status">
+                                    @if (row.status) {
+                                    <p-tag [severity]="detailStatusSeverity(row.status)?.severity"
+                                           [value]="detailStatusLabel(row.status)" [rounded]="true" />
+                                    } @else {
+                                    <span class="muted">—</span>
+                                    }
+                                </td>
+                                <td class="col-status">
+                                    <p-tag [severity]="row.isLocked ? 'warn' : 'secondary'"
+                                           [value]="row.isLocked ? i18n.t('common.yes') : i18n.t('common.no')"
+                                           [rounded]="true" />
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template #emptymessage>
+                            <tr>
+                                <td colspan="15">
+                                    <p class="empty">
+                                        {{ selectedSchedule() ? i18n.t('productionScheduleDetail.empty') : i18n.t('productionSchedule.emptyHint') }}
+                                    </p>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </section>
+        </ng-template>
+    </p-splitter>
+</div>
+
+<p-dialog [header]="dialogTitle()" [visible]="dialogOpen()" (visibleChange)="dialogOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false" [style]="{ width: '90vw', height: '90vh' }">
+
+    <div class="form">
+        @if (formError()) {
+        <div class="form__error">{{ formError() }}</div>
+        }
+
+        <div class="field-row">
+            <div class="field">
+                <label for="ps-code">
+                    {{ i18n.t('productionSchedule.code') }}
+                    <span class="req">*</span>
+                </label>
+                <input pInputText id="ps-code" name="code" [(ngModel)]="form.code" autocomplete="off" disabled="" />
+            </div>
+            <div class="field">
+                <label for="ps-name">
+                    {{ i18n.t('productionSchedule.name') }}
+                    <span class="req">*</span>
+                </label>
+                <input pInputText id="ps-name" name="name" [(ngModel)]="form.name" autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="ps-factoryId">
+                    {{ i18n.t('productionSchedule.factoryId') }}
+                    <span class="req">*</span>
+                </label>
+                <p-select id="ps-factoryId" [options]="factoryOptions()" optionLabel="label" optionValue="value"
+                          [(ngModel)]="form.factoryId" [filter]="true" filterBy="label" [showClear]="false"
+                          appendTo="body" class="w-full" [placeholder]="i18n.t('productionSchedule.factoryId.unset')" />
+            </div>
+            <div class="field">
+                <label for="ps-status">
+                    {{ i18n.t('productionSchedule.status') }}
+                    <span class="req">*</span>
+                </label>
+                <p-select id="ps-status" [options]="statusOptions()" optionLabel="label" optionValue="value"
+                          [(ngModel)]="form.status" [filter]="true" filterBy="label" [showClear]="false"
+                          appendTo="body" class="w-full" [placeholder]="i18n.t('productionSchedule.status.unset')" />
+            </div>
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label for="ps-fromDate">
+                    {{ i18n.t('productionSchedule.fromDate') }}
+                    <span class="req">*</span>
+                </label>
+                <input pInputText id="ps-fromDate" type="date" name="fromDate" [(ngModel)]="form.fromDate" autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="ps-toDate">
+                    {{ i18n.t('productionSchedule.toDate') }}
+                    <span class="req">*</span>
+                </label>
+                <input pInputText id="ps-toDate" type="date" name="toDate" [(ngModel)]="form.toDate" autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="ps-publishedDate">{{ i18n.t('productionSchedule.publishedDate') }}</label>
+                <input pInputText id="ps-publishedDate" type="date" name="publishedDate" [(ngModel)]="form.publishedDate" autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="ps-publishedBy">{{ i18n.t('productionSchedule.publishedBy') }}</label>
+                <p-select id="ps-publishedBy" [options]="userOptions()" optionLabel="label" optionValue="value"
+                          [(ngModel)]="form.publishedBy" [filter]="true" filterBy="label" [showClear]="true"
+                          appendTo="body" class="w-full" [placeholder]="i18n.t('productionSchedule.publishedBy.unset')" />
+            </div>
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label for="ps-description">{{ i18n.t('productionSchedule.description') }}</label>
+                <textarea pInputTextarea id="ps-description" name="description" [(ngModel)]="form.description" autocomplete="off" [rows]="2"></textarea>
+            </div>
+        </div>
+
+        <section class="panel lines">
+            <div class="panel__head">
+                <h2 class="panel__title">{{ i18n.t('productionScheduleDetail.title') }}</h2>
+                <span class="panel__scope">
+                    {{ i18n.t('productionScheduleDetail.lineCount', { count: detailRows().length || 0 }) }}
+                </span>
+                <button type="button" class="lines__add" (click)="addDetailRow()">
+                    <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    <span>{{ i18n.t('productionScheduleDetail.addLine') }}</span>
+                </button>
+            </div>
+
+            <div class="lines__scroll">
+                <p-table [value]="detailRows()" [showGridlines]="true" class="grid grid--edit"
+                         [scrollable]="true" scrollHeight="flex">
+                    <ng-template #header>
+                        <tr>
+                            <th class="col-idx">#</th>
+                            <th class="col-sequence">{{ i18n.t('productionScheduleDetail.sequence') }}</th>
+                            <th class="col-name">{{ i18n.t('productionScheduleDetail.productionOrderId') }}</th>
+                            <th class="col-name">{{ i18n.t('productionScheduleDetail.productionOrderOperationId') }}</th>
+                            <th class="col-name">{{ i18n.t('productionScheduleDetail.machineId') }}</th>
+                            <th class="col-num">{{ i18n.t('productionScheduleDetail.plannedQuantity') }}</th>
+                            <th class="col-num">{{ i18n.t('productionScheduleDetail.completedQuantity') }}</th>
+                            <th class="col-num">{{ i18n.t('productionScheduleDetail.setupTime') }}</th>
+                            <th class="col-num">{{ i18n.t('productionScheduleDetail.productionTime') }}</th>
+                            <th class="col-date">{{ i18n.t('productionScheduleDetail.plannedStart') }}</th>
+                            <th class="col-date">{{ i18n.t('productionScheduleDetail.plannedEnd') }}</th>
+                            <th class="col-date">{{ i18n.t('productionScheduleDetail.actualStart') }}</th>
+                            <th class="col-date">{{ i18n.t('productionScheduleDetail.actualEnd') }}</th>
+                            <th class="col-status">{{ i18n.t('productionScheduleDetail.priority') }}</th>
+                            <th class="col-status">{{ i18n.t('productionScheduleDetail.status') }}</th>
+                            <th class="col-status">{{ i18n.t('productionScheduleDetail.isLocked') }}</th>
+                            <th class="col-act">{{ i18n.t('common.actions') }}</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template #body let-row let-i="rowIndex">
+                        <tr class="row row--edit">
+                            <td class="col-idx">{{ i + 1 }}</td>
+                            <td class="col-sequence">
+                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                               [name]="'sequence-' + i" [(ngModel)]="row.sequence" [showButtons]="false"
+                                               [min]="1" [useGrouping]="false" locale="en-US" />
+                            </td>
+                            <td class="col-name">
+                                <p-select [options]="productionOrderOptions()" optionLabel="label" optionValue="value"
+                                          class="w-full" [(ngModel)]="row.productionOrderId"
+                                          (ngModelChange)="onProductionOrderChange($event, row)"
+                                          [filter]="true" filterBy="label"
+                                          appendTo="body" [placeholder]="i18n.t('productionScheduleDetail.productionOrderId.unset')" />
+                            </td>
+                            <td class="col-name">
+                                <p-select [options]="productionOrderOperationOptionsFor(row.productionOrderId)" optionLabel="label" optionValue="value"
+                                          class="w-full" [(ngModel)]="row.productionOrderOperationId"
+                                          (ngModelChange)="onProductionOrderOperationChange($event, row)"
+                                          [filter]="true" filterBy="label"
+                                          appendTo="body" [placeholder]="i18n.t('productionScheduleDetail.productionOrderOperationId.unset')" />
+                            </td>
+                            <td class="col-name">
+                                <p-select [options]="machineOptions()" optionLabel="label" optionValue="value"
+                                          class="w-full" [(ngModel)]="row.machineId" [filter]="true" filterBy="label"
+                                          appendTo="body" [placeholder]="i18n.t('productionScheduleDetail.machineId.unset')" />
+                            </td>
+                            <td class="col-num">
+                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                               [name]="'plannedQuantity-' + i" [(ngModel)]="row.plannedQuantity" mode="decimal" [showButtons]="true"
+                                               [min]="0" [max]="999999999999.99" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
+                            </td>
+                            <td class="col-num">
+                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                               [name]="'completedQuantity-' + i" [(ngModel)]="row.completedQuantity" mode="decimal" [showButtons]="true"
+                                               [min]="0" [max]="999999999999.99" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
+                            </td>
+                            <td class="col-num">
+                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                               [name]="'setupTime-' + i" [(ngModel)]="row.setupTime" mode="decimal" [showButtons]="true"
+                                               [min]="0" [max]="999999999999.99" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
+                            </td>
+                            <td class="col-num">
+                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                               [name]="'productionTime-' + i" [(ngModel)]="row.productionTime" mode="decimal" [showButtons]="true"
+                                               [min]="0" [max]="999999999999.99" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
+                            </td>
+                            <td class="col-date">
+                                <input pInputText class="cell-input w-full" type="date" [name]="'plannedStart-' + i"
+                                       [(ngModel)]="row.plannedStart" autocomplete="off" />
+                            </td>
+                            <td class="col-date">
+                                <input pInputText class="cell-input w-full" type="date" [name]="'plannedEnd-' + i"
+                                       [(ngModel)]="row.plannedEnd" autocomplete="off" />
+                            </td>
+                            <td class="col-date">
+                                <input pInputText class="cell-input w-full" type="date" [name]="'actualStart-' + i"
+                                       [(ngModel)]="row.actualStart" autocomplete="off" />
+                            </td>
+                            <td class="col-date">
+                                <input pInputText class="cell-input w-full" type="date" [name]="'actualEnd-' + i"
+                                       [(ngModel)]="row.actualEnd" autocomplete="off" />
+                            </td>
+                            <td class="col-status">
+                                <p-select [options]="detailPriorityOptions()" optionLabel="label" optionValue="value"
+                                          class="w-full" [(ngModel)]="row.priority" appendTo="body"
+                                          [placeholder]="i18n.t('productionScheduleDetail.priority.unset')" />
+                            </td>
+                            <td class="col-status">
+                                <p-select [options]="detailStatusOptions()" optionLabel="label" optionValue="value"
+                                          class="w-full" [(ngModel)]="row.status" appendTo="body"
+                                          [placeholder]="i18n.t('productionScheduleDetail.status.unset')" />
+                            </td>
+                            <td class="col-status">
+                                <p-toggleswitch [inputId]="'ps-isLocked-' + i" [(ngModel)]="row.isLocked" />
+                            </td>
+                            <td class="col-act">
+                                <button type="button" class="row-del"
+                                        [title]="i18n.t('productionScheduleDetail.removeLine')"
+                                        [attr.aria-label]="i18n.t('productionScheduleDetail.removeLine')"
+                                        (click)="removeDetailRow(row)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                    </svg>
+                                </button>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template #emptymessage>
+                        <tr>
+                            <td colspan="17">
+                                <p class="empty">{{ i18n.t('productionScheduleDetail.emptyLine') }}</p>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+
+    </div>
+
+    <ng-template #footer>
+        <button pButton type="button" severity="secondary" text [disabled]="saving()" (click)="dialogOpen.set(false)">
+            <span pButtonLabel>{{ i18n.t('common.cancel') }}</span>
+        </button>
+        <button pButton type="button" [disabled]="saving()" (click)="save()">
+            <span pButtonLabel>{{ saving() ? i18n.t('common.saving') : i18n.t('common.save') }}</span>
+        </button>
+    </ng-template>
+</p-dialog>
+
+<p-dialog [visible]="ganttChartOpen()" (visibleChange)="ganttChartOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false"
+          [style]="{ width: '100vw', height: '100vh', margin: '0' }"
+          [maximizable]="true"
+          [contentStyle]="{ height: 'calc(100vh - 65px)', display: 'flex', 'flex-direction': 'column', overflow: 'hidden' }">
+    <ng-template #header>
+        <div class="panel__head" [style]="{'border-bottom':'0','padding':'10px 0'}">
+            <h2 class="panel__title">{{ i18n.t('productionSchedule.title') }}</h2>
+            @if (selectedSchedule(); as s) {
+            <span class="panel__scope">
+                {{ i18n.t('productionScheduleDetail.scopeOf', { name: s.code || '—' }) }}
+            </span>
+            }
+        </div>
+    </ng-template>
+    <div class="page">
+        <p-splitter class="workspace__right" [class.gantt-splitter--collapsed]="!selectedTask()" layout="horizontal"
+                    [panelSizes]="split.sizes('productionSchedule:split-x', [80, 20])"
+                    [minSizes]="[20, 20]" [gutterSize]="6"
+                    (onResizeEnd)="selectedTask() && split.save('productionSchedule:split-x', $event.sizes)">
+
+            <ng-template #panel>
+                <section class="panel" [style]="{'border':'none'}">
+                    <div class="panel__head" [style]="{'display':'block','border-bottom':'0','padding':'10px 0'}">
+                        <div class="kpi-strip">
+                            <div class="kpi-card">
+                                <span class="kpi-label">{{ i18n.t('ganttDemo.kpi.total') }}</span>
+                                <span class="kpi-value">{{ stats().total }}</span>
+                            </div>
+                            @for (s of stats().byStatus; track s.value) {
+                            <div class="kpi-card">
+                                <span class="kpi-label">{{ s.label }}</span>
+                                <span class="kpi-value" [style.color]="s.color">{{ s.count }}</span>
+                            </div>
+                            }
+                            <div class="kpi-card">
+                                <span class="kpi-label">{{ i18n.t('ganttDemo.kpi.avgProgress') }}</span>
+                                <span class="kpi-value">{{ stats().avgProgress }}%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-scroll">
+                        <app-gantt-chart
+                                         [groups]="ganttGroups()"
+                                         [tasks]="ganttTasks()"
+                                         [statuses]="ganttStatuses()"
+                                         [referenceDate]="referenceDate"
+                                         [config]="ganttConfig()"
+                                         [selectedTaskId]="selectedTaskId()"
+                                         (taskSelected)="onSelectTask($event)"
+                                         (taskChanged)="onTaskChanged($event)"
+                                         (taskReordered)="onTaskReordered($event)">
+
+                        </app-gantt-chart>
+                    </div>
+
+                </section>
+            </ng-template>
+
+            <ng-template #panel>
+                @if (selectedTask(); as detail) {
+                <section class="panel">
+                    <div class="panel__head">
+                        <h2 class="panel__title">{{ i18n.t('productionScheduleDetail.title') }}</h2>
+                        <button type="button" class="row-del lines__add" (click)="selectedTaskId.set(null)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="table-scroll">
+                        <div class="form" [style]="{padding: '1rem'}">
+                            <div class="field">
+                                <label for="psd-productionOrderId">{{ i18n.t('productionScheduleDetail.productionOrderId') }}</label>
+                                <p-select inputId="psd-productionOrderId" [options]="productionOrderOptions()" optionLabel="label" optionValue="value"
+                                          [(ngModel)]="detail.productionOrderId" (ngModelChange)="onProductionOrderChange($event, detail)"
+                                          [filter]="true" filterBy="label" appendTo="body" class="w-full"
+                                          [placeholder]="i18n.t('productionScheduleDetail.productionOrderId.unset')" />
+                            </div>
+                            <div class="field">
+                                <label for="psd-productionOrderOperationId">{{ i18n.t('productionScheduleDetail.productionOrderOperationId') }}</label>
+                                <p-select inputId="psd-productionOrderOperationId"
+                                          [options]="productionOrderOperationOptionsFor(detail.productionOrderId)"
+                                          optionLabel="label" optionValue="value"
+                                          [(ngModel)]="detail.productionOrderOperationId"
+                                          (ngModelChange)="onProductionOrderOperationChange($event, detail)"
+                                          [filter]="true" filterBy="label" appendTo="body" class="w-full"
+                                          [placeholder]="i18n.t('productionScheduleDetail.productionOrderOperationId.unset')" />
+                            </div>
+                            <div class="field">
+                                <label for="psd-machineId">{{ i18n.t('productionScheduleDetail.machineId') }}</label>
+                                <p-select inputId="psd-machineId" [options]="machineOptions()" optionLabel="label" optionValue="value"
+                                          [(ngModel)]="detail.machineId" [filter]="true" filterBy="label"
+                                          appendTo="body" class="w-full"
+                                          [placeholder]="i18n.t('productionScheduleDetail.machineId.unset')" />
+                            </div>
+
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="psd-plannedQuantity">{{ i18n.t('productionScheduleDetail.plannedQuantity') }}</label>
+                                    <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                                   inputId="psd-plannedQuantity" name="psd-plannedQuantity" [(ngModel)]="detail.plannedQuantity"
+                                                   mode="decimal" [showButtons]="true" [min]="0" [max]="999999999999.99"
+                                                   [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
+                                </div>
+                                <div class="field">
+                                    <label for="psd-completedQuantity">{{ i18n.t('productionScheduleDetail.completedQuantity') }}</label>
+                                    <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                                   inputId="psd-completedQuantity" name="psd-completedQuantity" [(ngModel)]="detail.completedQuantity"
+                                                   mode="decimal" [showButtons]="true" [min]="0" [max]="999999999999.99"
+                                                   [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
+                                </div>
+                            </div>
+
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="psd-setupTime">{{ i18n.t('productionScheduleDetail.setupTime') }}</label>
+                                    <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                                   inputId="psd-setupTime" name="psd-setupTime" [(ngModel)]="detail.setupTime"
+                                                   mode="decimal" [showButtons]="true" [min]="0" [max]="999999999999.99"
+                                                   [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
+                                </div>
+                                <div class="field">
+                                    <label for="psd-productionTime">{{ i18n.t('productionScheduleDetail.productionTime') }}</label>
+                                    <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                                   inputId="psd-productionTime" name="psd-productionTime" [(ngModel)]="detail.productionTime"
+                                                   mode="decimal" [showButtons]="true" [min]="0" [max]="999999999999.99"
+                                                   [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
+                                </div>
+                            </div>
+
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="psd-plannedStart">{{ i18n.t('productionScheduleDetail.plannedStart') }}</label>
+                                    <input pInputText id="psd-plannedStart" type="date" name="psd-plannedStart" [(ngModel)]="detail.plannedStart" autocomplete="off" />
+                                </div>
+                                <div class="field">
+                                    <label for="psd-plannedEnd">{{ i18n.t('productionScheduleDetail.plannedEnd') }}</label>
+                                    <input pInputText id="psd-plannedEnd" type="date" name="psd-plannedEnd" [(ngModel)]="detail.plannedEnd" autocomplete="off" />
+                                </div>
+                            </div>
+
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="psd-actualStart">{{ i18n.t('productionScheduleDetail.actualStart') }}</label>
+                                    <input pInputText id="psd-actualStart" type="date" name="psd-actualStart" [(ngModel)]="detail.actualStart" autocomplete="off" />
+                                </div>
+                                <div class="field">
+                                    <label for="psd-actualEnd">{{ i18n.t('productionScheduleDetail.actualEnd') }}</label>
+                                    <input pInputText id="psd-actualEnd" type="date" name="psd-actualEnd" [(ngModel)]="detail.actualEnd" autocomplete="off" />
+                                </div>
+                            </div>
+
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="psd-priority">{{ i18n.t('productionScheduleDetail.priority') }}</label>
+                                    <p-select inputId="psd-priority" [options]="detailPriorityOptions()" optionLabel="label" optionValue="value"
+                                              [(ngModel)]="detail.priority" appendTo="body" class="w-full"
+                                              [placeholder]="i18n.t('productionScheduleDetail.priority.unset')" />
+                                </div>
+                                <div class="field">
+                                    <label for="psd-status">{{ i18n.t('productionScheduleDetail.status') }}</label>
+                                    <p-select inputId="psd-status" [options]="detailStatusOptions()" optionLabel="label" optionValue="value"
+                                              [(ngModel)]="detail.status" appendTo="body" class="w-full"
+                                              [placeholder]="i18n.t('productionScheduleDetail.status.unset')" />
+                                </div>
+                            </div>
+                            <div class="field field--inline">
+                                <p-toggleswitch inputId="psd-isLocked" [(ngModel)]="detail.isLocked" />
+                                <label for="psd-isLocked">{{ i18n.t('productionScheduleDetail.isLocked') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel__footer">
+                        <button pButton type="button" severity="danger" [disabled]="saving()" (click)="deleteSelectedTaskDetail(detail)">
+                            <span pButtonLabel>{{ i18n.t('common.delete') }}</span>
+                        </button>
+
+                        <button pButton type="button" [disabled]="saving()" (click)="saveSelectedTaskDetail(detail)">
+                            <span pButtonLabel>{{ saving() ? i18n.t('common.saving') : i18n.t('common.save') }}</span>
+                        </button>
+                    </div>
+                </section>
+                }
+            </ng-template>
+        </p-splitter>
+    </div>
+</p-dialog>
+
+<p-confirmDialog />
+<p-toast position="top-right" />

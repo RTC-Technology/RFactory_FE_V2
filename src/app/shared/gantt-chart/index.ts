@@ -2,9 +2,11 @@ export { GanttChartComponent } from './gantt-chart.component';
 export {
 	DEFAULT_GANTT_CONFIG,
 	type GanttConfig,
+	type GanttDefaultTaskStatus,
 	type GanttGroup,
 	type GanttGroupToggleEvent,
 	type GanttLabels,
+	type GanttStatusOption,
 	type GanttTask,
 	type GanttTaskChangeAction,
 	type GanttTaskChangeEvent,
