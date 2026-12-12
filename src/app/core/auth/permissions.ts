@@ -177,6 +177,11 @@ export const PERMISSIONS = {
   productionSchedule: crud('production-schedule'),
   productionScheduleDetail: crud('production-schedule-detail'),
 
+  productionTask: crud('production-task'),
+  productionTaskAssignment: crud('production-task-assignment'),
+  productionTaskExecution: crud('production-task-execution'),
+  productionTaskResult: crud('production-task-result'),
+
   settings: {
     view: 'settings.view',
     edit: 'settings.edit',

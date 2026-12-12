@@ -806,3 +806,188 @@ export function getProductionScheduleDetailStatusOf(value: number) {
     return PRODUCTION_SCHEDULE_DETAIL_STATUSES.find(x => x.value === value);
 }
 //#endregion
+
+
+//#region Production Task
+export interface ProductionTaskDto {
+    id: number;
+    taskNo: string;
+    productionScheduleId: number;
+    productionScheduleDetailId: number;
+    productionOrderId: number;
+    productionOrderOperationId: number;
+    routingOperationId: number;
+    factoryId: number;
+    workshopId?: number | null;
+    machineId: number;
+    productionTeamId?: number | null;
+    plannedQuantity: number;
+    startedQuantity: number;
+    goodQuantity: number;
+    defectQuantity: number;
+    reworkQuantity: number;
+    plannedStartDate?: string | null;
+    plannedEndDate?: string | null;
+    actualStartDate?: string | null;
+    actualEndDate?: string | null;
+    priority: number;
+    status: number;
+    description?: string | null;
+    remark?: string | null;
+    productionTaskAssignments: ProductionTaskAssignmentDto[] | [];
+    productionTaskExecutions: ProductionTaskExecutionDto[] | [];
+    productionTaskResults: ProductionTaskResultDto[] | [];
+}
+
+export interface ProductionTaskAssignmentDto {
+    id: number;
+    productionTaskId: number;
+    employeeId: number;
+    roleType: number;
+    plannedQuantity: number;
+    actualGoodQuantity: number;
+    actualDefectQuantity: number;
+    assignedDate?: string | null;
+    status: number;
+    remark?: string | null;
+}
+
+export interface ProductionTaskExecutionDto {
+    id: number;
+    productionTaskId: number;
+    employeeId?: number | null;
+    actionType: number;
+    actionDate: string;
+    reason?: string | null;
+    remark?: string | null;
+}
+
+export interface ProductionTaskResultDto {
+    id: number;
+    productionTaskId: number;
+    productionTaskAssignmentId?: number | null;
+    employeeId?: number | null;
+    reportDate: string;
+    plannedQuantity: number;
+    goodQuantity: number;
+    defectQuantity: number;
+    reworkQuantity: number;
+    remark?: string | null;
+}
+
+export type ProductionTaskRequest = Omit<
+    ProductionTaskDto,
+    'id' | 'productionTaskAssignments' | 'productionTaskExecutions' | 'productionTaskResults'
+> & {
+    productionTaskAssignments?: ProductionTaskAssignmentRequest[] | null;
+    productionTaskExecutions?: ProductionTaskExecutionRequest[] | null;
+    productionTaskResults?: ProductionTaskResultRequest[] | null;
+};
+
+export type ProductionTaskAssignmentRequest = ProductionTaskAssignmentDto;
+export type ProductionTaskExecutionRequest = ProductionTaskExecutionDto;
+export type ProductionTaskResultRequest = Omit<ProductionTaskResultDto, 'plannedQuantity'>;
+
+// Enums
+export enum PRODUCTION_TASK_PRIORITY_ENUM {
+    URGENT = 1,
+    HIGH = 2,
+    NORMAL = 3,
+    LOW = 4,
+}
+
+export enum PRODUCTION_TASK_STATUS_ENUM {
+    DRAFT = 1,
+    UNASSIGNED = 2,
+    ASSIGNED = 3,
+    READY = 4,
+    IN_PROGRESS = 5,
+    PAUSED = 6,
+    COMPLETED = 7,
+    CANCELLED = 8,
+}
+
+export enum PRODUCTION_TASK_ASSIGNMENT_ROLE_TYPE_ENUM {
+    OPERATOR = 1,
+    LEADER = 2,
+    SUPERVISOR = 3,
+}
+
+export enum PRODUCTION_TASK_ASSIGNMENT_STATUS_ENUM {
+    ASSIGNED = 1,
+    ACCEPTED = 2,
+    REJECTED = 3,
+    COMPLETED = 4,
+    CANCELLED = 5,
+}
+
+export enum PRODUCTION_TASK_EXECUTION_ACTION_TYPE_ENUM {
+    START = 1,
+    PAUSE = 2,
+    RESUME = 3,
+    COMPLETE = 4,
+    CANCEL = 5,
+}
+
+// Status, Priority, RoleType & ActionType Select Options
+export const PRODUCTION_TASK_PRIORITIES = [
+    { labelKey: 'productionTask.priority.urgent', value: 1, severity: 'danger' as const },
+    { labelKey: 'productionTask.priority.high', value: 2, severity: 'warn' as const },
+    { labelKey: 'productionTask.priority.normal', value: 3, severity: 'info' as const },
+    { labelKey: 'productionTask.priority.low', value: 4, severity: 'secondary' as const },
+];
+
+export const PRODUCTION_TASK_STATUSES = [
+    { labelKey: 'productionTask.status.draft', value: 1, severity: 'secondary' as const },
+    { labelKey: 'productionTask.status.unassigned', value: 2, severity: 'secondary' as const },
+    { labelKey: 'productionTask.status.assigned', value: 3, severity: 'info' as const },
+    { labelKey: 'productionTask.status.ready', value: 4, severity: 'info' as const },
+    { labelKey: 'productionTask.status.inProgress', value: 5, severity: 'warn' as const },
+    { labelKey: 'productionTask.status.paused', value: 6, severity: 'warn' as const },
+    { labelKey: 'productionTask.status.completed', value: 7, severity: 'success' as const },
+    { labelKey: 'productionTask.status.cancelled', value: 8, severity: 'danger' as const },
+];
+
+export const PRODUCTION_TASK_ASSIGNMENT_ROLE_TYPES = [
+    { labelKey: 'productionTaskAssignment.roleType.operator', value: 1, severity: 'info' as const },
+    { labelKey: 'productionTaskAssignment.roleType.leader', value: 2, severity: 'warn' as const },
+    { labelKey: 'productionTaskAssignment.roleType.supervisor', value: 3, severity: 'success' as const },
+];
+
+export const PRODUCTION_TASK_ASSIGNMENT_STATUSES = [
+    { labelKey: 'productionTaskAssignment.status.assigned', value: 1, severity: 'info' as const },
+    { labelKey: 'productionTaskAssignment.status.accepted', value: 2, severity: 'info' as const },
+    { labelKey: 'productionTaskAssignment.status.rejected', value: 3, severity: 'danger' as const },
+    { labelKey: 'productionTaskAssignment.status.completed', value: 4, severity: 'success' as const },
+    { labelKey: 'productionTaskAssignment.status.cancelled', value: 5, severity: 'danger' as const },
+];
+
+export const PRODUCTION_TASK_EXECUTION_ACTION_TYPES = [
+    { labelKey: 'productionTaskExecution.actionType.start', value: 1, severity: 'info' as const },
+    { labelKey: 'productionTaskExecution.actionType.pause', value: 2, severity: 'warn' as const },
+    { labelKey: 'productionTaskExecution.actionType.resume', value: 3, severity: 'info' as const },
+    { labelKey: 'productionTaskExecution.actionType.complete', value: 4, severity: 'success' as const },
+    { labelKey: 'productionTaskExecution.actionType.cancel', value: 5, severity: 'danger' as const },
+];
+
+// Helper functions
+export function getProductionTaskPriorityOf(value: number) {
+    return PRODUCTION_TASK_PRIORITIES.find(x => x.value === value);
+}
+
+export function getProductionTaskStatusOf(value: number) {
+    return PRODUCTION_TASK_STATUSES.find(x => x.value === value);
+}
+
+export function getProductionTaskAssignmentRoleTypeOf(value: number) {
+    return PRODUCTION_TASK_ASSIGNMENT_ROLE_TYPES.find(x => x.value === value);
+}
+
+export function getProductionTaskAssignmentStatusOf(value: number) {
+    return PRODUCTION_TASK_ASSIGNMENT_STATUSES.find(x => x.value === value);
+}
+
+export function getProductionTaskExecutionActionTypeOf(value: number) {
+    return PRODUCTION_TASK_EXECUTION_ACTION_TYPES.find(x => x.value === value);
+}
+//#endregion

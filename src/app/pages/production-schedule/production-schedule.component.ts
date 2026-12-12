@@ -54,6 +54,7 @@ import {
 	PartialGanttConfig,
 } from 'src/app/shared/gantt-chart';
 import { CardModule } from 'primeng/card';
+import { ProductionTaskComponent } from '../production-task/production-task.component';
 
 type EntityKind = 'productionSchedule' | 'productionScheduleDetail';
 const DATETIME_LOCAL = 'yyyy-MM-dd';
@@ -80,7 +81,8 @@ const DATETIME_LOCAL = 'yyyy-MM-dd';
 		CheckboxModule,
 		ToggleButtonModule,
 		GanttChartComponent,
-		CardModule
+		CardModule,
+		ProductionTaskComponent
 	],
 	providers: [MessageService, ConfirmationService],
 	standalone: true,
@@ -210,6 +212,9 @@ export class ProductionScheduleComponent extends PermissionAwarePage implements 
 	readonly selectedSchedule = signal<ProductionScheduleDto | null>(null);
 	readonly selectedDetail = signal<ProductionScheduleDetailDto | null>(null);
 
+	readonly selectedSchedules = signal<ProductionScheduleDto[]>([]);
+	readonly selectedDetails = signal<ProductionScheduleDetailDto[]>([]);
+
 	readonly productionSchedules = computed(() => this.productionScheduleApi.items());
 
 	readonly productionScheduleDetails = computed(() => {
@@ -217,6 +222,52 @@ export class ProductionScheduleComponent extends PermissionAwarePage implements 
 		if (id == null) return [];
 		return this.productionScheduleDetailApi.items().filter(d => d.productionScheduleId === id);
 	});
+
+	onScheduleSelectionChange(schedules: ProductionScheduleDto[]): void {
+		const prevIds = new Set(this.selectedSchedules().map(s => s.id));
+		const nextIds = new Set(schedules.map(s => s.id));
+
+		const addedIds = new Set([...nextIds].filter(id => !prevIds.has(id)));
+		const removedIds = new Set([...prevIds].filter(id => !nextIds.has(id)));
+
+		this.selectedSchedules.set(schedules);
+
+		if (addedIds.size === 0 && removedIds.size === 0) return;
+
+		const allDetails = this.productionScheduleDetailApi.items();
+		this.selectedDetails.update(current => {
+			const kept = current.filter(d => !removedIds.has(d.productionScheduleId) && !addedIds.has(d.productionScheduleId));
+			const added = allDetails.filter(d => addedIds.has(d.productionScheduleId));
+			return [...kept, ...added];
+		});
+	}
+
+	onDetailSelectionChange(details: ProductionScheduleDetailDto[]): void {
+		const currentScheduleId = this.selectedSchedule()?.id;
+		const currentVisibleIds = new Set(this.productionScheduleDetails().map(d => d.id));
+		const nextForCurrent = details.filter(d => currentVisibleIds.has(d.id));
+
+		this.selectedDetails.update(prev => {
+			const otherDetails = prev.filter(d => !currentVisibleIds.has(d.id));
+			return [...otherDetails, ...nextForCurrent];
+		});
+
+		const hasAnyForCurrent = nextForCurrent.length > 0;
+
+		this.selectedSchedules.update(current => {
+			if (currentScheduleId == null) return current;
+			const currentIds = new Set(current.map(o => o.id));
+
+			if (hasAnyForCurrent && !currentIds.has(currentScheduleId)) {
+				const schedule = this.productionSchedules().find(s => s.id === currentScheduleId);
+				return schedule ? [...current, schedule] : current;
+			}
+			if (!hasAnyForCurrent && currentIds.has(currentScheduleId)) {
+				return current.filter(o => o.id !== currentScheduleId);
+			}
+			return current;
+		});
+	}
 
 	// ─── Global filter ──────────────────────────────────────────────────────────
 	private readonly scheduleTable = viewChild<Table>('scheduleTable');
@@ -429,18 +480,6 @@ export class ProductionScheduleComponent extends PermissionAwarePage implements 
 	}
 
 	deleteSelectedTaskDetail(detail: ProductionScheduleDetailDto): void {
-		// this.productionScheduleDetailApi.update(detail.id, {
-		// 	...detail,
-		// 	actualStart: detail.actualStart || null,
-		// 	actualEnd: detail.actualEnd || null,
-		// }).subscribe({
-		// 	next: () => {
-		// 		this.productionScheduleDetailApi.load().subscribe();
-		// 		this._ok(this.i18n.t('plant.ok.updated', { entity: this.i18n.t('productionScheduleDetail.title') }));
-		// 	},
-		// 	error: (err: HttpErrorResponse) =>
-		// 		this._fail(this.i18n.t('plant.err.saveFailed', { entity: this.i18n.t('productionScheduleDetail.title') }), err),
-		// });
 
 		this.confirm.confirm({
 			header: this.i18n.t('plant.confirm.title', { entity: this.i18n.t('productionScheduleDetail.lower') }),
@@ -516,6 +555,7 @@ export class ProductionScheduleComponent extends PermissionAwarePage implements 
 
 	// ─── Dialog ─────────────────────────────────────────────────────────────────
 	readonly dialogOpen = signal(false);
+	readonly productionTaskOpen = signal(false);
 	readonly editingId = signal<number | null>(null);
 	readonly saving = signal(false);
 	readonly formError = signal('');
@@ -580,6 +620,11 @@ export class ProductionScheduleComponent extends PermissionAwarePage implements 
 		orderIds.forEach(orderId => this.loadOrderOperations(orderId));
 
 		this.dialogOpen.set(true);
+	}
+
+	openTask(): void {
+
+		this.productionTaskOpen.set(true);
 	}
 
 	save(): void {

@@ -35,6 +35,14 @@ import {
 	ProductionScheduleRequest,
 	ProductionScheduleDetailDto,
 	ProductionScheduleDetailRequest,
+	ProductionTaskDto,
+	ProductionTaskRequest,
+	ProductionTaskAssignmentDto,
+	ProductionTaskAssignmentRequest,
+	ProductionTaskExecutionDto,
+	ProductionTaskExecutionRequest,
+	ProductionTaskResultDto,
+	ProductionTaskResultRequest,
 } from '../../domain/models/production.model';
 import { CrudApiService } from './crud-api.service';
 import { map, Observable } from 'rxjs';
@@ -147,5 +155,35 @@ export class ProductionScheduleApiService extends CrudApiService<ProductionSched
 @Injectable({ providedIn: 'root' })
 export class ProductionScheduleDetailApiService extends CrudApiService<ProductionScheduleDetailDto, ProductionScheduleDetailRequest> {
 	protected readonly baseUrl = `${environment.apiUrl}/production-schedule/details`;
+}
+//#endregion
+
+//#region Production Task
+@Injectable({ providedIn: 'root' })
+export class ProductionTaskApiService extends CrudApiService<ProductionTaskDto, ProductionTaskRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production-task`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class ProductionTaskAssignmentApiService extends CrudApiService<ProductionTaskAssignmentDto, ProductionTaskAssignmentRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production-task/assignments`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class ProductionTaskExecutionApiService extends CrudApiService<ProductionTaskExecutionDto, ProductionTaskExecutionRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production-task/executions`;
+
+	createRange(body: ProductionTaskExecutionRequest[]): Observable<ProductionTaskExecutionDto[]> {
+		return this.http.post<ApiResponse<ProductionTaskExecutionDto[]>>(this.baseUrl + '/create-range', body).pipe(map(res => res.data));
+	}
+}
+
+@Injectable({ providedIn: 'root' })
+export class ProductionTaskResultApiService extends CrudApiService<ProductionTaskResultDto, ProductionTaskResultRequest> {
+	protected readonly baseUrl = `${environment.apiUrl}/production-task/results`;
+
+	createRange(body: ProductionTaskResultRequest[]): Observable<ProductionTaskResultDto[]> {
+		return this.http.post<ApiResponse<ProductionTaskResultDto[]>>(this.baseUrl + '/create-range', body).pipe(map(res => res.data));
+	}
 }
 //#endregion
