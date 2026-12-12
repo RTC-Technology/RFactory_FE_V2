@@ -53,6 +53,16 @@
         </button>
         }
 
+        <span class="tool__sep"></span>
+        <button type="button" class="tool" [disabled]="loading() || !hasSelection" (click)="openTask()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="23 4 23 10 17 10" />
+                <polyline points="1 20 1 14 7 14" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>{{ i18n.t('productionTask.title') }}</span>
+        </button>
+
         <input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
                [attr.aria-label]="i18n.t('common.search')" (input)="applyFilter(kind, $any($event.target).value)" />
     </div>
@@ -75,12 +85,16 @@
                     <p-table #scheduleTable [value]="productionSchedules()" [showGridlines]="true"
                              class="grid" [globalFilterFields]="filterFields.productionSchedule"
                              (onFilter)="onFiltered('productionSchedule', $event.filteredValue)"
-                             [scrollable]="true" scrollHeight="flex">
+                             [scrollable]="true" scrollHeight="flex"
+                             rowGroupMode="subheader" groupRowsBy="factoryId"
+                             [selection]="selectedSchedules()"
+                             (selectionChange)="onScheduleSelectionChange($event)">
                         <ng-template #header>
                             <tr>
+                                <th style="width: 4rem;"><p-tableHeaderCheckbox /></th>
                                 <th class="col-code">{{ i18n.t('productionSchedule.code') }}</th>
                                 <th class="col-name">{{ i18n.t('productionSchedule.name') }}</th>
-                                <th class="col-name">{{ i18n.t('productionSchedule.factoryId') }}</th>
+                                <!-- <th class="col-name">{{ i18n.t('productionSchedule.factoryId') }}</th> -->
                                 <th class="col-date">{{ i18n.t('productionSchedule.fromDate') }}</th>
                                 <th class="col-date">{{ i18n.t('productionSchedule.toDate') }}</th>
                                 <th class="col-date">{{ i18n.t('productionSchedule.publishedDate') }}</th>
@@ -89,12 +103,34 @@
                                 <th class="col-description">{{ i18n.t('productionSchedule.description') }}</th>
                             </tr>
                         </ng-template>
-                        <ng-template #body let-row>
+                        <ng-template #groupheader let-row let-expanded="expanded">
+                            <tr pRowGroupHeader>
+                                <td colspan="9">
+                                    <button
+                                            type="button"
+                                            pButton
+                                            pRipple
+                                            [pRowToggler]="row"
+                                            text
+                                            rounded
+                                            plain
+                                            class="mr-2"
+                                            [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'">
+                                    </button>
+                                    <span class="font-bold"> {{i18n.t('plant.factory')}}: {{ factoryLabel(row.factoryId) || '—' }}</span>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <!-- <ng-template #body let-row> -->
+                        <ng-template #expandedrow let-row>
                             <tr class="row" [class.row--selected]="selectedSchedule()?.id === row.id"
                                 (click)="selectSchedule(row)" (dblclick)="openEdit()">
+                                <td style="text-align: center;">
+                                    <p-tableCheckbox [value]="row" />
+                                </td>
                                 <td class="col-code">{{ row.code || '—' }}</td>
                                 <td class="col-name">{{ row.name || '—' }}</td>
-                                <td class="col-name">{{ factoryLabel(row.factoryId) || '—' }}</td>
+                                <!-- <td class="col-name">{{ factoryLabel(row.factoryId) || '—' }}</td> -->
                                 <td class="col-date">{{ (row.fromDate | date) || '—' }}</td>
                                 <td class="col-date">{{ (row.toDate | date) || '—' }}</td>
                                 <td class="col-date">{{ (row.publishedDate | date) || '—' }}</td>
@@ -141,9 +177,12 @@
                     <p-table #detailTable [value]="productionScheduleDetails()" [showGridlines]="true"
                              class="grid" [globalFilterFields]="filterFields.productionScheduleDetail"
                              (onFilter)="onFiltered('productionScheduleDetail', $event.filteredValue)"
-                             [scrollable]="true" scrollHeight="flex">
+                             [scrollable]="true" scrollHeight="flex"
+                             [selection]="selectedDetails()"
+                             (selectionChange)="onDetailSelectionChange($event)">
                         <ng-template #header>
                             <tr>
+                                <th style="width: 4rem;"><p-tableHeaderCheckbox /></th>
                                 <th class="col-idx">{{ i18n.t('productionScheduleDetail.sequence') }}</th>
                                 <th class="col-name">{{ i18n.t('productionScheduleDetail.productionOrderId') }}</th>
                                 <th class="col-name">{{ i18n.t('productionScheduleDetail.routingOperationId') }}</th>
@@ -164,14 +203,17 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedDetail()?.id === row.id"
                                 (click)="selectDetail(row)" (dblclick)="openEdit()">
+                                <td style="text-align: center;">
+                                    <p-tableCheckbox [value]="row" />
+                                </td>
                                 <td class="col-idx">{{ row.sequence }}</td>
                                 <td class="col-name">{{ productionOrderLabel(row.productionOrderId) || '—' }}</td>
                                 <td class="col-name">{{ routingOperationLabel(row.routingOperationId) || '—' }}</td>
                                 <td class="col-name">{{ machineLabel(row.machineId) || '—' }}</td>
-                                <td class="col-num">{{ row.plannedQuantity }}</td>
-                                <td class="col-num">{{ row.completedQuantity }}</td>
-                                <td class="col-num">{{ row.setupTime }}</td>
-                                <td class="col-num">{{ row.productionTime }}</td>
+                                <td class="col-num">{{ row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : 0 }}</td>
+                                <td class="col-num">{{ row.completedQuantity != null ? (row.completedQuantity|number:'1.0-2') : 0 }}</td>
+                                <td class="col-num">{{ row.setupTime != null ? (row.setupTime|number:'1.0-2') : 0 }}</td>
+                                <td class="col-num">{{ row.productionTime != null ? (row.productionTime|number:'1.0-2') : 0 }}</td>
                                 <td class="col-date">{{ (row.plannedStart | date) || '—' }}</td>
                                 <td class="col-date">{{ (row.plannedEnd | date) || '—' }}</td>
                                 <td class="col-date">{{ (row.actualStart | date) || '—' }}</td>
@@ -632,6 +674,16 @@
             </ng-template>
         </p-splitter>
     </div>
+</p-dialog>
+
+<p-dialog [visible]="productionTaskOpen()" (visibleChange)="productionTaskOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false"
+          [style]="{ width: '100vw', height: '100vh', margin: '0' }"
+          [maximizable]="true"
+          [contentStyle]="{ height: 'calc(100vh - 65px)', padding: '0', display: 'flex', 'flex-direction': 'column', overflow: 'hidden' }">
+    @if (productionTaskOpen()) {
+    <app-production-task [_productionScheduleDetailDtos]="selectedDetails()" (closeDialog)="productionTaskOpen.set(false)"></app-production-task>
+    }
 </p-dialog>
 
 <p-confirmDialog />

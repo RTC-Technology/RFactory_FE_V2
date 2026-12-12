@@ -981,6 +981,20 @@ export const routes: Routes = [
 				},
 			},
 
+			//production-task
+			{
+				path: 'production-task',
+				loadComponent: () =>
+					import('./pages/production-task/production-task.component').then(m => m.ProductionTaskComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.productionTask.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+
 			{
 				path: 'gantt-demo',
 				loadComponent: () => import('./pages/gantt-demo/gantt-demo.component').then(m => m.GanttDemoComponent),
