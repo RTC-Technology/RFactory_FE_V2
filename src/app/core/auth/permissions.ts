@@ -79,6 +79,12 @@ export const PERMISSIONS = {
   labelTemplate: crud('label-template'),
   packingSpecification: crud('packing-specification'),
   packingNumberingRule: crud('packing-numbering-rule'),
+  packingBom: crud('packing-bom'),
+  packingOrder: crud('packing-order'),
+  packingExecution: crud('packing-execution'),
+  disassemblyBom: crud('disassembly-bom'),
+  disassemblyOrder: crud('disassembly-order'),
+  disassemblyStatistic: crud('disassembly-statistic'),
 
   pickingPlan: crud('picking-plan'),
   pickingPlanSource: crud('picking-plan-source'),

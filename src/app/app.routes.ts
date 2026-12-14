@@ -414,6 +414,76 @@ export const routes: Routes = [
 				},
 			},
 
+			//packing-boms (Post-production Packing BOM)
+			{
+				path: 'packing-boms',
+				loadComponent: () =>
+					import('./pages/packing-bom/packing-bom.component').then(m => m.PackingBomComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.packingBom.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+
+			//packing-orders (Post-production Packing Order & Progress)
+			{
+				path: 'packing-orders',
+				loadComponent: () =>
+					import('./pages/packing-order/packing-order.component').then(m => m.PackingOrderComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.packingOrder.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+
+			//disassembly-boms (Disassembly BOM)
+			{
+				path: 'disassembly-boms',
+				loadComponent: () =>
+					import('./pages/disassembly-bom/disassembly-bom.component').then(m => m.DisassemblyBomComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.disassemblyBom.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+
+			//disassembly-orders (Disassembly Orders & Progress)
+			{
+				path: 'disassembly-orders',
+				loadComponent: () =>
+					import('./pages/disassembly-order/disassembly-order.component').then(m => m.DisassemblyOrderComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.disassemblyOrder.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+
+			//disassembly-statistics (Disassembly Statistics)
+			{
+				path: 'disassembly-statistics',
+				loadComponent: () =>
+					import('./pages/disassembly-statistic/disassembly-statistic.component').then(m => m.DisassemblyStatisticComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.disassemblyStatistic.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+
 			//picking-plan
 			{
 				path: 'picking-plan',

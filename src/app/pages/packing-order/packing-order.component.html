@@ -1,0 +1,647 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="packing-page no-print">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Lệnh đóng gói (Packing Orders)</h1>
+      <p class="page-sub">Lập lệnh đóng gói, sinh mã định danh đơn vị đóng gói, xuất vật tư, ghi nhận tiến độ &amp; nhập kho thành phẩm.</p>
+    </div>
+    <div class="header-actions">
+      <button pButton label="Xuất Excel" icon="pi pi-file-excel" class="p-button-outlined p-button-success" (click)="exportExcel()"></button>
+      <button *ngIf="canAdd()" pButton label="Thêm lệnh đóng gói" icon="pi pi-plus" class="p-button-primary" (click)="openCreate()"></button>
+    </div>
+  </header>
+
+  @if (!packingSettings().enableManagement) {
+    <div class="warn-banner">
+      <i class="pi pi-info-circle"></i>
+      <span>Tính năng Đóng gói hiện đang tắt trong <strong>Cài đặt → Quản lý đóng gói sản xuất</strong>.</span>
+    </div>
+  }
+
+  <div class="card">
+    <!-- Status Tabs -->
+    <div class="status-tabs">
+      @for (st of statusTabs; track st.label) {
+        <button
+          type="button"
+          class="status-tab"
+          [class.active]="activeStatusFilter() === st.value"
+          (click)="activeStatusFilter.set(st.value); reload()"
+        >
+          <span>{{ st.label }}</span>
+          <span class="badge">{{ statusCounts()[st.countKey] }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input
+          pInputText
+          [ngModel]="searchKeyword()"
+          (ngModelChange)="searchKeyword.set($event)"
+          (keyup.enter)="reload()"
+          placeholder="Tìm số lệnh ĐG, lệnh SX, sản phẩm..."
+          style="width: 280px"
+        />
+        <p-select
+          [options]="factoryOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="true"
+          [ngModel]="filterFactoryId()"
+          (ngModelChange)="filterFactoryId.set($event); reload()"
+          placeholder="Đơn vị sản xuất: Tất cả"
+        ></p-select>
+        <button pButton icon="pi pi-search" class="p-button-outlined" (click)="reload()"></button>
+      </div>
+    </div>
+
+    <p-table
+      [value]="orders()"
+      [loading]="loading()"
+      [paginator]="true"
+      [rows]="10"
+      selectionMode="single"
+      [selection]="selectedOrder()"
+      (selectionChange)="selectedOrder.set($event)"
+      styleClass="p-datatable-sm p-datatable-striped"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Ngày lập</th>
+          <th>Số lệnh đóng gói</th>
+          <th>Đơn vị thực hiện</th>
+          <th>Lệnh SX nguồn</th>
+          <th>Trạng thái</th>
+          <th style="width: 180px">Tiến độ</th>
+          <th>Hạn đóng gói</th>
+          <th class="text-center" style="width: 220px">Thao tác</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-ord>
+        <tr [pSelectableRow]="ord">
+          <td>{{ ord.orderDate | date:'dd/MM/yyyy' }}</td>
+          <td><strong>{{ ord.orderNo }}</strong></td>
+          <td>{{ ord.factoryName || '-' }}</td>
+          <td>{{ ord.productionOrderNo || 'Thủ công' }}</td>
+          <td>
+            <p-tag [value]="statusMeta(ord.status).label" [severity]="statusMeta(ord.status).severity"></p-tag>
+          </td>
+          <td>
+            <div class="progress-mini">
+              <p-progressBar [value]="ord.overallProgressPercent" [showValue]="false" [style]="{ height: '8px', flex: 1 }"></p-progressBar>
+              <span class="font-mono text-xs">{{ ord.overallProgressPercent }}%</span>
+            </div>
+          </td>
+          <td>{{ ord.dueDate ? (ord.dueDate | date:'dd/MM/yyyy') : '-' }}</td>
+          <td class="text-center">
+            <div class="action-row">
+              <button pButton icon="pi pi-chart-line" class="p-button-text p-button-sm p-button-success" (click)="openProgress(ord); $event.stopPropagation()" title="Xem tiến độ & Ghi nhận"></button>
+              <button *ngIf="canEdit()" pButton icon="pi pi-pencil" class="p-button-text p-button-sm" (click)="openEdit(ord); $event.stopPropagation()" title="Sửa"></button>
+              <button pButton icon="pi pi-box" class="p-button-text p-button-sm p-button-warning" (click)="openWarehouseDialog(ord, 'ISSUE'); $event.stopPropagation()" title="Yêu cầu xuất vật tư"></button>
+              <button pButton icon="pi pi-inbox" class="p-button-text p-button-sm p-button-info" (click)="openWarehouseDialog(ord, 'RECEIPT'); $event.stopPropagation()" title="Yêu cầu nhập kho thành phẩm"></button>
+              <button *ngIf="canDelete()" pButton icon="pi pi-trash" class="p-button-text p-button-sm p-button-danger" (click)="askDelete(ord); $event.stopPropagation()" title="Xóa"></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <!-- Master-Detail Bottom Drawer -->
+  @if (selectedOrder(); as sel) {
+    <div class="card mt-3">
+      <div class="subtabs">
+        <button type="button" class="subtab" [class.active]="bottomTab() === 'prepack'" (click)="bottomTab.set('prepack')">
+          Sản phẩm trước đóng gói ({{ sel.prePackItems.length }})
+        </button>
+        <button type="button" class="subtab" [class.active]="bottomTab() === 'packages'" (click)="bottomTab.set('packages')">
+          Sản phẩm đóng gói ({{ sel.packages.length }})
+        </button>
+        <button type="button" class="subtab" [class.active]="bottomTab() === 'materials'" (click)="bottomTab.set('materials')">
+          Vật tư đóng gói ({{ sel.materials.length }})
+        </button>
+      </div>
+
+      @if (bottomTab() === 'prepack') {
+        <p-table [value]="sel.prePackItems" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Mã SP</th><th>Tên SP</th><th>Số lô</th><th>ĐVT trước ĐG</th><th class="text-right">SL trước ĐG</th>
+              <th>BOM ĐG</th><th>ĐVT ĐG</th><th class="text-right">Tỷ lệ CĐ</th><th class="text-right">SL SP đóng gói</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-i>
+            <tr>
+              <td>{{ i.productCode }}</td><td>{{ i.productName }}</td><td>{{ i.lotNo || '-' }}</td><td>{{ i.prePackUnitName }}</td>
+              <td class="text-right font-mono">{{ i.prePackQty }}</td><td>{{ i.packingBomCode || '-' }}</td><td>{{ i.packUnitName || '-' }}</td>
+              <td class="text-right font-mono">{{ i.conversionRate }}</td><td class="text-right font-mono">{{ i.plannedPackQty }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+
+      @if (bottomTab() === 'packages') {
+        <p-table [value]="sel.packages" [paginator]="true" [rows]="8" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Mã định danh</th><th>Sản phẩm</th><th class="text-right">SL SP trước ĐG thực tế</th>
+              <th>Trạng thái ĐG</th><th>Chất lượng</th><th>In tem</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-p>
+            <tr>
+              <td><strong>{{ p.packageCode }}</strong></td>
+              <td>{{ p.productCode }} - {{ p.productName }}</td>
+              <td class="text-right font-mono">{{ p.actualPrePackQty }}</td>
+              <td><p-tag [value]="p.packingStatus === 1 ? 'Đã đóng gói' : 'Chưa đóng gói'" [severity]="p.packingStatus === 1 ? 'success' : 'secondary'"></p-tag></td>
+              <td><p-tag [value]="p.qcStatus === 1 ? 'Đạt' : (p.qcStatus === 2 ? 'Lỗi' : 'Chưa ĐG')" [severity]="p.qcStatus === 1 ? 'success' : (p.qcStatus === 2 ? 'danger' : 'secondary')"></p-tag></td>
+              <td><p-tag [value]="p.isPrinted ? 'Đã in' : 'Chưa in'" [severity]="p.isPrinted ? 'info' : 'secondary'"></p-tag></td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+
+      @if (bottomTab() === 'materials') {
+        <p-table [value]="sel.materials" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Mã VT</th><th>Tên VT</th><th>ĐVT</th><th class="text-right">SL định mức</th>
+              <th class="text-right">SL hao hụt</th><th class="text-right">SL cần</th><th class="text-right">Đã YC xuất</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-m>
+            <tr>
+              <td>{{ m.materialCode }}</td><td>{{ m.materialName }}</td><td>{{ m.unitName }}</td>
+              <td class="text-right font-mono">{{ m.standardQty }}</td>
+              <td class="text-right font-mono">{{ m.wastageQty }}</td>
+              <td class="text-right font-mono"><strong>{{ m.requiredQty }}</strong></td>
+              <td class="text-right font-mono">{{ m.issuedQty }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+    </div>
+  }
+
+  <!-- CREATE / EDIT PACKING ORDER MODAL -->
+  <p-dialog
+    [(visible)]="formOpen"
+    [modal]="true"
+    [style]="{ width: '1150px', maxWidth: '97vw' }"
+    [header]="editingOrder() ? 'Sửa Lệnh đóng gói: ' + formOrderNo() : 'Thêm Lệnh đóng gói'"
+  >
+    @if (formError()) {
+      <div class="err-banner">{{ formError() }}</div>
+    }
+
+    <div class="form-grid-4">
+      <div>
+        <label class="lbl">Lệnh đóng gói theo</label>
+        <p-select [options]="sourceTypeOptions" optionLabel="label" optionValue="value" [ngModel]="formSourceType()" (ngModelChange)="formSourceType.set($event)" styleClass="w-full"></p-select>
+      </div>
+      @if (formSourceType() === 'PRODUCTION_ORDER') {
+        <div class="col-span-2">
+          <label class="lbl">Chọn Lệnh sản xuất nguồn</label>
+          <div class="flex-row gap-2">
+            <p-multiSelect
+              [options]="productionOrderOptions()"
+              optionLabel="label"
+              optionValue="value"
+              [ngModel]="selectedSourceProdOrderIds()"
+              (ngModelChange)="selectedSourceProdOrderIds.set($event)"
+              placeholder="Chọn Lệnh sản xuất..."
+              appendTo="body"
+              styleClass="w-full"
+            ></p-multiSelect>
+            <button pButton label="Lấy DL" icon="pi pi-download" class="p-button-outlined p-button-sm" (click)="pullFromProductionOrders()"></button>
+          </div>
+        </div>
+      }
+      <div>
+        <label class="lbl">Số lệnh đóng gói</label>
+        <input pInputText [ngModel]="formOrderNo()" (ngModelChange)="formOrderNo.set($event)" class="w-full" />
+      </div>
+      <div>
+        <label class="lbl">Ngày lập *</label>
+        <input type="date" class="p-inputtext w-full" [ngModel]="formOrderDate()" (ngModelChange)="formOrderDate.set($event)" />
+      </div>
+      <div>
+        <label class="lbl">Đơn vị thực hiện (Nhà máy)</label>
+        <p-select [options]="factoryOptions()" optionLabel="label" optionValue="value" [showClear]="true" [ngModel]="formFactoryId()" (ngModelChange)="formFactoryId.set($event)" appendTo="body" styleClass="w-full"></p-select>
+      </div>
+      <div>
+        <label class="lbl">Người phụ trách</label>
+        <p-select [options]="employeeOptions()" optionLabel="label" optionValue="value" [showClear]="true" [filter]="true" [ngModel]="formAssigneeId()" (ngModelChange)="formAssigneeId.set($event)" appendTo="body" styleClass="w-full"></p-select>
+      </div>
+      <div>
+        <label class="lbl">Hạn đóng gói</label>
+        <input type="date" class="p-inputtext w-full" [ngModel]="formDueDate()" (ngModelChange)="formDueDate.set($event)" />
+      </div>
+      <div>
+        <label class="lbl">Thời lượng (Giờ : Phút)</label>
+        <div class="flex-row gap-1">
+          <p-inputNumber [ngModel]="formDurationHours()" (ngModelChange)="formDurationHours.set($event)" [min]="0" suffix=" g" styleClass="w-full"></p-inputNumber>
+          <p-inputNumber [ngModel]="formDurationMins()" (ngModelChange)="formDurationMins.set($event)" [min]="0" [max]="59" suffix=" p" styleClass="w-full"></p-inputNumber>
+        </div>
+      </div>
+      <div>
+        <label class="lbl">Ưu tiên</label>
+        <p-select [options]="priorityOptions" optionLabel="label" optionValue="value" [ngModel]="formPriority()" (ngModelChange)="formPriority.set($event)" appendTo="body" styleClass="w-full"></p-select>
+      </div>
+      <div class="col-span-2">
+        <label class="lbl">Diễn giải</label>
+        <input pInputText [ngModel]="formDescription()" (ngModelChange)="formDescription.set($event)" class="w-full" />
+      </div>
+    </div>
+
+    <div class="subtabs mt-3">
+      <button type="button" class="subtab" [class.active]="formTab() === 'prepack'" (click)="formTab.set('prepack')">
+        Sản phẩm trước đóng gói ({{ formPrePackItems().length }})
+      </button>
+      <button type="button" class="subtab" [class.active]="formTab() === 'materials'" (click)="formTab.set('materials')">
+        Vật tư đóng gói ({{ editingOrder()?.materials?.length ?? 0 }})
+      </button>
+      <button type="button" class="subtab" [class.active]="formTab() === 'packages'" (click)="formTab.set('packages')">
+        Sản phẩm đóng gói ({{ editingOrder()?.packages?.length ?? 0 }})
+      </button>
+    </div>
+
+    @if (formTab() === 'prepack') {
+      @if (!(editingOrder()?.packages?.length)) {
+        <div class="banner-cta">
+          <span><i class="pi pi-exclamation-circle"></i> Lưu và sinh danh sách <strong>Sản phẩm đóng gói</strong> để in tem &amp; ghi nhận kết quả.</span>
+          <button pButton label="Sinh danh sách sản phẩm đóng gói" icon="pi pi-bolt" class="p-button-warning p-button-sm" [loading]="formSaving()" (click)="saveOrder(true)"></button>
+        </div>
+      }
+      <div class="mb-2">
+        <button pButton label="Thêm dòng" icon="pi pi-plus" class="p-button-outlined p-button-sm" (click)="addManualPrePackRow()"></button>
+      </div>
+      <table class="mat-table">
+        <thead>
+          <tr>
+            <th style="width: 24%">Sản phẩm</th>
+            <th style="width: 12%">ĐVT trước ĐG</th>
+            <th style="width: 11%">Số lô</th>
+            <th style="width: 10%">SL trước ĐG</th>
+            <th style="width: 22%">BOM đóng gói</th>
+            <th style="width: 9%">Tỷ lệ CĐ</th>
+            <th style="width: 8%">SL SP ĐG</th>
+            <th style="width: 4%"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of formPrePackItems(); track $index) {
+            <tr>
+              <td>
+                <p-select [options]="productOptions()" optionLabel="label" optionValue="value" [filter]="true" [ngModel]="item.productId" (ngModelChange)="onPrePackProductChanged($index, $event)" appendTo="body" styleClass="w-full"></p-select>
+              </td>
+              <td>
+                <p-select [options]="unitOptions()" optionLabel="label" optionValue="value" [ngModel]="item.prePackUnitId" (ngModelChange)="clearSourceOnFieldEdit($index, { prePackUnitId: $event })" appendTo="body" styleClass="w-full"></p-select>
+              </td>
+              <td><input pInputText [ngModel]="item.lotNo" (ngModelChange)="clearSourceOnFieldEdit($index, { lotNo: $event })" class="w-full" /></td>
+              <td><input type="number" step="0.01" min="0" [ngModel]="item.prePackQty" (ngModelChange)="updatePrePackField($index, { prePackQty: +$event || 0 })" class="p-inputtext w-full" /></td>
+              <td>
+                <p-select [options]="bomOptionsForProduct(item.productId)" optionLabel="label" optionValue="value" [ngModel]="item.packingBomId" (ngModelChange)="onPrePackBomChanged($index, $event)" appendTo="body" styleClass="w-full" placeholder="Chọn BOM"></p-select>
+              </td>
+              <td class="text-right font-mono">{{ item.conversionRate }}</td>
+              <td class="text-right font-mono"><strong>{{ calcPlannedPacks(item) }}</strong></td>
+              <td><button pButton icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" (click)="removePrePackRow($index)"></button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    @if (formTab() === 'materials') {
+      @if (editingOrder(); as ord) {
+        <div class="mb-2 flex-between">
+          <span class="text-xs text-secondary">Vật tư được tính tự động từ BOM đóng gói × SL SP đóng gói + hao hụt.</span>
+          <button pButton label="Tạo yêu cầu xuất vật tư" icon="pi pi-box" class="p-button-outlined p-button-warning p-button-sm" (click)="openWarehouseDialog(ord, 'ISSUE')"></button>
+        </div>
+        <p-table [value]="ord.materials" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Mã VT</th><th>Tên VT</th><th>ĐVT</th><th class="text-right">Định mức</th>
+              <th class="text-right">SL theo ĐM</th><th class="text-right">SL hao hụt</th><th class="text-right">SL cần</th><th class="text-right">Đã YC xuất</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-m>
+            <tr>
+              <td>{{ m.materialCode }}</td><td>{{ m.materialName }}</td><td>{{ m.unitName }}</td>
+              <td class="text-right font-mono">{{ m.bomRatePerPack }}</td>
+              <td class="text-right font-mono">{{ m.standardQty }}</td>
+              <td class="text-right font-mono">{{ m.wastageQty }}</td>
+              <td class="text-right font-mono"><strong>{{ m.requiredQty }}</strong></td>
+              <td class="text-right font-mono">{{ m.issuedQty }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      } @else {
+        <p class="text-secondary p-3">Vui lòng nhấn <strong>Lưu</strong> trước để hệ thống tổng hợp Vật tư đóng gói từ BOM.</p>
+      }
+    }
+
+    @if (formTab() === 'packages') {
+      @if (editingOrder(); as ord) {
+        <div class="mb-2 flex-between">
+          <div class="flex-row gap-2">
+            <button pButton label="Sinh lại danh sách" icon="pi pi-refresh" class="p-button-outlined p-button-warning p-button-sm" (click)="saveOrder(true)"></button>
+            <button pButton label="In tem đã chọn" icon="pi pi-print" class="p-button-outlined p-button-info p-button-sm" [disabled]="!selectedPackagesForPrint().length" (click)="openLabelPrint(ord, selectedPackagesForPrint())"></button>
+          </div>
+          <span class="text-xs text-secondary">Tổng: {{ ord.packages.length }} mã định danh</span>
+        </div>
+        <p-table
+          [value]="ord.packages"
+          [(selection)]="selectedPackagesForPrint"
+          [paginator]="true"
+          [rows]="10"
+          dataKey="id"
+          styleClass="p-datatable-sm"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th style="width: 40px"><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
+              <th>Mã định danh</th>
+              <th>Sản phẩm</th>
+              <th>Số lô</th>
+              <th style="width: 150px">SL SP trước ĐG thực tế</th>
+              <th>Trạng thái ĐG</th>
+              <th>In tem</th>
+              <th style="width: 70px">In</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-p>
+            <tr>
+              <td><p-tableCheckbox [value]="p"></p-tableCheckbox></td>
+              <td><strong>{{ p.packageCode }}</strong></td>
+              <td>{{ p.productCode }} - {{ p.productName }}</td>
+              <td>{{ p.lotNo || '-' }}</td>
+              <td>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  [ngModel]="p.actualPrePackQty"
+                  (change)="onPackageActualQtyChange(p, +$any($event.target).value)"
+                  [disabled]="p.packingStatus === 1"
+                  class="p-inputtext w-full text-right"
+                />
+              </td>
+              <td><p-tag [value]="p.packingStatus === 1 ? 'Đã đóng gói' : 'Chưa đóng gói'" [severity]="p.packingStatus === 1 ? 'success' : 'secondary'"></p-tag></td>
+              <td><p-tag [value]="p.isPrinted ? 'Đã in (' + p.printCount + ')' : 'Chưa in'" [severity]="p.isPrinted ? 'info' : 'secondary'"></p-tag></td>
+              <td><button pButton icon="pi pi-print" class="p-button-text p-button-sm" (click)="openLabelPrint(ord, [p])" title="In tem này"></button></td>
+            </tr>
+          </ng-template>
+        </p-table>
+      } @else {
+        <p class="text-secondary p-3">Chưa có danh sách sản phẩm đóng gói. Hãy lưu lệnh trước.</p>
+      }
+    }
+
+    <ng-template pTemplate="footer">
+      <button pButton label="Đóng" class="p-button-text p-button-secondary" (click)="formOpen.set(false)"></button>
+      <button pButton label="Lưu" icon="pi pi-check" class="p-button-primary" [loading]="formSaving()" (click)="saveOrder(false)"></button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- PROGRESS & EXECUTION DASHBOARD MODAL -->
+  <p-dialog
+    [(visible)]="progressOpen"
+    [modal]="true"
+    [style]="{ width: '1150px', maxWidth: '97vw' }"
+    [header]="'Tiến độ Lệnh đóng gói: ' + (progressOrder()?.orderNo ?? '')"
+  >
+    @if (progressOrder(); as po) {
+      <div class="progress-head-actions">
+        <div class="flex-row gap-2">
+          <p-tag [value]="statusMeta(po.status).label" [severity]="statusMeta(po.status).severity"></p-tag>
+          <span>Đơn vị: <strong>{{ po.factoryName || '-' }}</strong></span>
+          <span>Phụ trách: <strong>{{ po.assigneeEmployeeName || '-' }}</strong></span>
+        </div>
+        <div class="flex-row gap-2">
+          <button pButton label="Ghi nhận kết quả" icon="pi pi-check-square" class="p-button-primary p-button-sm" (click)="openRecordResults(po)"></button>
+          <button pButton label="Yêu cầu xuất VT" icon="pi pi-box" class="p-button-outlined p-button-warning p-button-sm" (click)="openWarehouseDialog(po, 'ISSUE')"></button>
+          <button pButton label="Yêu cầu nhập kho" icon="pi pi-inbox" class="p-button-outlined p-button-info p-button-sm" (click)="openWarehouseDialog(po, 'RECEIPT')"></button>
+        </div>
+      </div>
+
+      <div class="progress-summary-card">
+        <div class="flex-between mb-2">
+          <strong>Tiến độ tổng thể</strong>
+          <strong class="font-mono">{{ po.overallProgressPercent }}%</strong>
+        </div>
+        <p-progressBar [value]="po.overallProgressPercent" [showValue]="false"></p-progressBar>
+
+        <div class="kpi-grid mt-3">
+          <div class="kpi-box"><div class="kpi-lbl">SL SP đóng gói</div><div class="kpi-val">{{ po.totalPackages }}</div></div>
+          <div class="kpi-box kpi-blue"><div class="kpi-lbl">SL đã đóng gói</div><div class="kpi-val">{{ po.packedPackages }}</div></div>
+          <div class="kpi-box kpi-amber"><div class="kpi-lbl">SL chưa đóng gói</div><div class="kpi-val">{{ po.unpackedPackages }}</div></div>
+          <div class="kpi-box kpi-green"><div class="kpi-lbl">SL đạt</div><div class="kpi-val">{{ po.passedPackages }}</div></div>
+          <div class="kpi-box kpi-red"><div class="kpi-lbl">SL lỗi</div><div class="kpi-val">{{ po.failedPackages }}</div></div>
+        </div>
+      </div>
+
+      <div class="subtabs mt-3">
+        <button type="button" class="subtab" [class.active]="progressTab() === 'prepack'" (click)="progressTab.set('prepack')">Sản phẩm trước đóng gói</button>
+        <button type="button" class="subtab" [class.active]="progressTab() === 'materials'" (click)="progressTab.set('materials')">Vật tư đóng gói</button>
+        <button type="button" class="subtab" [class.active]="progressTab() === 'packages'" (click)="progressTab.set('packages')">Sản phẩm đóng gói</button>
+        <button type="button" class="subtab" [class.active]="progressTab() === 'employee'" (click)="progressTab.set('employee')">Kết quả theo nhân viên ({{ po.employeeProgress.length }})</button>
+      </div>
+
+      @if (progressTab() === 'prepack') {
+        <p-table [value]="po.prePackItems" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr><th>Sản phẩm</th><th>Số lô</th><th class="text-right">SL trước ĐG</th><th class="text-right">SL SP ĐG kế hoạch</th><th class="text-right">Đã đóng gói</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-i>
+            <tr>
+              <td>{{ i.productCode }} - {{ i.productName }}</td><td>{{ i.lotNo || '-' }}</td>
+              <td class="text-right font-mono">{{ i.prePackQty }} {{ i.prePackUnitName }}</td>
+              <td class="text-right font-mono">{{ i.plannedPackQty }} {{ i.packUnitName }}</td>
+              <td class="text-right font-mono"><strong>{{ i.packedCount }}</strong></td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+
+      @if (progressTab() === 'materials') {
+        <p-table [value]="po.materials" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr><th>Mã VT</th><th>Tên VT</th><th>ĐVT</th><th class="text-right">SL cần</th><th class="text-right">Đã YC xuất</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-m>
+            <tr>
+              <td>{{ m.materialCode }}</td><td>{{ m.materialName }}</td><td>{{ m.unitName }}</td>
+              <td class="text-right font-mono">{{ m.requiredQty }}</td><td class="text-right font-mono">{{ m.issuedQty }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+
+      @if (progressTab() === 'packages') {
+        <p-table [value]="po.packages" [paginator]="true" [rows]="8" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr><th>Mã định danh</th><th>Sản phẩm</th><th class="text-right">SL thực tế</th><th>Trạng thái ĐG</th><th>Kết quả</th><th>Nhân viên</th><th>In</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-p>
+            <tr>
+              <td><strong>{{ p.packageCode }}</strong></td>
+              <td>{{ p.productName }}</td>
+              <td class="text-right font-mono">{{ p.actualPrePackQty }}</td>
+              <td><p-tag [value]="p.packingStatus === 1 ? 'Đã đóng gói' : 'Chưa đóng gói'" [severity]="p.packingStatus === 1 ? 'success' : 'secondary'"></p-tag></td>
+              <td><p-tag [value]="p.qcStatus === 1 ? 'Đạt' : (p.qcStatus === 2 ? 'Lỗi' : '-')" [severity]="p.qcStatus === 1 ? 'success' : (p.qcStatus === 2 ? 'danger' : 'secondary')"></p-tag></td>
+              <td>{{ p.packedByEmployeeName || '-' }}</td>
+              <td><button pButton icon="pi pi-print" class="p-button-text p-button-sm" (click)="openLabelPrint(po, [p])"></button></td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+
+      @if (progressTab() === 'employee') {
+        <p-table [value]="po.employeeProgress" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr><th>Nhân viên</th><th class="text-right">Số gói đã ĐG</th><th class="text-right">Đạt</th><th class="text-right">Lỗi</th><th class="text-right">Tổng SL trước ĐG</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-ep>
+            <tr>
+              <td><strong>{{ ep.employeeName }}</strong></td>
+              <td class="text-right font-mono">{{ ep.packedPackageCount }}</td>
+              <td class="text-right font-mono">{{ ep.passCount }}</td>
+              <td class="text-right font-mono">{{ ep.failCount }}</td>
+              <td class="text-right font-mono">{{ ep.actualPrePackTotal }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+    }
+  </p-dialog>
+
+  <!-- RECORD PACKING RESULTS MODAL -->
+  <p-dialog
+    [(visible)]="recordOpen"
+    [modal]="true"
+    [style]="{ width: '780px', maxWidth: '95vw' }"
+    header="Ghi nhận kết quả đóng gói"
+  >
+    <div class="form-grid-3 mb-3">
+      <div>
+        <label class="lbl">Nhân viên thực hiện *</label>
+        <p-select [options]="employeeOptions()" optionLabel="label" optionValue="value" [filter]="true" [ngModel]="recordEmployeeId()" (ngModelChange)="recordEmployeeId.set($event)" appendTo="body" styleClass="w-full"></p-select>
+      </div>
+      <div>
+        <label class="lbl">Thời lượng (Giờ / Phút)</label>
+        <div class="flex-row gap-1">
+          <p-inputNumber [ngModel]="recordHours()" (ngModelChange)="recordHours.set($event)" [min]="0" suffix=" g" styleClass="w-full"></p-inputNumber>
+          <p-inputNumber [ngModel]="recordMinutes()" (ngModelChange)="recordMinutes.set($event)" [min]="0" [max]="59" suffix=" p" styleClass="w-full"></p-inputNumber>
+        </div>
+      </div>
+      <div>
+        <label class="lbl">Quét mã vạch / QR</label>
+        <div class="flex-row gap-1">
+          <input pInputText [ngModel]="recordScanInput()" (ngModelChange)="recordScanInput.set($event)" (keyup.enter)="handleScanPackage()" placeholder="Quét hoặc nhập mã rồi Enter" class="w-full" />
+          <button pButton label="Thêm hết chưa ĐG" class="p-button-outlined p-button-sm" (click)="addUnpackedPackagesBulk()"></button>
+        </div>
+      </div>
+    </div>
+
+    <table class="mat-table">
+      <thead>
+        <tr>
+          <th>Mã định danh</th>
+          <th>Sản phẩm</th>
+          <th style="width: 120px">SL SP trước ĐG</th>
+          <th style="width: 140px">Chất lượng</th>
+          <th style="width: 50px"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of recordLines(); track line.packageId) {
+          <tr>
+            <td><strong>{{ line.packageCode }}</strong></td>
+            <td>{{ line.productName }}</td>
+            <td><input type="number" step="0.01" min="0" [(ngModel)]="line.actualPrePackQty" class="p-inputtext w-full text-right" /></td>
+            <td>
+              <select class="p-inputtext w-full" [(ngModel)]="line.qcResult">
+                <option [ngValue]="1">Đạt</option>
+                <option [ngValue]="2">Lỗi</option>
+              </select>
+            </td>
+            <td><button pButton icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" (click)="removeRecordLine(line.packageId)"></button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <ng-template pTemplate="footer">
+      <button pButton label="Hủy" class="p-button-text p-button-secondary" (click)="recordOpen.set(false)"></button>
+      <button pButton label="Lưu kết quả" icon="pi pi-check" class="p-button-primary" [loading]="recordSaving()" (click)="saveRecordResults()"></button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- WAREHOUSE DOC MODAL -->
+  <p-dialog
+    [(visible)]="warehouseDocOpen"
+    [modal]="true"
+    [style]="{ width: '480px' }"
+    [header]="warehouseDocMode() === 'ISSUE' ? 'Tạo Yêu cầu xuất vật tư đóng gói' : 'Tạo Phiếu nhập kho sau đóng gói'"
+  >
+    <div class="mb-3">
+      <label class="lbl">Chọn Kho *</label>
+      <p-select [options]="warehouseOptions()" optionLabel="label" optionValue="value" [ngModel]="selectedWarehouseId()" (ngModelChange)="selectedWarehouseId.set($event)" appendTo="body" styleClass="w-full"></p-select>
+    </div>
+    <div>
+      <label class="lbl">Ghi chú</label>
+      <textarea pTextarea [ngModel]="warehouseDocRemark()" (ngModelChange)="warehouseDocRemark.set($event)" rows="2" class="w-full"></textarea>
+    </div>
+    <ng-template pTemplate="footer">
+      <button pButton label="Hủy" class="p-button-text p-button-secondary" (click)="warehouseDocOpen.set(false)"></button>
+      <button pButton label="Xác nhận tạo" icon="pi pi-check" class="p-button-primary" [loading]="warehouseDocBusy()" (click)="submitWarehouseDoc()"></button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- LABEL PRINT PREVIEW DIALOG -->
+  <p-dialog [(visible)]="printOpen" [modal]="true" [style]="{ width: '820px', maxWidth: '95vw' }" header="Xem trước &amp; In tem đóng gói">
+    <div class="mb-3">
+      <label class="lbl">Chọn mẫu tem</label>
+      <p-select [options]="printTemplates()" optionLabel="templateName" optionValue="id" [ngModel]="selectedTemplateId()" (ngModelChange)="selectedTemplateId.set($event)" appendTo="body" styleClass="w-full"></p-select>
+    </div>
+    <div class="label-grid">
+      @for (pkg of packagesToPrint(); track pkg.id) {
+        <div class="sticker-preview-card">
+          <app-qr-generator [value]="pkg.barcodePayload || pkg.packageCode" [size]="110" logoText="RF"></app-qr-generator>
+          <div class="sticker-info">
+            <div><strong>{{ pkg.packageCode }}</strong></div>
+            <div>{{ pkg.productCode }} - {{ pkg.productName }}</div>
+            <div>SL: {{ pkg.actualPrePackQty }} {{ pkg.prePackUnitName || '' }} | Lô: {{ pkg.lotNo || '-' }}</div>
+          </div>
+        </div>
+      }
+    </div>
+    <ng-template pTemplate="footer">
+      <button pButton label="Hủy" class="p-button-text p-button-secondary" (click)="printOpen.set(false)"></button>
+      <button pButton label="In tem &amp; Cập nhật Đã in" icon="pi pi-print" class="p-button-primary" (click)="confirmAndPrintLabels()"></button>
+    </ng-template>
+  </p-dialog>
+</div>
+
+<!-- PRINT ONLY LABEL SHEET -->
+<div class="print-only">
+  <div class="label-grid-print">
+    @for (pkg of packagesToPrint(); track pkg.id) {
+      <div class="sticker-preview-card">
+        <app-qr-generator [value]="pkg.barcodePayload || pkg.packageCode" [size]="110" logoText="RF"></app-qr-generator>
+        <div class="sticker-info">
+          <div><strong>{{ pkg.packageCode }}</strong></div>
+          <div>{{ pkg.productCode }} - {{ pkg.productName }}</div>
+          <div>SL: {{ pkg.actualPrePackQty }} {{ pkg.prePackUnitName || '' }}</div>
+          <div>Lô: {{ pkg.lotNo || '-' }}</div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

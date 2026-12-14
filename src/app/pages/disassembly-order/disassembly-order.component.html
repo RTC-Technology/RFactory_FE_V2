@@ -1,0 +1,472 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="dis-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Lệnh tháo dỡ (Disassembly Orders)</h1>
+      <p class="page-sub">Lập lệnh tháo dỡ từ Đơn hàng, Kế hoạch tổng thể, Lệnh sản xuất hoặc thủ công và theo dõi thu hồi thành phẩm.</p>
+    </div>
+    <div class="header-actions">
+      <button pButton label="Xuất Excel" icon="pi pi-file-excel" class="p-button-outlined p-button-success" (click)="exportExcel()"></button>
+      <button *ngIf="canAdd()" pButton label="Thêm lệnh tháo dỡ" icon="pi pi-plus" class="p-button-primary" (click)="openCreate()"></button>
+    </div>
+  </header>
+
+  @if (!enabledSetting()) {
+    <div class="warn-banner">
+      <i class="pi pi-info-circle"></i>
+      <span>Tính năng Lệnh tháo dỡ đang tắt trong <strong>Cài đặt → Quản lý lệnh tháo dỡ</strong>.</span>
+    </div>
+  }
+
+  <div class="card">
+    <div class="status-tabs">
+      @for (st of statusTabs; track st.label) {
+        <button type="button" class="status-tab" [class.active]="activeStatusFilter() === st.value" (click)="activeStatusFilter.set(st.value); reload()">
+          <span>{{ st.label }}</span>
+          <span class="badge">{{ statusCounts()[st.countKey] }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="toolbar">
+      <input pInputText [ngModel]="searchKeyword()" (ngModelChange)="searchKeyword.set($event)" (keyup.enter)="reload()" placeholder="Tìm số lệnh, SP nguồn, chứng từ..." style="width: 260px" />
+      <p-select [options]="sourceTypeOptions" optionLabel="label" optionValue="value" [showClear]="true" [ngModel]="filterSourceType()" (ngModelChange)="filterSourceType.set($event); reload()" placeholder="Lệnh tháo dỡ theo: Tất cả"></p-select>
+      <p-select [options]="factoryOptions()" optionLabel="label" optionValue="value" [showClear]="true" [ngModel]="filterFactoryId()" (ngModelChange)="filterFactoryId.set($event); reload()" placeholder="Đơn vị sản xuất: Tất cả"></p-select>
+      <button pButton icon="pi pi-search" class="p-button-outlined" (click)="reload()"></button>
+    </div>
+
+    <p-table
+      [value]="orders()"
+      [loading]="loading()"
+      [paginator]="true"
+      [rows]="10"
+      selectionMode="single"
+      [selection]="selectedOrder()"
+      (selectionChange)="selectedOrder.set($event)"
+      styleClass="p-datatable-sm p-datatable-striped"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Ngày lập</th>
+          <th>Số lệnh</th>
+          <th>Theo nguồn</th>
+          <th>Đơn vị thực hiện</th>
+          <th>Trạng thái</th>
+          <th style="width: 150px">Tiến độ tháo dỡ</th>
+          <th style="width: 150px">Tiến độ thu hồi</th>
+          <th>Hạn</th>
+          <th class="text-center" style="width: 210px">Thao tác</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-ord>
+        <tr [pSelectableRow]="ord">
+          <td>{{ ord.orderDate | date:'dd/MM/yyyy' }}</td>
+          <td><strong>{{ ord.orderNo }}</strong></td>
+          <td>{{ sourceTypeLabel(ord.sourceType) }}</td>
+          <td>{{ ord.factoryName || '-' }}</td>
+          <td><p-tag [value]="statusMeta(ord.status).label" [severity]="statusMeta(ord.status).severity"></p-tag></td>
+          <td>
+            <div class="progress-mini">
+              <p-progressBar [value]="ord.disassemblyProgressPercent" [showValue]="false" [style]="{ height: '7px', flex: 1 }"></p-progressBar>
+              <span class="font-mono text-xs">{{ ord.disassemblyProgressPercent }}%</span>
+            </div>
+          </td>
+          <td>
+            <div class="progress-mini">
+              <p-progressBar [value]="ord.recoveryProgressPercent" [showValue]="false" [style]="{ height: '7px', flex: 1 }"></p-progressBar>
+              <span class="font-mono text-xs">{{ ord.recoveryProgressPercent }}%</span>
+            </div>
+          </td>
+          <td>{{ ord.dueDate ? (ord.dueDate | date:'dd/MM/yyyy') : '-' }}</td>
+          <td class="text-center">
+            <div class="action-row">
+              <button pButton icon="pi pi-chart-line" class="p-button-text p-button-sm p-button-success" (click)="openProgress(ord); $event.stopPropagation()" title="Xem tiến độ & Thống kê"></button>
+              <button *ngIf="canEdit()" pButton icon="pi pi-pencil" class="p-button-text p-button-sm" (click)="openEdit(ord); $event.stopPropagation()" title="Sửa"></button>
+              <button pButton icon="pi pi-box" class="p-button-text p-button-sm p-button-warning" (click)="openWarehouseDialog(ord, 'ISSUE'); $event.stopPropagation()" title="YC xuất SP tháo dỡ"></button>
+              <button pButton icon="pi pi-inbox" class="p-button-text p-button-sm p-button-info" (click)="openWarehouseDialog(ord, 'RECEIPT'); $event.stopPropagation()" title="YC nhập TP thu hồi"></button>
+              <button *ngIf="canDelete()" pButton icon="pi pi-trash" class="p-button-text p-button-sm p-button-danger" (click)="askDelete(ord); $event.stopPropagation()" title="Xóa"></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <!-- Master-Detail Preview -->
+  @if (selectedOrder(); as sel) {
+    <div class="card mt-3">
+      <div class="subtabs">
+        <button type="button" class="subtab" [class.active]="bottomTab() === 'source'" (click)="bottomTab.set('source')">
+          Sản phẩm tháo dỡ ({{ sel.sourceItems.length }})
+        </button>
+        <button type="button" class="subtab" [class.active]="bottomTab() === 'recovered'" (click)="bottomTab.set('recovered')">
+          Thành phẩm thu hồi ({{ sel.recoveredItems.length }})
+        </button>
+      </div>
+
+      @if (bottomTab() === 'source') {
+        <p-table [value]="sel.sourceItems" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr><th>Mã SP</th><th>Tên SP tháo dỡ</th><th>Chứng từ nguồn</th><th>BOM</th><th class="text-right">SL nguồn</th><th class="text-right">SL đã xuất</th><th class="text-right">SL đã tháo</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-s>
+            <tr>
+              <td>{{ s.sourceProductCode }}</td><td>{{ s.sourceProductName }}</td><td>{{ s.sourceDocNo || '-' }}</td><td>{{ s.disassemblyBomCode || '-' }}</td>
+              <td class="text-right font-mono">{{ s.sourceQty }} {{ s.unitName }}</td>
+              <td class="text-right font-mono">{{ s.issuedQty }}</td>
+              <td class="text-right font-mono"><strong>{{ s.disassembledQty }}</strong></td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+
+      @if (bottomTab() === 'recovered') {
+        <p-table [value]="sel.recoveredItems" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr><th>Mã TP thu hồi</th><th>Tên TP thu hồi</th><th>Tính chất</th><th class="text-right">SL dự kiến</th><th class="text-right">SL thu hồi thực tế</th><th class="text-right">SL đạt</th><th class="text-right">Đã nhập kho</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-r>
+            <tr>
+              <td>{{ r.recoveredProductCode }}</td><td>{{ r.recoveredProductName }}</td>
+              <td>{{ r.outputNature === 2 ? 'Phụ phẩm' : 'Thành phẩm chính' }}</td>
+              <td class="text-right font-mono">{{ r.plannedQty }} {{ r.unitName }}</td>
+              <td class="text-right font-mono"><strong>{{ r.actualRecoveredQty }}</strong></td>
+              <td class="text-right font-mono">{{ r.qcPassedQty }}</td>
+              <td class="text-right font-mono">{{ r.receivedWarehouseQty }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+    </div>
+  }
+
+  <!-- CREATE / EDIT DISASSEMBLY ORDER MODAL -->
+  <p-dialog [(visible)]="formOpen" [modal]="true" [style]="{ width: '1120px', maxWidth: '96vw' }" [header]="editingOrder() ? 'Sửa Lệnh tháo dỡ: ' + formOrderNo() : 'Thêm Lệnh tháo dỡ'">
+    @if (formError()) { <div class="err-banner">{{ formError() }}</div> }
+
+    <div class="form-grid-4">
+      <div>
+        <label class="lbl">Lệnh tháo dỡ theo</label>
+        <p-select [options]="sourceTypeOptions" optionLabel="label" optionValue="value" [ngModel]="formSourceType()" (ngModelChange)="formSourceType.set($event); selectedSourceDocIds.set([])" appendTo="body" styleClass="w-full"></p-select>
+      </div>
+      @if (formSourceType() !== 'MANUAL') {
+        <div class="col-span-2">
+          <label class="lbl">Chọn chứng từ nguồn ({{ sourceTypeLabel(formSourceType()) }})</label>
+          <div class="flex-row gap-2">
+            <p-multiSelect [options]="sourceDocOptions()" optionLabel="label" optionValue="value" [ngModel]="selectedSourceDocIds()" (ngModelChange)="selectedSourceDocIds.set($event)" placeholder="Chọn chứng từ..." appendTo="body" styleClass="w-full"></p-multiSelect>
+            <button pButton label="Chọn nhu cầu" icon="pi pi-plus-circle" class="p-button-outlined p-button-sm" [loading]="demandBusy()" (click)="openDemandWizard()"></button>
+          </div>
+        </div>
+      }
+      <div>
+        <label class="lbl">Số lệnh tháo dỡ</label>
+        <input pInputText [ngModel]="formOrderNo()" (ngModelChange)="formOrderNo.set($event)" class="w-full" />
+      </div>
+      <div>
+        <label class="lbl">Ngày lập *</label>
+        <input type="date" class="p-inputtext w-full" [ngModel]="formOrderDate()" (ngModelChange)="formOrderDate.set($event)" />
+      </div>
+      <div>
+        <label class="lbl">Đơn vị thực hiện (Nhà máy)</label>
+        <p-select [options]="factoryOptions()" optionLabel="label" optionValue="value" [showClear]="true" [ngModel]="formFactoryId()" (ngModelChange)="formFactoryId.set($event)" appendTo="body" styleClass="w-full"></p-select>
+      </div>
+      <div>
+        <label class="lbl">Người phụ trách</label>
+        <p-select [options]="employeeOptions()" optionLabel="label" optionValue="value" [showClear]="true" [filter]="true" [ngModel]="formAssigneeId()" (ngModelChange)="formAssigneeId.set($event)" appendTo="body" styleClass="w-full"></p-select>
+      </div>
+      <div>
+        <label class="lbl">Hạn tháo dỡ</label>
+        <input type="date" class="p-inputtext w-full" [ngModel]="formDueDate()" (ngModelChange)="formDueDate.set($event)" />
+      </div>
+      <div>
+        <label class="lbl">Thời lượng (Giờ : Phút)</label>
+        <div class="flex-row gap-1">
+          <p-inputNumber [ngModel]="formDurationHours()" (ngModelChange)="formDurationHours.set($event)" [min]="0" suffix=" g" styleClass="w-full"></p-inputNumber>
+          <p-inputNumber [ngModel]="formDurationMins()" (ngModelChange)="formDurationMins.set($event)" [min]="0" [max]="59" suffix=" p" styleClass="w-full"></p-inputNumber>
+        </div>
+      </div>
+      <div>
+        <label class="lbl">Ưu tiên</label>
+        <p-select [options]="priorityOptions" optionLabel="label" optionValue="value" [ngModel]="formPriority()" (ngModelChange)="formPriority.set($event)" appendTo="body" styleClass="w-full"></p-select>
+      </div>
+      <div class="col-span-2">
+        <label class="lbl">Diễn giải</label>
+        <input pInputText [ngModel]="formDescription()" (ngModelChange)="formDescription.set($event)" class="w-full" />
+      </div>
+    </div>
+
+    <div class="subtabs mt-3">
+      <button type="button" class="subtab" [class.active]="formTab() === 'source'" (click)="formTab.set('source')">
+        Sản phẩm tháo dỡ ({{ formSourceItems().length }})
+      </button>
+      <button type="button" class="subtab" [class.active]="formTab() === 'recovered'" (click)="formTab.set('recovered')">
+        Thành phẩm thu hồi dự kiến ({{ previewRecoveredItems().length }})
+      </button>
+    </div>
+
+    @if (formTab() === 'source') {
+      <div class="mb-2">
+        <button pButton label="Thêm dòng SP tháo dỡ" icon="pi pi-plus" class="p-button-outlined p-button-sm" (click)="addManualSourceRow()"></button>
+      </div>
+      <table class="mat-table">
+        <thead>
+          <tr><th style="width: 30%">Sản phẩm nguồn</th><th style="width: 15%">ĐVT</th><th style="width: 15%">SL tháo dỡ</th><th style="width: 28%">BOM tháo dỡ</th><th style="width: 8%">Nguồn</th><th style="width: 4%"></th></tr>
+        </thead>
+        <tbody>
+          @for (s of formSourceItems(); track $index) {
+            <tr>
+              <td><p-select [options]="productOptions()" optionLabel="label" optionValue="value" [filter]="true" [ngModel]="s.sourceProductId" (ngModelChange)="onManualSourceProductChanged($index, $event)" appendTo="body" styleClass="w-full"></p-select></td>
+              <td><p-select [options]="unitOptions()" optionLabel="label" optionValue="value" [ngModel]="s.unitId" (ngModelChange)="updateSourceItemField($index, { unitId: $event })" appendTo="body" styleClass="w-full"></p-select></td>
+              <td><input type="number" step="0.01" min="0" [ngModel]="s.sourceQty" (ngModelChange)="updateSourceItemField($index, { sourceQty: +$event || 0 })" class="p-inputtext w-full text-right" /></td>
+              <td><p-select [options]="bomsForSourceProduct(s.sourceProductId)" optionLabel="label" optionValue="value" [ngModel]="s.disassemblyBomId" (ngModelChange)="updateSourceItemField($index, { disassemblyBomId: $event })" appendTo="body" styleClass="w-full" placeholder="Chọn BOM"></p-select></td>
+              <td>{{ s.sourceDocNo || 'Thủ công' }}</td>
+              <td><button pButton icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" (click)="removeSourceRow($index)"></button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    @if (formTab() === 'recovered') {
+      <p-table [value]="previewRecoveredItems()" styleClass="p-datatable-sm">
+        <ng-template pTemplate="header">
+          <tr><th>SP tháo dỡ nguồn</th><th>Thành phẩm thu hồi</th><th>Tính chất</th><th class="text-right">Định mức</th><th class="text-right">SL dự kiến thu hồi</th></tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-p>
+          <tr>
+            <td>{{ p.sourceProductName }}</td><td>{{ p.productName }}</td>
+            <td>{{ p.nature === 2 ? 'Phụ phẩm' : 'Thành phẩm chính' }}</td>
+            <td class="text-right font-mono">{{ p.rateOrQty }}</td>
+            <td class="text-right font-mono"><strong>{{ p.plannedQty }}</strong></td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+
+    <ng-template pTemplate="footer">
+      <button pButton label="Hủy" class="p-button-text p-button-secondary" (click)="formOpen.set(false)"></button>
+      <button pButton label="Lưu lệnh tháo dỡ" icon="pi pi-check" class="p-button-primary" [loading]="formSaving()" (click)="saveOrder()"></button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- 3-STEP DEMAND-TO-BOM WIZARD MODAL -->
+  <p-dialog [(visible)]="demandWizardOpen" [modal]="true" [style]="{ width: '920px', maxWidth: '95vw' }" header="Xác định nhu cầu &amp; Chọn BOM tháo dỡ">
+    <p-table [value]="demandRows()" styleClass="p-datatable-sm">
+      <ng-template pTemplate="header">
+        <tr><th style="width: 45px">Chọn</th><th>Chứng từ</th><th>TP cần thu hồi</th><th style="width: 130px">SL nhu cầu</th><th>BOM tháo dỡ tương ứng</th></tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-row>
+        <tr>
+          <td><p-checkbox [binary]="true" [(ngModel)]="row.selected"></p-checkbox></td>
+          <td>{{ row.line.sourceDocNo }}</td>
+          <td>{{ row.line.recoveredProductCode }} - {{ row.line.recoveredProductName }}</td>
+          <td><input type="number" step="0.01" min="0" [(ngModel)]="row.requestedQty" class="p-inputtext w-full text-right" /></td>
+          <td>
+            <p-select
+              [options]="row.line.candidateBoms"
+              optionLabel="bomName"
+              optionValue="id"
+              [(ngModel)]="row.selectedBomId"
+              appendTo="body"
+              placeholder="Không có BOM khớp"
+              styleClass="w-full"
+            ></p-select>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+    <ng-template pTemplate="footer">
+      <button pButton label="Hủy" class="p-button-text p-button-secondary" (click)="demandWizardOpen.set(false)"></button>
+      <button pButton label="Lập SP tháo dỡ theo BOM" icon="pi pi-bolt" class="p-button-primary" [loading]="demandBusy()" (click)="applyDemandWizard()"></button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- PROGRESS & DETAILS MODAL -->
+  <p-dialog [(visible)]="progressOpen" [modal]="true" [style]="{ width: '1150px', maxWidth: '97vw' }" [header]="'Xem tiến độ Lệnh tháo dỡ: ' + (progressOrder()?.orderNo ?? '')">
+    @if (progressOrder(); as po) {
+      <div class="progress-head-actions">
+        <div class="flex-row gap-2">
+          <p-select [options]="statusDropdownOptions" optionLabel="label" optionValue="value" [ngModel]="po.status" (ngModelChange)="onStatusChangeFromProgress(po, $event)" appendTo="body"></p-select>
+          <span>Đơn vị: <strong>{{ po.factoryName || '-' }}</strong></span>
+          <span>Phụ trách: <strong>{{ po.assigneeEmployeeName || '-' }}</strong></span>
+        </div>
+        <div class="flex-row gap-2">
+          <button pButton label="Thống kê tháo dỡ" icon="pi pi-plus-circle" class="p-button-primary p-button-sm" (click)="openQuickStatistic(po)"></button>
+          <button pButton label="YC xuất VT" icon="pi pi-box" class="p-button-outlined p-button-warning p-button-sm" (click)="openWarehouseDialog(po, 'ISSUE')"></button>
+          <button pButton label="YC KTCL" icon="pi pi-check-square" class="p-button-outlined p-button-secondary p-button-sm" (click)="createQcRequest(po)"></button>
+          <button pButton label="YC nhập TP" icon="pi pi-inbox" class="p-button-outlined p-button-info p-button-sm" (click)="openWarehouseDialog(po, 'RECEIPT')"></button>
+        </div>
+      </div>
+
+      <!-- 3 Overview Cards + Dual Progress Bars matching AMIS -->
+      <div class="overview-3col mt-2">
+        <div class="info-card">
+          <div class="info-card-title">Thông tin tháo dỡ</div>
+          <div>Ngày lập: <strong>{{ po.orderDate | date:'dd/MM/yyyy' }}</strong></div>
+          <div>Hạn tháo dỡ: <strong>{{ po.dueDate ? (po.dueDate | date:'dd/MM/yyyy') : '-' }}</strong></div>
+          <div>Ưu tiên: <strong>{{ po.priority === 3 ? 'Cao' : (po.priority === 1 ? 'Thấp' : 'Vừa') }}</strong></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Thời gian dự kiến</div>
+          <div>Thời lượng KH: <strong>{{ po.durationMinutes }} phút</strong></div>
+          <div>Bắt đầu: <strong>{{ po.startTime ? (po.startTime | date:'dd/MM/yyyy HH:mm') : '-' }}</strong></div>
+          <div>Kết thúc: <strong>{{ po.endTime ? (po.endTime | date:'dd/MM/yyyy HH:mm') : '-' }}</strong></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Thời gian thực tế (từ Thống kê)</div>
+          <div>Thực tế: <strong>{{ po.actualDurationMinutes }} phút</strong> (Dừng: {{ po.actualDowntimeMinutes }}p)</div>
+          <div>Bắt đầu TT: <strong>{{ po.actualStartTime ? (po.actualStartTime | date:'dd/MM/yyyy HH:mm') : '-' }}</strong></div>
+          <div>Kết thúc TT: <strong>{{ po.actualEndTime ? (po.actualEndTime | date:'dd/MM/yyyy HH:mm') : '-' }}</strong></div>
+        </div>
+      </div>
+
+      <div class="dual-progress mt-2">
+        <div class="prog-box">
+          <div class="flex-between mb-1"><span>Tiến độ tháo dỡ sản phẩm</span><strong class="font-mono">{{ po.disassemblyProgressPercent }}%</strong></div>
+          <p-progressBar [value]="po.disassemblyProgressPercent" [showValue]="false"></p-progressBar>
+        </div>
+        <div class="prog-box">
+          <div class="flex-between mb-1"><span>Tiến độ thu hồi thành phẩm</span><strong class="font-mono">{{ po.recoveryProgressPercent }}%</strong></div>
+          <p-progressBar [value]="po.recoveryProgressPercent" [showValue]="false"></p-progressBar>
+        </div>
+      </div>
+
+      <div class="subtabs mt-3">
+        <button type="button" class="subtab" [class.active]="progressTab() === 'source'" (click)="progressTab.set('source')">Sản phẩm tháo dỡ ({{ po.sourceItems.length }})</button>
+        <button type="button" class="subtab" [class.active]="progressTab() === 'recovered'" (click)="progressTab.set('recovered')">Thành phẩm thu hồi ({{ po.recoveredItems.length }})</button>
+        <button type="button" class="subtab" [class.active]="progressTab() === 'operations'" (click)="progressTab.set('operations')">Trạng thái công đoạn ({{ po.operations.length }})</button>
+        <button type="button" class="subtab" [class.active]="progressTab() === 'stats'" (click)="progressTab.set('stats')">Phiếu thống kê ({{ po.statisticTickets.length }})</button>
+      </div>
+
+      @if (progressTab() === 'source') {
+        <p-table [value]="po.sourceItems" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr><th>Sản phẩm tháo dỡ</th><th class="text-right">SL nguồn</th><th class="text-right">SL đã tháo</th><th class="text-right">Tiến độ</th><th style="width: 170px">Trạng thái nhận SP</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-s>
+            <tr>
+              <td>{{ s.sourceProductCode }} - {{ s.sourceProductName }}</td>
+              <td class="text-right font-mono">{{ s.sourceQty }} {{ s.unitName }}</td>
+              <td class="text-right font-mono"><strong>{{ s.disassembledQty }}</strong></td>
+              <td class="text-right font-mono">{{ s.progressPercent }}%</td>
+              <td>
+                <p-select [options]="issueStatusOptions" optionLabel="label" optionValue="value" [ngModel]="s.issueStatus" (ngModelChange)="changeIssueStatus(po.id, s.id, $event)" appendTo="body" styleClass="w-full"></p-select>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+
+      @if (progressTab() === 'recovered') {
+        <p-table [value]="po.recoveredItems" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr><th>Thành phẩm thu hồi</th><th>Tính chất</th><th class="text-right">SL dự kiến</th><th class="text-right">SL thực tế</th><th class="text-right">SL đạt</th><th class="text-right">Đã nhập kho</th><th class="text-right">Tiến độ</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-r>
+            <tr>
+              <td>{{ r.recoveredProductCode }} - {{ r.recoveredProductName }}</td>
+              <td>{{ r.outputNature === 2 ? 'Phụ phẩm' : 'TP chính' }}</td>
+              <td class="text-right font-mono">{{ r.plannedQty }}</td>
+              <td class="text-right font-mono"><strong>{{ r.actualRecoveredQty }}</strong></td>
+              <td class="text-right font-mono">{{ r.qcPassedQty }}</td>
+              <td class="text-right font-mono">{{ r.receivedWarehouseQty }}</td>
+              <td class="text-right font-mono">{{ r.progressPercent }}%</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+
+      @if (progressTab() === 'operations') {
+        <p-table [value]="po.operations" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr><th>STT</th><th>Mã công đoạn</th><th>Tên công đoạn</th><th style="width: 200px">Trạng thái</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-op>
+            <tr>
+              <td>{{ op.sequenceNo }}</td><td>{{ op.operationCode }}</td><td>{{ op.operationName }}</td>
+              <td>
+                <p-select [options]="opStatusOptions" optionLabel="label" optionValue="value" [ngModel]="op.status" (ngModelChange)="changeOperationStatus(po.id, op.id, $event)" appendTo="body" styleClass="w-full"></p-select>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+
+      @if (progressTab() === 'stats') {
+        <p-table [value]="po.statisticTickets" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr><th>Số phiếu</th><th>Ngày</th><th>Bắt đầu</th><th>Kết thúc</th><th class="text-right">Thực tế (phút)</th><th class="text-right">Dừng (phút)</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-t>
+            <tr>
+              <td><strong>{{ t.ticketNo }}</strong></td><td>{{ t.ticketDate | date:'dd/MM/yyyy' }}</td>
+              <td>{{ t.startTime | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ t.endTime | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td class="text-right font-mono">{{ t.actualDurationMinutes }}</td><td class="text-right font-mono">{{ t.downtimeMinutes }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+    }
+  </p-dialog>
+
+  <!-- QUICK STATISTIC TICKET MODAL -->
+  <p-dialog [(visible)]="statOpen" [modal]="true" [style]="{ width: '920px', maxWidth: '96vw' }" header="Lập Phiếu thống kê tháo dỡ">
+    <div class="form-grid-3 mb-2">
+      <div><label class="lbl">Số phiếu</label><input pInputText [ngModel]="statTicketNo()" (ngModelChange)="statTicketNo.set($event)" class="w-full" /></div>
+      <div><label class="lbl">Ca làm việc</label><p-select [options]="shiftOptions()" optionLabel="label" optionValue="value" [showClear]="true" [ngModel]="statShiftId()" (ngModelChange)="statShiftId.set($event)" appendTo="body" styleClass="w-full"></p-select></div>
+      <div><label class="lbl">Người thống kê</label><p-select [options]="employeeOptions()" optionLabel="label" optionValue="value" [filter]="true" [ngModel]="statRecorderId()" (ngModelChange)="statRecorderId.set($event)" appendTo="body" styleClass="w-full"></p-select></div>
+      <div><label class="lbl">Bắt đầu</label><input type="datetime-local" class="p-inputtext w-full" [ngModel]="statStartTime()" (ngModelChange)="statStartTime.set($event)" /></div>
+      <div><label class="lbl">Kết thúc</label><input type="datetime-local" class="p-inputtext w-full" [ngModel]="statEndTime()" (ngModelChange)="statEndTime.set($event)" /></div>
+      <div><label class="lbl">Thời lượng dừng (phút)</label><p-inputNumber [ngModel]="statDowntimeMins()" (ngModelChange)="statDowntimeMins.set($event)" [min]="0" styleClass="w-full"></p-inputNumber></div>
+      <div class="col-span-3 flex-row gap-4">
+        <label class="check-inline"><p-checkbox [binary]="true" [ngModel]="statTrackOperator()" (ngModelChange)="statTrackOperator.set($event)"></p-checkbox><span>Chi tiết theo Nhân viên</span></label>
+        <label class="check-inline"><p-checkbox [binary]="true" [ngModel]="statTrackMachine()" (ngModelChange)="statTrackMachine.set($event)"></p-checkbox><span>Chi tiết theo Máy móc</span></label>
+      </div>
+    </div>
+
+    <table class="mat-table">
+      <thead>
+        <tr>
+          <th>Loại</th><th>Sản phẩm</th><th style="width: 110px">SL đã làm</th><th style="width: 110px">SL đạt</th>
+          @if (statTrackOperator()) { <th>Nhân viên</th> }
+          @if (statTrackMachine()) { <th>Máy móc</th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of statLines(); track $index) {
+          <tr>
+            <td><p-tag [value]="l.lineType === 2 ? 'TP thu hồi' : 'SP tháo dỡ'" [severity]="l.lineType === 2 ? 'success' : 'info'"></p-tag></td>
+            <td>{{ l.productCode }} - {{ l.productName }}</td>
+            <td><input type="number" step="0.01" min="0" [(ngModel)]="l.quantity" class="p-inputtext w-full text-right" /></td>
+            <td><input type="number" step="0.01" min="0" [(ngModel)]="l.passedQty" class="p-inputtext w-full text-right" /></td>
+            @if (statTrackOperator()) { <td><p-select [options]="employeeOptions()" optionLabel="label" optionValue="value" [filter]="true" [(ngModel)]="l.employeeId" appendTo="body" styleClass="w-full"></p-select></td> }
+            @if (statTrackMachine()) { <td><p-select [options]="machineOptions()" optionLabel="label" optionValue="value" [filter]="true" [(ngModel)]="l.machineId" appendTo="body" styleClass="w-full"></p-select></td> }
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <ng-template pTemplate="footer">
+      <button pButton label="Hủy" class="p-button-text p-button-secondary" (click)="statOpen.set(false)"></button>
+      <button pButton label="Lưu phiếu thống kê" icon="pi pi-check" class="p-button-primary" [loading]="statSaving()" (click)="saveQuickStatistic()"></button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- WAREHOUSE ISSUE / RECEIPT MODAL -->
+  <p-dialog [(visible)]="warehouseDocOpen" [modal]="true" [style]="{ width: '480px' }" [header]="warehouseDocMode() === 'ISSUE' ? 'Tạo Yêu cầu xuất sản phẩm đi tháo dỡ' : 'Tạo Phiếu nhập thành phẩm thu hồi'">
+    <div class="mb-3">
+      <label class="lbl">Chọn Kho *</label>
+      <p-select [options]="warehouseOptions()" optionLabel="label" optionValue="value" [ngModel]="selectedWarehouseId()" (ngModelChange)="selectedWarehouseId.set($event)" appendTo="body" styleClass="w-full"></p-select>
+    </div>
+    <div>
+      <label class="lbl">Ghi chú</label>
+      <textarea pTextarea [ngModel]="warehouseDocRemark()" (ngModelChange)="warehouseDocRemark.set($event)" rows="2" class="w-full"></textarea>
+    </div>
+    <ng-template pTemplate="footer">
+      <button pButton label="Hủy" class="p-button-text p-button-secondary" (click)="warehouseDocOpen.set(false)"></button>
+      <button pButton label="Xác nhận tạo" icon="pi pi-check" class="p-button-primary" [loading]="warehouseDocBusy()" (click)="submitWarehouseDoc()"></button>
+    </ng-template>
+  </p-dialog>
+</div>

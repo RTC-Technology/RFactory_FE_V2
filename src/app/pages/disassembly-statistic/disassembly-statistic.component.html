@@ -1,0 +1,129 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="dis-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Phiếu thống kê tháo dỡ</h1>
+      <p class="page-sub">Ghi nhận sản lượng sản phẩm tháo dỡ, thành phẩm thu hồi, ca làm việc, nhân viên, máy móc &amp; thời gian dừng.</p>
+    </div>
+    <div class="header-actions">
+      <button pButton label="Xuất Excel" icon="pi pi-file-excel" class="p-button-outlined p-button-success" (click)="exportExcel()"></button>
+      <button *ngIf="canAdd()" pButton label="Thêm thống kê tháo dỡ" icon="pi pi-plus" class="p-button-primary" (click)="openCreate()"></button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="toolbar">
+      <input pInputText [ngModel]="searchKeyword()" (ngModelChange)="searchKeyword.set($event)" (keyup.enter)="reload()" placeholder="Tìm số phiếu, số lệnh tháo dỡ..." style="width: 280px" />
+      <p-select [options]="orderOptions()" optionLabel="label" optionValue="value" [showClear]="true" [filter]="true" [ngModel]="filterOrderId()" (ngModelChange)="filterOrderId.set($event); reload()" placeholder="Lọc theo Lệnh tháo dỡ"></p-select>
+      <button pButton icon="pi pi-search" class="p-button-outlined" (click)="reload()"></button>
+    </div>
+
+    <p-table
+      [value]="tickets()"
+      [loading]="loading()"
+      [paginator]="true"
+      [rows]="10"
+      selectionMode="single"
+      [selection]="selectedTicket()"
+      (selectionChange)="selectedTicket.set($event)"
+      styleClass="p-datatable-sm p-datatable-striped"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Số phiếu</th><th>Ngày</th><th>Lệnh tháo dỡ</th><th>Ca làm việc</th><th>Người thống kê</th>
+          <th>Bắt đầu → Kết thúc</th><th class="text-right">Thực tế (phút)</th><th class="text-right">Dừng (phút)</th>
+          <th class="text-center" style="width: 140px">Thao tác</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-t>
+        <tr [pSelectableRow]="t">
+          <td><strong>{{ t.ticketNo }}</strong></td>
+          <td>{{ t.ticketDate | date:'dd/MM/yyyy' }}</td>
+          <td>{{ t.disassemblyOrderNo }}</td>
+          <td>{{ t.shiftName || '-' }}</td>
+          <td>{{ t.recorderEmployeeName || '-' }}</td>
+          <td>{{ t.startTime | date:'dd/MM HH:mm' }} → {{ t.endTime | date:'dd/MM HH:mm' }}</td>
+          <td class="text-right font-mono">{{ t.actualDurationMinutes }}</td>
+          <td class="text-right font-mono">{{ t.downtimeMinutes }}</td>
+          <td class="text-center">
+            <div class="action-row">
+              <button *ngIf="canEdit()" pButton icon="pi pi-pencil" class="p-button-text p-button-sm" (click)="openEdit(t); $event.stopPropagation()"></button>
+              <button *ngIf="canAdd()" pButton icon="pi pi-copy" class="p-button-text p-button-sm p-button-secondary" (click)="cloneTicket(t); $event.stopPropagation()"></button>
+              <button *ngIf="canDelete()" pButton icon="pi pi-trash" class="p-button-text p-button-sm p-button-danger" (click)="askDelete(t); $event.stopPropagation()"></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  @if (selectedTicket(); as cur) {
+    <div class="card mt-3">
+      <h4 class="detail-title">Chi tiết sản lượng — {{ cur.ticketNo }}</h4>
+      <p-table [value]="cur.lines" styleClass="p-datatable-sm">
+        <ng-template pTemplate="header">
+          <tr><th>Loại dòng</th><th>Sản phẩm</th><th>ĐVT</th><th class="text-right">SL đã làm</th><th class="text-right">SL đạt</th><th>Nhân viên</th><th>Máy móc</th></tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-l>
+          <tr>
+            <td><p-tag [value]="l.lineType === 2 ? 'TP thu hồi' : 'SP tháo dỡ'" [severity]="l.lineType === 2 ? 'success' : 'info'"></p-tag></td>
+            <td>{{ l.productCode }} - {{ l.productName }}</td>
+            <td>{{ l.unitName }}</td>
+            <td class="text-right font-mono">{{ l.quantity }}</td>
+            <td class="text-right font-mono"><strong>{{ l.passedQty }}</strong></td>
+            <td>{{ l.employeeName || '-' }}</td>
+            <td>{{ l.machineName || '-' }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+
+  <p-dialog [(visible)]="dialogOpen" [modal]="true" [style]="{ width: '940px', maxWidth: '96vw' }" [header]="editingId() ? 'Sửa Phiếu thống kê tháo dỡ' : 'Thêm Phiếu thống kê tháo dỡ'">
+    @if (formError()) { <div class="err-banner">{{ formError() }}</div> }
+
+    <div class="form-grid-3 mb-2">
+      <div><label class="lbl">Số phiếu</label><input pInputText [ngModel]="formTicketNo()" (ngModelChange)="formTicketNo.set($event)" class="w-full" /></div>
+      <div class="col-span-2"><label class="lbl">Lệnh tháo dỡ *</label><p-select [options]="orderOptions()" optionLabel="label" optionValue="value" [filter]="true" [ngModel]="formOrderId()" (ngModelChange)="onOrderSelected($event)" appendTo="body" styleClass="w-full"></p-select></div>
+      <div><label class="lbl">Ca làm việc</label><p-select [options]="shiftOptions()" optionLabel="label" optionValue="value" [showClear]="true" [ngModel]="formShiftId()" (ngModelChange)="formShiftId.set($event)" appendTo="body" styleClass="w-full"></p-select></div>
+      <div><label class="lbl">Người thống kê</label><p-select [options]="employeeOptions()" optionLabel="label" optionValue="value" [filter]="true" [ngModel]="formRecorderId()" (ngModelChange)="formRecorderId.set($event)" appendTo="body" styleClass="w-full"></p-select></div>
+      <div><label class="lbl">Thời lượng dừng (phút)</label><p-inputNumber [ngModel]="formDowntimeMins()" (ngModelChange)="formDowntimeMins.set($event)" [min]="0" styleClass="w-full"></p-inputNumber></div>
+      <div><label class="lbl">Bắt đầu</label><input type="datetime-local" class="p-inputtext w-full" [ngModel]="formStartTime()" (ngModelChange)="formStartTime.set($event)" /></div>
+      <div><label class="lbl">Kết thúc</label><input type="datetime-local" class="p-inputtext w-full" [ngModel]="formEndTime()" (ngModelChange)="formEndTime.set($event)" /></div>
+      <div><label class="lbl">Diễn giải</label><input pInputText [ngModel]="formRemark()" (ngModelChange)="formRemark.set($event)" class="w-full" /></div>
+      <div class="col-span-3 flex-row gap-4">
+        <label class="check-inline"><p-checkbox [binary]="true" [ngModel]="formTrackOperator()" (ngModelChange)="formTrackOperator.set($event)"></p-checkbox><span>Ghi nhận theo Nhân viên</span></label>
+        <label class="check-inline"><p-checkbox [binary]="true" [ngModel]="formTrackMachine()" (ngModelChange)="formTrackMachine.set($event)"></p-checkbox><span>Ghi nhận theo Máy móc</span></label>
+      </div>
+    </div>
+
+    <table class="mat-table">
+      <thead>
+        <tr>
+          <th>Loại</th><th>Sản phẩm</th><th style="width: 110px">SL đã làm</th><th style="width: 110px">SL đạt</th>
+          @if (formTrackOperator()) { <th>Nhân viên</th> }
+          @if (formTrackMachine()) { <th>Máy móc</th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of formLines(); track $index) {
+          <tr>
+            <td><p-tag [value]="l.lineType === 2 ? 'TP thu hồi' : 'SP tháo dỡ'" [severity]="l.lineType === 2 ? 'success' : 'info'"></p-tag></td>
+            <td>{{ l.productCode }} - {{ l.productName }}</td>
+            <td><input type="number" step="0.01" min="0" [(ngModel)]="l.quantity" class="p-inputtext w-full text-right" /></td>
+            <td><input type="number" step="0.01" min="0" [(ngModel)]="l.passedQty" class="p-inputtext w-full text-right" /></td>
+            @if (formTrackOperator()) { <td><p-select [options]="employeeOptions()" optionLabel="label" optionValue="value" [filter]="true" [(ngModel)]="l.employeeId" appendTo="body" styleClass="w-full"></p-select></td> }
+            @if (formTrackMachine()) { <td><p-select [options]="machineOptions()" optionLabel="label" optionValue="value" [filter]="true" [(ngModel)]="l.machineId" appendTo="body" styleClass="w-full"></p-select></td> }
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <ng-template pTemplate="footer">
+      <button pButton label="Hủy" class="p-button-text p-button-secondary" (click)="dialogOpen.set(false)"></button>
+      <button pButton label="Lưu" icon="pi pi-check" class="p-button-primary" [loading]="saving()" (click)="save()"></button>
+    </ng-template>
+  </p-dialog>
+</div>

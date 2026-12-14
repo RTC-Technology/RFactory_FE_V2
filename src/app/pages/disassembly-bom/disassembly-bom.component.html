@@ -1,0 +1,257 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="dis-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Định mức tháo dỡ (BOM tháo dỡ)</h1>
+      <p class="page-sub">Cấu trúc ngược từ 1 sản phẩm nguồn sang nhiều thành phẩm / phụ phẩm thu hồi kèm quy trình tháo dỡ.</p>
+    </div>
+    <div class="header-actions">
+      <button pButton label="Xuất Excel" icon="pi pi-file-excel" class="p-button-outlined p-button-success" (click)="exportExcel()"></button>
+      <button *ngIf="canAdd()" pButton label="Thêm định mức tháo dỡ" icon="pi pi-plus" class="p-button-primary" (click)="openCreate()"></button>
+    </div>
+  </header>
+
+  @if (!enabledSetting()) {
+    <div class="warn-banner">
+      <i class="pi pi-info-circle"></i>
+      <span>Nghiệp vụ Tháo dỡ đang tắt trong <strong>Cài đặt → Quản lý lệnh tháo dỡ</strong>. Hãy bật để sử dụng đầy đủ.</span>
+    </div>
+  }
+
+  <div class="card">
+    <div class="toolbar">
+      <input
+        pInputText
+        [ngModel]="searchKeyword()"
+        (ngModelChange)="searchKeyword.set($event)"
+        (keyup.enter)="reload()"
+        placeholder="Tìm mã BOM, tên BOM, sản phẩm nguồn..."
+        style="width: 300px"
+      />
+      <p-select [options]="activeFilterOptions" optionLabel="label" optionValue="value" [ngModel]="filterActive()" (ngModelChange)="filterActive.set($event); reload()"></p-select>
+      <button pButton icon="pi pi-search" class="p-button-outlined" (click)="reload()"></button>
+    </div>
+
+    <p-table
+      [value]="boms()"
+      [loading]="loading()"
+      [paginator]="true"
+      [rows]="10"
+      selectionMode="single"
+      [selection]="selectedBom()"
+      (selectionChange)="selectedBom.set($event)"
+      styleClass="p-datatable-sm p-datatable-striped"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Mã BOM</th>
+          <th>Tên BOM</th>
+          <th>Sản phẩm nguồn</th>
+          <th>ĐVT nguồn</th>
+          <th>Loại định mức</th>
+          <th class="text-right">Hao hụt (%)</th>
+          <th class="text-center">Mặc định</th>
+          <th class="text-center">Trạng thái</th>
+          <th class="text-center" style="width: 170px">Thao tác</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-bom>
+        <tr [pSelectableRow]="bom">
+          <td><strong>{{ bom.bomCode }}</strong></td>
+          <td>{{ bom.bomName }}</td>
+          <td>{{ bom.sourceProductCode }} - {{ bom.sourceProductName }}</td>
+          <td>{{ bom.sourceUnitName }}</td>
+          <td>{{ bom.bomType === 2 ? 'Số lượng cố định' : 'Tỷ lệ cố định (%)' }}</td>
+          <td class="text-right font-mono">{{ bom.lossRatePercent }}%</td>
+          <td class="text-center">@if (bom.isDefault) { <p-tag value="Mặc định" severity="warn"></p-tag> } @else { - }</td>
+          <td class="text-center"><p-tag [value]="bom.isActive ? 'Đang sử dụng' : 'Ngừng sử dụng'" [severity]="bom.isActive ? 'success' : 'secondary'"></p-tag></td>
+          <td class="text-center">
+            <div class="action-row">
+              <button *ngIf="canEdit()" pButton icon="pi pi-pencil" class="p-button-text p-button-sm" (click)="openEdit(bom); $event.stopPropagation()"></button>
+              <button *ngIf="canAdd()" pButton icon="pi pi-copy" class="p-button-text p-button-sm p-button-secondary" (click)="cloneBom(bom); $event.stopPropagation()"></button>
+              <button *ngIf="canEdit()" pButton [icon]="bom.isActive ? 'pi pi-ban' : 'pi pi-check-circle'" class="p-button-text p-button-sm p-button-info" (click)="toggleActive(bom); $event.stopPropagation()"></button>
+              <button *ngIf="canDelete()" pButton icon="pi pi-trash" class="p-button-text p-button-sm p-button-danger" (click)="askDelete(bom); $event.stopPropagation()"></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  @if (selectedBom(); as cur) {
+    <div class="card mt-3">
+      <div class="subtabs">
+        <button type="button" class="subtab" [class.active]="detailTab() === 'outputs'" (click)="detailTab.set('outputs')">
+          Thành phẩm thu hồi ({{ cur.outputs.length }})
+        </button>
+        <button type="button" class="subtab" [class.active]="detailTab() === 'operations'" (click)="detailTab.set('operations')">
+          Công đoạn quy trình tháo dỡ ({{ cur.operations.length }})
+        </button>
+      </div>
+
+      @if (detailTab() === 'outputs') {
+        <p-table [value]="cur.outputs" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>STT</th><th>Mã TP thu hồi</th><th>Tên TP thu hồi</th><th>Tính chất</th><th>ĐVT</th>
+              <th class="text-right">{{ cur.bomType === 2 ? 'SL cố định / 1 SP nguồn' : 'Tỷ lệ thu hồi (%)' }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-o let-idx="rowIndex">
+            <tr>
+              <td>{{ idx + 1 }}</td>
+              <td>{{ o.recoveredProductCode }}</td>
+              <td>{{ o.recoveredProductName }}</td>
+              <td><p-tag [value]="o.outputNature === 2 ? 'Phụ phẩm' : 'Thành phẩm chính'" [severity]="o.outputNature === 2 ? 'secondary' : 'info'"></p-tag></td>
+              <td>{{ o.unitName }}</td>
+              <td class="text-right font-mono">{{ cur.bomType === 2 ? o.fixedQuantity : (o.recoveryRatePercent + '%') }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+
+      @if (detailTab() === 'operations') {
+        <p-table [value]="cur.operations" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr><th>STT</th><th>Mã công đoạn</th><th>Tên công đoạn</th><th class="text-right">Thời lượng dự kiến (phút)</th><th>Mô tả</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-op>
+            <tr>
+              <td>{{ op.sequenceNo }}</td><td>{{ op.operationCode }}</td><td>{{ op.operationName }}</td>
+              <td class="text-right font-mono">{{ op.estimatedMinutes }}</td><td>{{ op.description }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+    </div>
+  }
+
+  <p-dialog [(visible)]="dialogOpen" [modal]="true" [style]="{ width: '1000px', maxWidth: '96vw' }" [header]="editingId() ? 'Sửa Định mức tháo dỡ' : 'Thêm Định mức tháo dỡ'">
+    @if (formError()) { <div class="err-banner">{{ formError() }}</div> }
+
+    <div class="form-grid">
+      <div class="col-span-2">
+        <label class="lbl">Sản phẩm nguồn đưa vào tháo dỡ *</label>
+        <p-select [options]="productOptions()" optionLabel="label" optionValue="value" [filter]="true" [ngModel]="formSourceProductId()" (ngModelChange)="onSourceProductChange($event)" appendTo="body" styleClass="w-full"></p-select>
+      </div>
+      <div>
+        <label class="lbl">ĐVT nguồn *</label>
+        <p-select [options]="unitOptions()" optionLabel="label" optionValue="value" [ngModel]="formSourceUnitId()" (ngModelChange)="formSourceUnitId.set($event)" appendTo="body" styleClass="w-full"></p-select>
+      </div>
+      <div>
+        <label class="lbl">Mã BOM</label>
+        <input pInputText [ngModel]="formBomCode()" (ngModelChange)="formBomCode.set($event)" class="w-full" />
+      </div>
+      <div class="col-span-2">
+        <label class="lbl">Tên BOM *</label>
+        <input pInputText [ngModel]="formBomName()" (ngModelChange)="formBomName.set($event)" class="w-full" />
+      </div>
+      <div>
+        <label class="lbl">Loại định mức</label>
+        <p-select [options]="bomTypeOptions" optionLabel="label" optionValue="value" [ngModel]="formBomType()" (ngModelChange)="formBomType.set($event)" appendTo="body" styleClass="w-full"></p-select>
+      </div>
+      <div>
+        <label class="lbl">Tỷ lệ hao hụt (%)</label>
+        <p-inputNumber [ngModel]="formLossRatePercent()" (ngModelChange)="formLossRatePercent.set($event)" [min]="0" [max]="99" [maxFractionDigits]="2" styleClass="w-full"></p-inputNumber>
+      </div>
+      <div>
+        <label class="lbl">Hệ số sau hao hụt (1 SP)</label>
+        <input pInputText [value]="afterLossFactor() | number:'1.2-4'" readonly class="w-full" />
+      </div>
+      <div>
+        <label class="lbl">Thời lượng dự kiến (phút)</label>
+        <p-inputNumber [ngModel]="formEstimatedDurationMinutes()" (ngModelChange)="formEstimatedDurationMinutes.set($event)" [min]="0" styleClass="w-full"></p-inputNumber>
+      </div>
+      <div>
+        <label class="lbl">Phiên bản</label>
+        <input pInputText [ngModel]="formVersion()" (ngModelChange)="formVersion.set($event)" class="w-full" />
+      </div>
+      <div>
+        <label class="lbl">Ngày hiệu lực</label>
+        <input type="date" class="p-inputtext w-full" [ngModel]="formEffectiveDate()" (ngModelChange)="formEffectiveDate.set($event)" />
+      </div>
+      <div>
+        <label class="lbl">Quy trình Routing dùng chung (tùy chọn)</label>
+        <p-select [options]="routingOptions()" optionLabel="label" optionValue="value" [showClear]="true" [ngModel]="formRoutingId()" (ngModelChange)="formRoutingId.set($event)" appendTo="body" styleClass="w-full"></p-select>
+      </div>
+      <div class="col-span-2">
+        <label class="lbl">Diễn giải</label>
+        <input pInputText [ngModel]="formRemark()" (ngModelChange)="formRemark.set($event)" class="w-full" />
+      </div>
+      <div class="col-span-3 flex-flags">
+        <label class="check-inline"><p-checkbox [binary]="true" [ngModel]="formIsDefault()" (ngModelChange)="formIsDefault.set($event)"></p-checkbox><span>Là BOM tháo dỡ mặc định</span></label>
+        <label class="check-inline"><p-checkbox [binary]="true" [ngModel]="formIsActive()" (ngModelChange)="formIsActive.set($event)"></p-checkbox><span>Đang sử dụng</span></label>
+      </div>
+    </div>
+
+    <!-- Outputs -->
+    <div class="sub-section">
+      <div class="sub-head">
+        <h4>Danh sách thành phẩm thu hồi *</h4>
+        <button pButton label="Thêm thành phẩm" icon="pi pi-plus" class="p-button-outlined p-button-sm" (click)="addOutputRow()"></button>
+      </div>
+      <table class="mat-table">
+        <thead>
+          <tr>
+            <th style="width: 30%">Thành phẩm thu hồi</th>
+            <th style="width: 15%">ĐVT</th>
+            <th style="width: 18%">Tính chất</th>
+            <th style="width: 16%">{{ formBomType() === 2 ? 'SL cố định' : 'Tỷ lệ thu hồi (%)' }}</th>
+            <th style="width: 16%">Ghi chú</th>
+            <th style="width: 5%"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of formOutputs(); track $index) {
+            <tr>
+              <td><p-select [options]="productOptions()" optionLabel="label" optionValue="value" [filter]="true" [ngModel]="o.recoveredProductId" (ngModelChange)="onOutputProductSelect($index, $event)" appendTo="body" styleClass="w-full"></p-select></td>
+              <td><p-select [options]="unitOptions()" optionLabel="label" optionValue="value" [(ngModel)]="o.unitId" appendTo="body" styleClass="w-full"></p-select></td>
+              <td><p-select [options]="natureOptions" optionLabel="label" optionValue="value" [(ngModel)]="o.outputNature" appendTo="body" styleClass="w-full"></p-select></td>
+              <td>
+                @if (formBomType() === 2) {
+                  <input type="number" step="0.01" min="0" [(ngModel)]="o.fixedQuantity" class="p-inputtext w-full" />
+                } @else {
+                  <input type="number" step="0.1" min="0" [(ngModel)]="o.recoveryRatePercent" class="p-inputtext w-full" />
+                }
+              </td>
+              <td><input pInputText [(ngModel)]="o.remark" class="w-full" /></td>
+              <td><button pButton icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" (click)="removeOutputRow($index)"></button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Operations -->
+    <div class="sub-section">
+      <div class="sub-head">
+        <h4>Quy trình tháo dỡ (Các công đoạn)</h4>
+        <button pButton label="Thêm công đoạn" icon="pi pi-plus" class="p-button-outlined p-button-sm" (click)="addOperationRow()"></button>
+      </div>
+      <table class="mat-table">
+        <thead>
+          <tr><th style="width: 8%">STT</th><th style="width: 16%">Mã CĐ</th><th style="width: 34%">Tên công đoạn</th><th style="width: 14%">Phút DK</th><th style="width: 23%">Mô tả</th><th style="width: 5%"></th></tr>
+        </thead>
+        <tbody>
+          @for (op of formOperations(); track $index) {
+            <tr>
+              <td><input type="number" min="1" [(ngModel)]="op.sequenceNo" class="p-inputtext w-full" /></td>
+              <td><input pInputText [(ngModel)]="op.operationCode" class="w-full" /></td>
+              <td><input pInputText [(ngModel)]="op.operationName" class="w-full" /></td>
+              <td><input type="number" min="0" [(ngModel)]="op.estimatedMinutes" class="p-inputtext w-full" /></td>
+              <td><input pInputText [(ngModel)]="op.description" class="w-full" /></td>
+              <td><button pButton icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" (click)="removeOperationRow($index)"></button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <button pButton label="Hủy" class="p-button-text p-button-secondary" (click)="dialogOpen.set(false)"></button>
+      <button pButton label="Lưu" icon="pi pi-check" class="p-button-primary" [loading]="saving()" (click)="save()"></button>
+    </ng-template>
+  </p-dialog>
+</div>

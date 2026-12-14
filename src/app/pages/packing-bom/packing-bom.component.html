@@ -1,0 +1,329 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="packing-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Định mức đóng gói (Packing BOM)</h1>
+      <p class="page-sub">Khai báo quy đổi ĐVT trước đóng gói ↔ ĐVT đóng gói và định mức vật tư đóng gói + hao hụt.</p>
+    </div>
+    <div class="header-actions">
+      <button pButton label="Xuất Excel" icon="pi pi-file-excel" class="p-button-outlined p-button-success" (click)="exportExcel()"></button>
+      <button *ngIf="canAdd()" pButton label="Thêm định mức" icon="pi pi-plus" class="p-button-primary" (click)="openCreate()"></button>
+    </div>
+  </header>
+
+  @if (!packingSettings().enableManagement) {
+    <div class="warn-banner">
+      <i class="pi pi-info-circle"></i>
+      <span>Nghiệp vụ Đóng gói đang tắt trong <strong>Cài đặt → Quản lý đóng gói sản xuất</strong>. Hãy bật lên để sử dụng đầy đủ trên quy trình sản xuất.</span>
+    </div>
+  }
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input
+          pInputText
+          [ngModel]="searchKeyword()"
+          (ngModelChange)="searchKeyword.set($event)"
+          (keyup.enter)="reload()"
+          placeholder="Tìm theo mã BOM, tên BOM, sản phẩm..."
+          style="width: 300px"
+        />
+        <p-select
+          [options]="activeFilterOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="filterActive()"
+          (ngModelChange)="filterActive.set($event); reload()"
+        ></p-select>
+        <button pButton icon="pi pi-search" class="p-button-outlined" (click)="reload()"></button>
+      </div>
+      <div class="toolbar-right">
+        <button
+          pButton
+          [label]="showExtraCols() ? 'Ẩn cột mở rộng' : 'Tùy chỉnh cột'"
+          icon="pi pi-sliders-h"
+          class="p-button-text p-button-sm"
+          (click)="showExtraCols.set(!showExtraCols())"
+        ></button>
+      </div>
+    </div>
+
+    <p-table
+      [value]="boms()"
+      [loading]="loading()"
+      [paginator]="true"
+      [rows]="10"
+      selectionMode="single"
+      [selection]="selectedBom()"
+      (selectionChange)="selectedBom.set($event)"
+      styleClass="p-datatable-sm p-datatable-striped"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Mã BOM</th>
+          <th>Tên BOM</th>
+          <th>Sản phẩm trước ĐG</th>
+          <th>ĐVT trước ĐG</th>
+          <th>ĐVT đóng gói</th>
+          <th class="text-right">Tỷ lệ CĐ</th>
+          @if (packingSettings().enableMinMaxConversion) {
+            <th class="text-right">Tỷ lệ Min</th>
+            <th class="text-right">Tỷ lệ Max</th>
+          }
+          @if (showExtraCols()) {
+            <th>Phiên bản</th>
+            <th>Kích thước (cm)</th>
+            <th>Trọng lượng</th>
+          }
+          <th class="text-center">Mặc định</th>
+          <th class="text-center">Trạng thái</th>
+          <th class="text-center" style="width: 170px">Thao tác</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-bom>
+        <tr [pSelectableRow]="bom">
+          <td><strong>{{ bom.bomCode }}</strong></td>
+          <td>{{ bom.bomName }}</td>
+          <td>{{ bom.productCode }} - {{ bom.productName }}</td>
+          <td>{{ bom.prePackUnitName }}</td>
+          <td>{{ bom.packUnitName }}</td>
+          <td class="text-right font-mono">{{ bom.conversionRate | number:'1.0-4' }}</td>
+          @if (packingSettings().enableMinMaxConversion) {
+            <td class="text-right font-mono">{{ bom.minConversionRate ?? '-' }}</td>
+            <td class="text-right font-mono">{{ bom.maxConversionRate ?? '-' }}</td>
+          }
+          @if (showExtraCols()) {
+            <td>{{ bom.version || '-' }}</td>
+            <td>{{ bom.lengthCm }}×{{ bom.widthCm }}×{{ bom.heightCm }}</td>
+            <td>{{ bom.weightKg }} kg</td>
+          }
+          <td class="text-center">
+            @if (bom.isDefault) {
+              <p-tag value="Mặc định" severity="warn"></p-tag>
+            } @else {
+              <span>-</span>
+            }
+          </td>
+          <td class="text-center">
+            <p-tag
+              [value]="bom.isActive ? 'Đang sử dụng' : 'Ngừng sử dụng'"
+              [severity]="bom.isActive ? 'success' : 'secondary'"
+            ></p-tag>
+          </td>
+          <td class="text-center">
+            <div class="action-row">
+              <button *ngIf="canEdit()" pButton icon="pi pi-pencil" class="p-button-text p-button-sm" (click)="openEdit(bom); $event.stopPropagation()" title="Sửa"></button>
+              <button *ngIf="canAdd()" pButton icon="pi pi-copy" class="p-button-text p-button-sm p-button-secondary" (click)="cloneBom(bom); $event.stopPropagation()" title="Nhân bản"></button>
+              <button *ngIf="canEdit()" pButton [icon]="bom.isActive ? 'pi pi-ban' : 'pi pi-check-circle'" class="p-button-text p-button-sm p-button-info" (click)="toggleActive(bom); $event.stopPropagation()" [title]="bom.isActive ? 'Ngừng sử dụng' : 'Sử dụng lại'"></button>
+              <button *ngIf="canDelete()" pButton icon="pi pi-trash" class="p-button-text p-button-sm p-button-danger" (click)="askDelete(bom); $event.stopPropagation()" title="Xóa"></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <!-- Detail: Packaging Materials for selected BOM -->
+  @if (selectedBom(); as cur) {
+    <div class="card mt-3">
+      <h3 class="detail-title">Vật tư đóng gói — {{ cur.bomCode }} ({{ cur.bomName }})</h3>
+      <p-table [value]="cur.materials" styleClass="p-datatable-sm">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>STT</th>
+            <th>Mã vật tư</th>
+            <th>Tên vật tư</th>
+            <th>ĐVT</th>
+            <th class="text-right">Định mức / 1 ĐVT ĐG</th>
+            <th class="text-right">Hao hụt cố định</th>
+            <th class="text-right">Tỷ lệ hao hụt (%)</th>
+            <th>Ghi chú</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-m let-idx="rowIndex">
+          <tr>
+            <td>{{ idx + 1 }}</td>
+            <td>{{ m.materialCode }}</td>
+            <td>{{ m.materialName }}</td>
+            <td>{{ m.unitName }}</td>
+            <td class="text-right font-mono">{{ m.quantityPerPack | number:'1.0-4' }}</td>
+            <td class="text-right font-mono">{{ m.fixedWastage | number:'1.0-4' }}</td>
+            <td class="text-right font-mono">{{ m.wastageRatePercent | number:'1.0-2' }}%</td>
+            <td>{{ m.remark }}</td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr><td colspan="8" class="text-center text-secondary">Chưa khai báo vật tư đóng gói cho BOM này.</td></tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+
+  <!-- Create/Edit Packing BOM Dialog -->
+  <p-dialog
+    [(visible)]="dialogOpen"
+    [modal]="true"
+    [style]="{ width: '980px', maxWidth: '96vw' }"
+    [header]="editingId() ? 'Sửa Định mức đóng gói' : 'Thêm Định mức đóng gói'"
+  >
+    @if (formError()) {
+      <div class="err-banner">{{ formError() }}</div>
+    }
+
+    <div class="form-grid">
+      <div class="col-span-2">
+        <label class="lbl">Sản phẩm trước đóng gói *</label>
+        <p-select
+          [options]="productOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          [ngModel]="formProductId()"
+          (ngModelChange)="onProductChange($event)"
+          placeholder="Chọn sản phẩm"
+          styleClass="w-full"
+        ></p-select>
+      </div>
+      <div>
+        <label class="lbl">Biến thể</label>
+        <input pInputText [ngModel]="formProductVariant()" (ngModelChange)="formProductVariant.set($event)" class="w-full" placeholder="Tùy chọn" />
+      </div>
+      <div>
+        <label class="lbl">ĐVT trước đóng gói *</label>
+        <p-select [options]="unitOptions()" optionLabel="label" optionValue="value" [ngModel]="formPrePackUnitId()" (ngModelChange)="formPrePackUnitId.set($event)" [filter]="true" styleClass="w-full"></p-select>
+      </div>
+      <div>
+        <label class="lbl">ĐVT đóng gói *</label>
+        <p-select [options]="unitOptions()" optionLabel="label" optionValue="value" [ngModel]="formPackUnitId()" (ngModelChange)="formPackUnitId.set($event)" [filter]="true" styleClass="w-full"></p-select>
+      </div>
+      <div>
+        <label class="lbl">Tỷ lệ chuyển đổi chuẩn *</label>
+        <p-inputNumber [ngModel]="formConversionRate()" (ngModelChange)="formConversionRate.set($event)" [min]="0.0001" [maxFractionDigits]="4" styleClass="w-full"></p-inputNumber>
+      </div>
+
+      @if (packingSettings().enableMinMaxConversion) {
+        <div>
+          <label class="lbl">Tỷ lệ chuyển đổi tối thiểu</label>
+          <p-inputNumber [ngModel]="formMinConversionRate()" (ngModelChange)="formMinConversionRate.set($event)" [min]="0.0001" [maxFractionDigits]="4" styleClass="w-full"></p-inputNumber>
+        </div>
+        <div>
+          <label class="lbl">Tỷ lệ chuyển đổi tối đa</label>
+          <p-inputNumber [ngModel]="formMaxConversionRate()" (ngModelChange)="formMaxConversionRate.set($event)" [min]="0.0001" [maxFractionDigits]="4" styleClass="w-full"></p-inputNumber>
+        </div>
+      }
+
+      <div>
+        <label class="lbl">Mã BOM</label>
+        <input pInputText [ngModel]="formBomCode()" (ngModelChange)="formBomCode.set($event)" class="w-full" />
+      </div>
+      <div class="col-span-2">
+        <label class="lbl">Tên BOM *</label>
+        <input pInputText [ngModel]="formBomName()" (ngModelChange)="formBomName.set($event)" class="w-full" />
+      </div>
+      <div>
+        <label class="lbl">Phiên bản</label>
+        <input pInputText [ngModel]="formVersion()" (ngModelChange)="formVersion.set($event)" class="w-full" />
+      </div>
+      <div>
+        <label class="lbl">Ngày hiệu lực</label>
+        <input type="date" class="p-inputtext w-full" [ngModel]="formEffectiveDate()" (ngModelChange)="formEffectiveDate.set($event)" />
+      </div>
+      <div>
+        <label class="lbl">Dài (cm)</label>
+        <p-inputNumber [ngModel]="formLengthCm()" (ngModelChange)="formLengthCm.set($event); recalcVolume()" [min]="0" styleClass="w-full"></p-inputNumber>
+      </div>
+      <div>
+        <label class="lbl">Rộng (cm)</label>
+        <p-inputNumber [ngModel]="formWidthCm()" (ngModelChange)="formWidthCm.set($event); recalcVolume()" [min]="0" styleClass="w-full"></p-inputNumber>
+      </div>
+      <div>
+        <label class="lbl">Cao (cm)</label>
+        <p-inputNumber [ngModel]="formHeightCm()" (ngModelChange)="formHeightCm.set($event); recalcVolume()" [min]="0" styleClass="w-full"></p-inputNumber>
+      </div>
+      <div>
+        <label class="lbl">Thể tích (m³)</label>
+        <p-inputNumber [ngModel]="formVolumeM3()" (ngModelChange)="formVolumeM3.set($event)" [min]="0" [maxFractionDigits]="6" styleClass="w-full"></p-inputNumber>
+      </div>
+      <div>
+        <label class="lbl">Trọng lượng (kg)</label>
+        <p-inputNumber [ngModel]="formWeightKg()" (ngModelChange)="formWeightKg.set($event)" [min]="0" [maxFractionDigits]="4" styleClass="w-full"></p-inputNumber>
+      </div>
+      <div class="col-span-3">
+        <label class="lbl">Diễn giải</label>
+        <textarea pTextarea [ngModel]="formRemark()" (ngModelChange)="formRemark.set($event)" rows="2" class="w-full"></textarea>
+      </div>
+      <div class="col-span-3 flex-flags">
+        <label class="check-inline">
+          <p-checkbox [binary]="true" [ngModel]="formIsDefault()" (ngModelChange)="formIsDefault.set($event)"></p-checkbox>
+          <span>Là BOM mặc định</span>
+        </label>
+        <label class="check-inline">
+          <p-checkbox [binary]="true" [ngModel]="formIsActive()" (ngModelChange)="formIsActive.set($event)"></p-checkbox>
+          <span>Đang sử dụng</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="mat-section">
+      <div class="mat-head">
+        <h4>Danh sách vật tư đóng gói</h4>
+        <button pButton label="Thêm vật tư" icon="pi pi-plus" class="p-button-outlined p-button-sm" (click)="addMaterialRow()"></button>
+      </div>
+      <table class="mat-table">
+        <thead>
+          <tr>
+            <th style="width: 32%">Vật tư</th>
+            <th style="width: 16%">ĐVT</th>
+            <th style="width: 13%">Định mức</th>
+            <th style="width: 13%">HH cố định</th>
+            <th style="width: 12%">HH (%)</th>
+            <th style="width: 10%">Ghi chú</th>
+            <th style="width: 4%"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (mat of formMaterials(); track $index) {
+            <tr>
+              <td>
+                <p-select
+                  [options]="productOptions()"
+                  optionLabel="label"
+                  optionValue="value"
+                  [filter]="true"
+                  [ngModel]="mat.materialProductId"
+                  (ngModelChange)="onMaterialProductSelect($index, $event)"
+                  appendTo="body"
+                  styleClass="w-full"
+                ></p-select>
+              </td>
+              <td>
+                <p-select
+                  [options]="unitOptions()"
+                  optionLabel="label"
+                  optionValue="value"
+                  [(ngModel)]="mat.unitId"
+                  appendTo="body"
+                  styleClass="w-full"
+                ></p-select>
+              </td>
+              <td><input type="number" step="0.01" min="0" [(ngModel)]="mat.quantityPerPack" class="p-inputtext w-full" /></td>
+              <td><input type="number" step="0.01" min="0" [(ngModel)]="mat.fixedWastage" class="p-inputtext w-full" /></td>
+              <td><input type="number" step="0.1" min="0" [(ngModel)]="mat.wastageRatePercent" class="p-inputtext w-full" /></td>
+              <td><input pInputText [(ngModel)]="mat.remark" class="w-full" /></td>
+              <td><button pButton icon="pi pi-trash" class="p-button-text p-button-danger p-button-sm" (click)="removeMaterialRow($index)"></button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <button pButton label="Hủy" class="p-button-text p-button-secondary" (click)="dialogOpen.set(false)"></button>
+      <button pButton label="Lưu" icon="pi pi-check" class="p-button-primary" [loading]="saving()" (click)="save()"></button>
+    </ng-template>
+  </p-dialog>
+</div>
