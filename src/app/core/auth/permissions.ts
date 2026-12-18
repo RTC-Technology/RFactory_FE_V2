@@ -180,6 +180,14 @@ export const PERMISSIONS = {
   productionPlanMaterialReservation: crud('production-plan-material-reservation'),
   productionPlanMaterialReservationDetail: crud('production-plan-material-reservation-detail'),
 
+  productionSchedule: crud('production-schedule'),
+  productionScheduleDetail: crud('production-schedule-detail'),
+
+  productionTask: crud('production-task'),
+  productionTaskAssignment: crud('production-task-assignment'),
+  productionTaskExecution: crud('production-task-execution'),
+  productionTaskResult: crud('production-task-result'),
+
   settings: {
     view: 'settings.view',
     edit: 'settings.edit',

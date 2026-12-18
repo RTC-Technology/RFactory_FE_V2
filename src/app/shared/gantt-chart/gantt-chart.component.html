@@ -90,7 +90,7 @@
 	<div
 		 class="gantt-viewport"
 		 #timelineScroll
-		 [style.maxHeight.px]="cfg.maxHeight">
+		 [style.maxHeight.px]="cfg.maxHeight || null">
 		<div
 			 class="gantt-canvas"
 			 [style.minWidth.px]="cfg.sidebarWidth + timelineData().totalWidthPx">
@@ -333,6 +333,15 @@
 								 [style.width.%]="row.groupProgress ?? 0"></div>
 						</div>
 						} @else if (row.type === 'task' && row.task) {
+						<ng-template #taskTooltipTpl>
+							<div [style.width]="tooltipWidthCss()" [style.maxWidth]="tooltipMaxWidthCss()">
+								@if (taskTooltipTemplate(); as customTooltipTpl) {
+								<ng-container
+											  [ngTemplateOutlet]="customTooltipTpl"
+											  [ngTemplateOutletContext]="{ $implicit: row.task }" />
+								}
+							</div>
+						</ng-template>
 						@if (row.task.isMilestone) {
 						<div
 							 class="gantt-milestone"
@@ -341,7 +350,10 @@
 							 [class.is-dragging]="isTaskDragging(row.task.id)"
 							 [style.left.px]="row.barLeftPx"
 							 [style.background]="row.barColor"
-							 [pTooltip]="isTaskDragging(row.task.id) ? '' : getTaskTooltip(row.task)"
+							 [pTooltip]="isTaskDragging(row.task.id) ? '' : (taskTooltipTemplate() ? taskTooltipTpl : getTaskTooltip(row.task))"
+							 [fitContent]="!(cfg.tooltipWidth || cfg.tooltipMaxWidth)"
+							 [ptTooltip]="ptTooltipConfig()"
+							 [tooltipStyleClass]="cfg.tooltipStyleClass || ''"
 							 tooltipPosition="top"
 							 (pointerdown)="startDrag($event, row.task, 'move', row.rowIndex)"
 							 (click)="onTaskClick(row.task)"
@@ -361,7 +373,10 @@
 							 [style.left.px]="row.barLeftPx"
 							 [style.width.px]="row.barWidthPx"
 							 [style.--bar-color]="row.barColor"
-							 [pTooltip]="isTaskDragging(row.task.id) ? '' : getTaskTooltip(row.task)"
+							 [pTooltip]="isTaskDragging(row.task.id) ? '' : (taskTooltipTemplate() ? taskTooltipTpl : getTaskTooltip(row.task))"
+							 [fitContent]="!(cfg.tooltipWidth || cfg.tooltipMaxWidth)"
+							 [ptTooltip]="ptTooltipConfig()"
+							 [tooltipStyleClass]="cfg.tooltipStyleClass || ''"
 							 tooltipPosition="top"
 							 (pointerdown)="startDrag($event, row.task, 'move', row.rowIndex)"
 							 (click)="onTaskClick(row.task)"
@@ -409,22 +424,12 @@
 	<!-- Legend Footer -->
 	@if (cfg.showLegend) {
 	<div class="gantt-legend">
+		@for (item of statusItems(); track item.value) {
 		<div class="gantt-legend__item">
-			<span class="gantt-legend__dot" [style.background]="cfg.statusColors.in_progress"></span>
-			<span>{{ cfg.labels.statuses.in_progress }}</span>
+			<span class="gantt-legend__dot" [style.background]="getStatusColor(item.value)"></span>
+			<span>{{ item.label }}</span>
 		</div>
-		<div class="gantt-legend__item">
-			<span class="gantt-legend__dot" [style.background]="cfg.statusColors.completed"></span>
-			<span>{{ cfg.labels.statuses.completed }}</span>
-		</div>
-		<div class="gantt-legend__item">
-			<span class="gantt-legend__dot" [style.background]="cfg.statusColors.planned"></span>
-			<span>{{ cfg.labels.statuses.planned }}</span>
-		</div>
-		<div class="gantt-legend__item">
-			<span class="gantt-legend__dot" [style.background]="cfg.statusColors.delayed"></span>
-			<span>{{ cfg.labels.statuses.delayed }}</span>
-		</div>
+		}
 		<div class="gantt-legend__item">
 			<span class="gantt-legend__diamond"></span>
 			<span>{{ cfg.labels.milestoneLegend }}</span>
