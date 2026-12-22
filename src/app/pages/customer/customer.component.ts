@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, formatDate } from '@angular/common';
 import { Component, computed, effect, inject, OnInit, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MessageService, ConfirmationService } from 'primeng/api';
@@ -8,6 +8,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
+import { RadioButton } from 'primeng/radiobutton';
 import { SelectModule } from 'primeng/select';
 import { SplitterModule } from 'primeng/splitter';
 import { Table, TableModule } from 'primeng/table';
@@ -27,8 +28,10 @@ import { PERMISSIONS } from '../../core/auth/permissions';
 import { forkJoin, Observable } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { WarehouseApiService } from '../../core/services/warehouse-api.service';
+import { ProductApiService, UnitApiService, UnitCategoryApiService, UnitConversionPartnerApiService } from 'src/app/core/services/product-api.service';
+import { CONVERSION_PARTNER_TYPE_ENUM, FORMULA_TYPE_ENUM, ProductOption, productStatusOf, UnitConversionPartnerDto } from '../../domain/models/product.model';
 
-type EntityKind = 'customer' | 'customerContact';
+type EntityKind = 'customer' | 'customerContact' | 'unitConversionPartner';
 
 @Component({
 	selector: 'app-customer',
@@ -52,6 +55,7 @@ type EntityKind = 'customer' | 'customerContact';
 		TabsModule,
 		CheckboxModule,
 		ToggleButtonModule,
+		RadioButton,
 	],
 	providers: [MessageService, ConfirmationService],
 	standalone: true,
@@ -67,6 +71,11 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 	private readonly provinceApi = inject(ProvinceApiService);
 	private readonly districtApi = inject(DistrictApiService);
 	private readonly currencyApi = inject(CurrencyApiService);
+
+	private readonly unitApi = inject(UnitApiService);
+	private readonly unitCategoryApi = inject(UnitCategoryApiService);
+	private readonly productApi = inject(ProductApiService);
+	private readonly unitConversionApi = inject(UnitConversionPartnerApiService);
 
 	private readonly messages = inject(MessageService);
 	private readonly confirm = inject(ConfirmationService);
@@ -90,31 +99,54 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 	countryLabel(id?: number | null): string {
 		if (id == null) return '';
 		const country = this.countryApi.items().find(u => u.id === id);
-		return country ? `${country.countryCode} · ${country.countryName}` : '';
+		return country ? `${country.countryName}` : '';
 	}
 
 	provinceLabel(id?: number | null): string {
 		if (id == null) return '';
 		const province = this.provinceApi.items().find(u => u.id === id);
-		return province ? `${province.provinceCode} · ${province.provinceName}` : '';
+		return province ? `${province.provinceName}` : '';
 	}
 
 	districtLabel(id?: number | null): string {
 		if (id == null) return '';
 		const district = this.districtApi.items().find(u => u.id === id);
-		return district ? `${district.districtCode} · ${district.districtName}` : '';
+		return district ? `${district.districtName}` : '';
 	}
 
 	currencyLabel(id?: number | null): string {
 		if (id == null) return '';
 		const currency = this.currencyApi.items().find(u => u.id === id);
-		return currency ? `${currency.currencyCode} · ${currency.currencyName}` : '';
+		return currency ? `${currency.currencyCode}` : '';
 	}
 
 	warehouseLabel(id?: number | null): string {
 		if (id == null) return '';
 		const warehouse = this.warehouseApi.items().find(u => u.id === id);
-		return warehouse ? `${warehouse.warehouseCode} · ${warehouse.warehouseName}` : '';
+		return warehouse ? `${warehouse.warehouseName}` : '';
+	}
+
+	productLabel(id?: number | null): string {
+		if (id == null) return '';
+		const product = this.productApi.items().find(p => p.id === id);
+		return product ? `${product.productCode} · ${product.productName}` : '';
+	}
+
+	unitLabel(id?: number | null): string {
+		if (id == null) return '';
+		const unit = this.unitApi.items().find(u => u.id === id);
+		return unit ? (unit.unitName ? `${unit.unitCode} · ${unit.unitName}` : unit.unitCode) : '';
+	}
+
+	formulaTypeLabel(value?: number | null): string {
+		if (value == null) return '';
+		return this.i18n.t(value === FORMULA_TYPE_ENUM.DIVIDE ? 'unit.divide' : 'unit.multiply');
+	}
+
+	conversionFactorValue(row: UnitConversionPartnerDto): number {
+		return row.formulaType === FORMULA_TYPE_ENUM.DIVIDE
+			? (row.divideValue ?? row.factor ?? 0)
+			: (row.multiplyValue ?? row.factor ?? 0);
 	}
 
 	readonly customerTypeOptions = computed(() =>
@@ -124,29 +156,71 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 		CUSTOMER_CONTACT_TYPES.map(u => ({ label: `${this.i18n.t(u.labelKey)}`, value: u.value })));
 
 	readonly warehouseOptions = computed(() =>
-		this.warehouseApi.items().map(w => ({ label: `${w.warehouseCode} · ${w.warehouseName}`, value: w.id })));
+		this.warehouseApi.items().map(w => ({ label: `${w.warehouseName}`, value: w.id })));
 
 	readonly countryOptions = computed(() =>
-		this.countryApi.items().map(u => ({ label: `${u.countryCode} · ${u.countryName}`, value: u.id })));
+		this.countryApi.items().map(u => ({ label: `${u.countryName}`, value: u.id })));
 
 	provinceOptions() {
 		return this.provinceApi.items()
 			.filter(x => x.countryId === this.form.countryId)
-			.map(u => ({ label: `${u.provinceCode} · ${u.provinceName}`, value: u.id }));
+			.map(u => ({ label: `${u.provinceName}`, value: u.id }));
 	}
 
 	districtOptions() {
 		return this.districtApi.items()
 			.filter(x => x.provinceId === this.form.provinceId)
-			.map(u => ({ label: `${u.districtCode} · ${u.districtName}`, value: u.id }));
+			.map(u => ({ label: `${u.districtName}`, value: u.id }));
 	}
 
 	readonly currencyOptions = computed(() =>
-		this.currencyApi.items().map(u => ({ label: `${u.currencyCode} · ${u.currencyName}`, value: u.id })));
+		this.currencyApi.items().map(u => ({ label: `${u.currencyCode}`, value: u.id })));
+
+	readonly unitOptions = computed(() => {
+		const categories = new Map(
+			this.unitCategoryApi.items().map(c => [c.id, `${c.unitCategoryCode} · ${c.unitCategoryName}`]),
+		);
+		const groups = new Map<number | string, { label: string; items: { label: string; value: number }[] }>();
+
+		for (const unit of this.unitApi.items()) {
+			const catId = unit.unitCategoryId ?? 'uncategorized';
+			if (!groups.has(catId)) {
+				const catLabel = unit.unitCategoryId != null
+					? (categories.get(unit.unitCategoryId) ?? `#${unit.unitCategoryId}`)
+					: '—';
+				groups.set(catId, { label: catLabel, items: [] });
+			}
+			groups.get(catId)!.items.push({
+				label: unit.unitName ? `${unit.unitCode}` : unit.unitCode,
+				value: unit.id,
+			});
+		}
+
+		return Array.from(groups.values());
+	});
+
+	readonly productOptions = computed<ProductOption[]>(() => {
+		const units = new Map(this.unitApi.items().map(u => [u.id, u.symbol || u.unitCode]));
+
+		return this.productApi.items().map(p => {
+			const status = productStatusOf(p.status);
+			return {
+				value: p.id,
+				label: `${p.productCode} · ${p.productName}`,
+				code: p.productCode,
+				name: p.productName,
+				unit: (p.defaultUnitId != null ? units.get(p.defaultUnitId) : '') ?? '',
+				drawingNo: p.drawingNo ?? '',
+				statusLabel: status ? this.i18n.t(status.labelKey) : '',
+				statusSeverity: status?.severity,
+			};
+		});
+	});
 
 	// ─── Selection ──────────────────────────────────────────────────────────────
 	readonly selectedCustomer = signal<CustomerDto | null>(null);
 	readonly selectedContact = signal<CustomerContactDto | null>(null);
+	readonly selectedUnitConversion = signal<UnitConversionPartnerDto | null>(null);
 
 	readonly customers = computed(() => {
 		const all = this.customerApi.items();
@@ -159,19 +233,29 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 		return this.contactApi.items().filter(e => e.customerId === id);
 	});
 
+	readonly unitConversionPartners = computed(() => {
+		const id = this.selectedCustomer()?.id;
+		if (id == null) return [];
+		return this.unitConversionApi.items()
+			.filter(e => e.partnerType === CONVERSION_PARTNER_TYPE_ENUM.CUSTOMER && e.partnerId === id);
+	});
+
 	// ─── Global filter ──────────────────────────────────────────────────────────
 	private readonly customerTable = viewChild<Table>('customerTable');
 	private readonly contactTable = viewChild<Table>('contactTable');
+	private readonly unitConversionTable = viewChild<Table>('unitConversionTable');
 
 	readonly filterFields: Record<EntityKind, string[]> = {
 		customer: ['customerCode', 'customerName', 'shortName', 'englishName', 'taxCode', 'contactPerson', 'phone', 'email', 'address', 'paymentTerm', 'remark'],
 		customerContact: ['contactName', 'position', 'phone', 'email', 'remark'],
+		unitConversionPartner: ['note'],
 	};
 
 	applyFilter(kind: EntityKind, value: string): void {
 		const table = {
 			customer: this.customerTable(),
 			customerContact: this.contactTable(),
+			unitConversionPartner: this.unitConversionTable(),
 		}[kind];
 		table?.filterGlobal(value, 'contains');
 	}
@@ -182,6 +266,8 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 			this.selectedCustomer.set(this._reconcile(this.selectedCustomer(), visible as CustomerDto[]));
 		} else if (kind === 'customerContact') {
 			this.selectedContact.set(this._reconcile(this.selectedContact(), visible as CustomerContactDto[]));
+		} else if (kind === 'unitConversionPartner') {
+			this.selectedUnitConversion.set(this._reconcile(this.selectedUnitConversion(), visible as UnitConversionPartnerDto[]));
 		}
 	}
 
@@ -193,6 +279,11 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 	selectContact(contact: CustomerContactDto): void {
 		if (this.selectedContact()?.id === contact.id) return;
 		this.selectedContact.set(contact);
+	}
+
+	selectUnitConversion(row: UnitConversionPartnerDto): void {
+		if (this.selectedUnitConversion()?.id === row.id) return;
+		this.selectedUnitConversion.set(row);
 	}
 
 	constructor() {
@@ -209,6 +300,11 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 			const contacts = this.contacts();
 			untracked(() => this.selectedContact.set(this._reconcile(this.selectedContact(), contacts)));
 		});
+
+		effect(() => {
+			const list = this.unitConversionPartners();
+			untracked(() => this.selectedUnitConversion.set(this._reconcile(this.selectedUnitConversion(), list)));
+		});
 	}
 
 	ngOnInit(): void {
@@ -224,6 +320,10 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 			provinces: this.provinceApi.load(),
 			districts: this.districtApi.load(),
 			currencies: this.currencyApi.load(),
+			units: this.unitApi.load(),
+			unitCategories: this.unitCategoryApi.load(),
+			products: this.productApi.load(),
+			unitConversions: this.unitConversionApi.load(),
 		}).subscribe({
 			error: (err: HttpErrorResponse) => this._fail(this.i18n.t('customer.err.load'), err),
 		});
@@ -239,6 +339,7 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 
 	form = this._emptyForm();
 	readonly contactRows = signal<CustomerContactDto[]>([]);
+	readonly unitConversionRows = signal<UnitConversionPartnerDto[]>([]);
 
 	private _tempItemId = 0;
 
@@ -253,6 +354,7 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 
 		this.form = { ...this._emptyForm() };
 		this.contactRows.set([this._emptyContactRow()]);
+		this.unitConversionRows.set([this._emptyUnitConversionRow()]);
 
 		this.dialogOpen.set(true);
 	}
@@ -289,6 +391,16 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 				.filter(d => d.customerId === row.id)
 				.map(d => ({ ...d })));
 
+		this.unitConversionRows.set(
+			this.unitConversionApi.items()
+				.filter(d => d.partnerType === CONVERSION_PARTNER_TYPE_ENUM.CUSTOMER && d.partnerId === row.id)
+				.map(d => ({
+					...d,
+					effectiveFrom: d.effectiveFrom ? formatDate(d.effectiveFrom, 'yyyy-MM-dd', 'en-US') : null,
+					effectiveTo: d.effectiveTo ? formatDate(d.effectiveTo, 'yyyy-MM-dd', 'en-US') : null,
+					factor: d.formulaType === FORMULA_TYPE_ENUM.DIVIDE ? (d.divideValue ?? 1) : (d.multiplyValue ?? 1),
+				})));
+
 		this.dialogOpen.set(true);
 	}
 
@@ -307,7 +419,7 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 
 		// One call carrying the header and every line: the backend writes them in a single
 		// transaction, so a rejected line cannot leave a receipt behind.
-		this._savePlan(id).subscribe({
+		this._saveCustomer(id).subscribe({
 			next: () => {
 				this.saving.set(false);
 				this.dialogOpen.set(false);
@@ -353,6 +465,15 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 		this.contactRows.update(rows => rows.filter(r => r !== row));
 	}
 
+
+	addUnitRow(): void {
+		this.unitConversionRows.update(rows => [...rows, this._emptyUnitConversionRow()]);
+	}
+
+	removeUnitRow(row: UnitConversionPartnerDto): void {
+		this.unitConversionRows.update(rows => rows.filter(r => r !== row));
+	}
+
 	// ─── Internals ──────────────────────────────────────────────────────────────
 	private _emptyForm() {
 		return {
@@ -389,6 +510,26 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 			isPrimary: false,
 			isActive: true,
 			remark: null as string | null,
+		};
+	}
+
+	private _emptyUnitConversionRow(): UnitConversionPartnerDto {
+		return {
+			id: this._tempItemId--,
+			partnerType: CONVERSION_PARTNER_TYPE_ENUM.CUSTOMER,
+			partnerId: this.editingId() ?? 0,
+			productId: null,
+			fromUnitId: null,
+			toUnitId: null,
+			multiplyValue: 1,
+			divideValue: 1,
+			formulaType: FORMULA_TYPE_ENUM.MULTIPLY,
+			effectiveFrom: null,
+			effectiveTo: null,
+			isDefault: false,
+			isActive: true,
+			note: null,
+			factor: 1,
 		};
 	}
 
@@ -440,7 +581,7 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 
 	/** Reports the first bad line by its position — the operator reads the grid by row, not by id. */
 
-	private _savePlan(id: number | null): Observable<CustomerDto> {
+	private _saveCustomer(id: number | null): Observable<CustomerDto> {
 		const body: CustomerRequest = {
 			customerCode: this.form.customerCode,
 			customerName: this.form.customerName,
@@ -471,7 +612,27 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 				isPrimary: r.isPrimary,
 				isActive: r.isActive,
 				remark: r.remark ?? null,
-			}))
+			})),
+			unitConversionPartners: this.unitConversionRows().map((r) => ({
+				id: r.id > 0 ? r.id : 0,
+				partnerType: r.partnerType ?? CONVERSION_PARTNER_TYPE_ENUM.CUSTOMER,
+				partnerId: r.partnerId ?? (id ?? 0),
+				productId: r.productId ?? null,
+				fromUnitId: r.fromUnitId ?? null,
+				toUnitId: r.toUnitId ?? null,
+				multiplyValue: (r.formulaType ?? FORMULA_TYPE_ENUM.MULTIPLY) === FORMULA_TYPE_ENUM.MULTIPLY
+					? (r.factor ?? r.multiplyValue ?? 0)
+					: 0,
+				divideValue: (r.formulaType ?? FORMULA_TYPE_ENUM.MULTIPLY) === FORMULA_TYPE_ENUM.DIVIDE
+					? (r.factor ?? r.divideValue ?? 0)
+					: 0,
+				formulaType: r.formulaType ?? FORMULA_TYPE_ENUM.MULTIPLY,
+				effectiveFrom: r.effectiveFrom || null,
+				effectiveTo: r.effectiveTo || null,
+				isDefault: r.isDefault ?? false,
+				isActive: r.isActive ?? true,
+				note: r.note ?? null,
+			})),
 		};
 		return id ? this.customerApi.update(id, body) : this.customerApi.create(body);
 	}
