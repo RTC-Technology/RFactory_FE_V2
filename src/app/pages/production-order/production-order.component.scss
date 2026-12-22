@@ -116,7 +116,7 @@
   gap: 0.35rem;
 
   .form-label {
-    font-size: 0.8125rem;
+    font-size: 11px;
     font-weight: 600;
     color: var(--text-color, #334155);
 
@@ -149,14 +149,14 @@
 
   .order-prod {
     margin: 0.25rem 0 0.5rem;
-    font-size: 0.875rem;
+    font-size: 11px;
     color: var(--text-color, #1e293b);
   }
 
   .order-metrics {
     display: flex;
     justify-content: space-between;
-    font-size: 0.8125rem;
+    font-size: 11px;
     color: var(--text-secondary-color, #64748b);
   }
 }
@@ -193,7 +193,7 @@
   border-radius: 9999px;
   background: var(--surface-200, #e2e8f0);
   color: var(--text-color, #334155);
-  font-size: 0.7rem;
+  font-size: 11px;
   font-weight: 700;
   margin-left: 0.4rem;
 }
@@ -213,7 +213,7 @@
   border-radius: 8px;
   background: rgba(59, 130, 246, 0.08);
   border: 1px solid rgba(59, 130, 246, 0.2);
-  font-size: 0.8125rem;
+  font-size: 11px;
   line-height: 1.4;
   color: var(--text-color, #1e293b);
 
@@ -242,7 +242,7 @@
   .p-datatable-table {
     width: 100% !important;
     min-width: 100%;
-    font-size: 0.8125rem;
+    font-size: 11px;
   }
 }
 
@@ -253,7 +253,7 @@
   background: #f1f5f9;
   color: #334155;
   border: 1px solid #cbd5e1;
-  font-size: 0.75rem;
+  font-size: 11px;
 }
 
 .type-badge {
@@ -272,7 +272,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.7rem;
+  font-size: 11px;
   font-weight: 600;
   color: #0284c7;
   background: #e0f2fe;
@@ -282,7 +282,7 @@
 }
 
 .duration-hint {
-  font-size: 0.75rem;
+  font-size: 11px;
   color: #0284c7;
   font-weight: 600;
 }
@@ -291,7 +291,7 @@
   display: inline-block;
   padding: 4px 7px;
   border-radius: 6px;
-  font-size: 12.5px;
+  font-size: 11px;
   font-weight: 600;
   text-align: right;
   width: 100%;
@@ -318,7 +318,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: 11px;
 
   .row-top {
     display: flex;

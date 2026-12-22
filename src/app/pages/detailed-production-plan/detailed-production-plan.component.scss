@@ -16,7 +16,7 @@
   gap: 1rem;
 
   &__breadcrumb {
-    font-size: 0.8125rem;
+    font-size: 11px;
     color: var(--text-color-secondary, #64748b);
     display: flex;
     align-items: center;
@@ -49,7 +49,7 @@
 
   &__subtitle {
     margin: 0.25rem 0 0 0;
-    font-size: 0.875rem;
+    font-size: 11px;
     color: var(--text-color-secondary, #64748b);
   }
 
@@ -81,7 +81,7 @@
     gap: 0.375rem;
 
     label {
-      font-size: 0.8125rem;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-color-secondary, #475569);
     }
@@ -121,7 +121,7 @@
     color: #0369a1;
     padding: 0.2rem 0.5rem;
     border-radius: 0.375rem;
-    font-size: 0.8125rem;
+    font-size: 11px;
     font-weight: 600;
     border: 1px solid #bae6fd;
   }
@@ -133,7 +133,7 @@
     border-radius: 9999px;
     background: #f1f5f9;
     color: #475569;
-    font-size: 0.8125rem;
+    font-size: 11px;
     font-weight: 600;
 
     &.has-orders {
@@ -168,7 +168,7 @@
   }
 
   &__desc {
-    font-size: 0.875rem;
+    font-size: 11px;
     color: #64748b;
     margin: 0 0 1rem 0;
   }
@@ -211,14 +211,14 @@
       flex-direction: column;
 
       .step-name {
-        font-size: 0.75rem;
+        font-size: 11px;
         font-weight: 600;
         text-transform: uppercase;
         color: #94a3b8;
       }
 
       .step-desc {
-        font-size: 0.9375rem;
+        font-size: 11px;
         font-weight: 600;
         color: #334155;
       }
@@ -264,7 +264,7 @@
   color: #1e40af;
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
-  font-size: 0.875rem;
+  font-size: 11px;
   display: flex;
   align-items: center;
   margin-bottom: 1.25rem;
@@ -285,7 +285,7 @@
     gap: 0.375rem;
 
     .form-label {
-      font-size: 0.875rem;
+      font-size: 11px;
       color: #334155;
     }
   }
@@ -295,7 +295,7 @@
     align-items: center;
     gap: 0.5rem;
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: 11px;
     color: #1e293b;
   }
 }
@@ -308,7 +308,7 @@
   margin-bottom: 0.75rem;
 
   &__info {
-    font-size: 0.875rem;
+    font-size: 11px;
     font-weight: 600;
     color: #475569;
     display: flex;
@@ -325,7 +325,7 @@
   .custom-demand-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
+    font-size: 11px;
 
     th {
       background: #f1f5f9;
@@ -388,7 +388,7 @@
   align-items: center;
 
   .stat-badge {
-    font-size: 0.8125rem;
+    font-size: 11px;
     padding: 0.35rem 0.65rem;
     border-radius: 0.375rem;
     border: 1px solid transparent;
@@ -442,7 +442,7 @@
     border-collapse: separate;
     border-spacing: 0;
     width: 100%;
-    font-size: 0.8125rem;
+    font-size: 11px;
 
     th, td {
       border-right: 1px solid #e2e8f0;
@@ -501,12 +501,12 @@
       padding: 0.35rem 0.25rem;
 
       .date-header-label {
-        font-size: 0.8125rem;
+        font-size: 11px;
         font-weight: 700;
       }
 
       .date-header-sub {
-        font-size: 0.6875rem;
+        font-size: 11px;
         color: #64748b;
       }
 
@@ -550,7 +550,7 @@
         text-align: right;
         padding: 0.2rem 0.35rem;
         font-weight: 600;
-        font-size: 0.8125rem;
+        font-size: 11px;
         background: transparent;
         transition: all 0.15s ease;
 
@@ -580,7 +580,7 @@
       border-radius: 0.25rem;
       background: #ecfdf5;
       color: #047857;
-      font-size: 0.75rem;
+      font-size: 11px;
       font-weight: 700;
     }
   }
@@ -623,7 +623,7 @@
   .calendar-config-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
+    font-size: 11px;
 
     th, td {
       padding: 0.5rem 0.75rem;
@@ -664,7 +664,7 @@
 .validation-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: 11px;
 
   th, td {
     padding: 0.625rem 0.75rem;
@@ -684,7 +684,7 @@
   background: #f0f9ff;
   border: 1px solid #bae6fd;
   border-radius: 0.5rem;
-  font-size: 0.875rem;
+  font-size: 11px;
   color: #0369a1;
 }
 
@@ -716,7 +716,7 @@
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
-  font-size: 0.875rem;
+  font-size: 11px;
 }
 
 // ─── Detail Header Card ─────────────────────────────────────────────────────

@@ -155,7 +155,7 @@
     color: var(--text-secondary);
     border-radius: 7px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 500;
     text-align: left;
     white-space: nowrap;
@@ -173,7 +173,7 @@
 
     &--child {
       padding-left: 28px;
-      font-size: 12.5px;
+      font-size: 11px;
     }
 
     &--active {
@@ -283,7 +283,7 @@
     white-space: nowrap;
   }
 
-  &__user-name  { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+  &__user-name  { font-size: 11px; font-weight: 600; color: var(--text-primary); }
   &__user-role  { font-size: 10.5px; color: var(--text-muted); }
 }
 

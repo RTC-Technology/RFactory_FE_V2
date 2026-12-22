@@ -49,7 +49,7 @@
 	min-width: 240px;
 
 	i {
-		font-size: 13px;
+		font-size: 11px;
 		color: var(--gantt-text-muted, var(--text-muted, #9ca3af));
 		margin-right: 8px;
 	}
@@ -60,7 +60,7 @@
 		background: transparent;
 		outline: none;
 		color: var(--gantt-text-primary, var(--text-primary, #111827));
-		font-size: 13px;
+		font-size: 11px;
 
 		&::placeholder {
 			color: var(--gantt-text-muted, var(--text-muted, #9ca3af));
@@ -97,7 +97,7 @@
 	border: 1px solid var(--gantt-border, var(--border, rgba(0, 0, 0, 0.09)));
 	background: transparent;
 	color: var(--gantt-text-secondary, var(--text-secondary, #374151));
-	font-size: 12px;
+	font-size: 11px;
 	font-weight: 500;
 	padding: 5px 10px;
 	border-radius: 999px;
@@ -155,7 +155,7 @@
 	border-radius: 8px;
 	background: transparent;
 	color: var(--gantt-text-primary, var(--text-primary, #111827));
-	font-size: 12px;
+	font-size: 11px;
 	font-weight: 500;
 	cursor: pointer;
 	transition: all 0.15s ease;
@@ -184,7 +184,7 @@
 	border: none;
 	background: transparent;
 	color: var(--gantt-text-secondary, var(--text-secondary, #374151));
-	font-size: 12px;
+	font-size: 11px;
 	font-weight: 500;
 	padding: 4px 12px;
 	border-radius: 6px;
@@ -233,7 +233,7 @@
 	justify-content: space-between;
 	background: var(--gantt-bg-content, var(--bg-content, #f5f7fa));
 	border-right: 1px solid var(--gantt-border, var(--border, rgba(0, 0, 0, 0.09)));
-	font-size: 12px;
+	font-size: 11px;
 	font-weight: 600;
 	color: var(--gantt-text-secondary, var(--text-secondary, #374151));
 }
@@ -316,7 +316,7 @@
 
 	p {
 		margin: 0;
-		font-size: 13px;
+		font-size: 11px;
 	}
 }
 
@@ -418,7 +418,7 @@
 			min-width: 0;
 			height: 26px;
 			padding: 0 6px;
-			font-size: 12px;
+			font-size: 11px;
 			border-radius: 5px;
 			border: 1px solid var(--gantt-accent, var(--accent, #6366f1));
 			background: var(--gantt-input-bg, var(--input-bg, #ffffff));
@@ -430,7 +430,7 @@
 			width: 48px;
 			height: 26px;
 			padding: 0 4px;
-			font-size: 12px;
+			font-size: 11px;
 			border-radius: 5px;
 			border: 1px solid var(--gantt-border, var(--border, rgba(0, 0, 0, 0.15)));
 			background: var(--gantt-input-bg, var(--input-bg, #ffffff));
@@ -469,7 +469,7 @@
 	}
 
 	&__title {
-		font-size: 13px;
+		font-size: 11px;
 		color: var(--gantt-text-primary, var(--text-primary, #111827));
 		white-space: nowrap;
 		overflow: hidden;
@@ -494,7 +494,7 @@
 	}
 
 	&__progress {
-		font-size: 12px;
+		font-size: 11px;
 		font-weight: 600;
 		color: var(--gantt-text-secondary, var(--text-secondary, #374151));
 		min-width: 34px;
@@ -791,7 +791,7 @@
 	margin-top: auto;
 	border-top: 1px solid var(--gantt-border, var(--border, rgba(0, 0, 0, 0.09)));
 	background: var(--gantt-bg-content, var(--bg-content, #f5f7fa));
-	font-size: 12px;
+	font-size: 11px;
 	color: var(--gantt-text-secondary, var(--text-secondary, #374151));
 
 	&__item {

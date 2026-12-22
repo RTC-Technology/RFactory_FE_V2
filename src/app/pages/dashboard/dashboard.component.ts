@@ -63,7 +63,7 @@ import { I18nService } from '../../core/services/i18n.service';
     .page { animation: fadeUp 0.3s ease; }
     .page__header { margin-bottom: 24px; }
     .page__title { font-size: 22px; font-weight: 700; color: var(--text-primary); margin: 0 0 4px; }
-    .page__sub { color: var(--text-muted); margin: 0; font-size: 13px; }
+    .page__sub { color: var(--text-muted); margin: 0; font-size: 11px; }
 
     .stats-grid {
       display: grid;
@@ -85,7 +85,7 @@ import { I18nService } from '../../core/services/i18n.service';
     .stat-card__icon { width: 40px; height: 40px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 15%, transparent); display:flex; align-items:center; justify-content:center; color:var(--accent); ::ng-deep svg{width:20px;height:20px;} }
     .stat-card__body { flex:1; }
     .stat-card__value { font-size: 22px; font-weight: 700; color: var(--text-primary); }
-    .stat-card__label { font-size: 12px; color: var(--text-muted); }
+    .stat-card__label { font-size: 11px; color: var(--text-muted); }
     .stat-card__trend { font-size: 11px; color: var(--text-muted); }
     .trend--up { color: #34d399 !important; }
 
@@ -97,7 +97,7 @@ import { I18nService } from '../../core/services/i18n.service';
     .activity-list { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:12px; }
     .activity-item { display:flex; align-items:flex-start; gap:10px; }
     .activity-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:4px; }
-    .activity-text { font-size:13px; color:var(--text-primary); }
+    .activity-text { font-size:11px; color:var(--text-primary); }
     .activity-time { font-size:11px; color:var(--text-muted); margin-top:2px; }
 
     .bar-chart { display:flex; align-items:flex-end; gap:8px; height:120px; padding-top:8px; }

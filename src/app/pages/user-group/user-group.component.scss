@@ -11,7 +11,7 @@
 
 .mono {
   font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-secondary);
 }
 
@@ -46,7 +46,7 @@
   background: var(--input-bg);
   color: var(--text-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: 11px;
   outline: none;
   &:focus { border-color: var(--accent); }
   &::placeholder { color: var(--text-muted); }
@@ -58,7 +58,7 @@
   background: transparent;
   color: var(--accent);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 11px;
   cursor: pointer;
   &:hover { text-decoration: underline; }
 }
@@ -79,7 +79,7 @@
   gap: 10px;
   padding: 7px 12px;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
-  font-size: 13px;
+  font-size: 11px;
   color: var(--text-primary);
   cursor: pointer;
 

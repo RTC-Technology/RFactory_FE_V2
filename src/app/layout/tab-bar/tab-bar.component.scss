@@ -127,7 +127,7 @@
 
   &__title {
     flex: 1;
-    font-size: 12.5px;
+    font-size: 11px;
     color: var(--text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -170,7 +170,7 @@
   border-right: 1px solid var(--border);
   background: var(--tab-bg);
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   white-space: nowrap;
   transition: background .15s, color .15s;

@@ -28,7 +28,7 @@
 
 .factor {
 	font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
-	font-size: 12px;
+	font-size: 11px;
 	color: var(--text-secondary);
 }
 
@@ -62,7 +62,7 @@
 	background: color-mix(in srgb, var(--accent) 10%, transparent);
 	border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 	font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
-	font-size: 12.5px;
+	font-size: 11px;
 	color: var(--text-primary);
 }
 
@@ -70,5 +70,5 @@ textarea {
 	width: 100%;
 	resize: vertical;
 	font: inherit;
-	font-size: 13px;
+	font-size: 11px;
 }
