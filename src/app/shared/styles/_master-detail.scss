@@ -232,6 +232,14 @@
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
+
+	textarea {
+		width: 100%;
+		max-width: 100%;
+		min-width: 0;
+		box-sizing: border-box;
+		resize: both;
+	}
 }
 
 .field label {
@@ -476,6 +484,42 @@
 	>.field {
 		flex: 1;
 		min-width: 0;
+	}
+
+	// Opt-in 24-column grid (nz-zorro style) via `.field-row--24`
+	&.field-row--24 {
+		display: grid;
+		grid-template-columns: repeat(24, minmax(0, 1fr));
+		gap: 12px;
+
+		>.field {
+			flex: initial;
+			grid-column: span 24;
+			min-width: 0;
+		}
+
+		@for $i from 1 through 24 {
+			>.col-#{$i} {
+				grid-column: span $i;
+			}
+		}
+
+		$grid-breakpoints: (
+			sm: 576px,
+			md: 768px,
+			lg: 992px,
+			xl: 1200px,
+		);
+
+		@each $bp, $min-width in $grid-breakpoints {
+			@media (min-width: $min-width) {
+				@for $i from 1 through 24 {
+					>.col-#{$bp}-#{$i} {
+						grid-column: span $i;
+					}
+				}
+			}
+		}
 	}
 }
 

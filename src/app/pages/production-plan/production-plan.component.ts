@@ -537,7 +537,7 @@ export class ProductionPlanComponent extends PermissionAwarePage implements OnIn
 		this.form = {
 			...this._emptyForm(),
 			planNo: this._nextPlantNo(),
-			planType: this._productionRequestDto().length > 0 ? PRODUCTION_PLAN_TYPE_ENUM.MTO : 0,
+			planType: this._productionRequestDto()?.length ? PRODUCTION_PLAN_TYPE_ENUM.MTO : 0,
 		};
 
 		if (this._productionRequestDto() && this._productionRequestDto().length > 0) {

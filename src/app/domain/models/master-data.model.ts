@@ -1,5 +1,7 @@
 /** Mirrors the backend DTOs in RFactory.Application.Modules.MasterData.DTOs. */
 
+import { UnitConversionPartnerDto } from "./product.model";
+
 export interface FactoryDto {
 	id: number;
 	factoryCode: string;
@@ -79,10 +81,13 @@ export interface CustomerContactDto {
 export type FactoryRequest = Omit<FactoryDto, 'id'>;
 export type AreaRequest = Omit<AreaDto, 'id'>;
 export type LineRequest = Omit<LineDto, 'id'>;
-export type SupplierRequest = Omit<SupplierDto, 'id'>;
+export type SupplierRequest = Omit<SupplierDto, 'id'> & {
+	unitConversionPartners?: UnitConversionPartnerDto[];
+};
 
 export type CustomerRequest = Omit<CustomerDto, 'id'> & {
 	customerContacts?: CustomerContactDto[];
+	unitConversionPartners?: UnitConversionPartnerDto[];
 };
 export type CustomerContactRequest = Omit<CustomerContactDto, 'id'>;
 

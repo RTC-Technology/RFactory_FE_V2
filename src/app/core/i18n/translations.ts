@@ -1298,6 +1298,23 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'customerContact.err.contactNameRequired': { vi: 'Dòng {line}: tên liên hệ không được để trống.', en: 'Line {line}: contact name is required.' },
 	'customerContact.err.phoneRequired': { vi: 'Dòng {line}: điện thoại không được để trống.', en: 'Line {line}: phone is required.' },
 
+	// ─── Unit Conversion Partners ─────────────────────────────────────────────
+	'unitConversionPartners.title': { vi: 'Quy đổi đơn vị', en: 'Unit Conversions' },
+	'unitConversionPartners.scopeOf': { vi: 'của {name}', en: 'of {name}' },
+	'unitConversionPartners.product': { vi: 'Sản phẩm', en: 'Product' },
+	'unitConversionPartners.fromUnit': { vi: 'Từ đơn vị', en: 'From unit' },
+	'unitConversionPartners.toUnit': { vi: 'Sang đơn vị', en: 'To unit' },
+	'unitConversionPartners.factor': { vi: 'Hệ số', en: 'Factor' },
+	'unitConversionPartners.formula': { vi: 'Kiểu công thức', en: 'Formula' },
+	'unitConversionPartners.effectiveFrom': { vi: 'Hiệu lực từ', en: 'Effective From' },
+	'unitConversionPartners.effectiveTo': { vi: 'Hiệu lực đến', en: 'Effective To' },
+	'unitConversionPartners.isDefault': { vi: 'Mặc định', en: 'Is Default' },
+	'unitConversionPartners.default': { vi: 'Mặc định', en: 'Default' },
+	'unitConversionPartners.isActive': { vi: 'Trạng thái', en: 'Status' },
+	'unitConversionPartners.note': { vi: 'Ghi chú', en: 'Note' },
+	'unitConversionPartners.empty': { vi: 'Chưa có quy đổi đơn vị nào cho khách hàng này.', en: 'No unit conversions for this customer yet.' },
+	'unitConversionPartners.emptyHint': { vi: 'Chọn khách hàng để xem quy đổi đơn vị.', en: 'Select a customer to view unit conversions.' },
+
 	// goods-issue
 	'goodsIssue.title': { vi: 'Phiếu xuất', en: 'Goods Issue' },
 	'goodsIssue.tab.general': { vi: 'Thông tin chung', en: 'General Info' },
