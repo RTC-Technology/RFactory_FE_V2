@@ -198,22 +198,22 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedItem()?.id === row.id"
                                         (click)="selectItem(row)" (dblclick)="openEdit()">
-                                        <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
-                                        <td class="col-productName">{{ row.productName || '—' }}</td>
-                                        <td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
-                                        <td class="col-warehouse">{{ warehouseLabel(row.warehouseId) || '—' }}</td>
-                                        <td class="col-orderedQuantity text-right">{{ row.orderedQuantity != null ? (row.orderedQuantity|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-deliveredQuantity text-right">{{ row.deliveredQuantity != null ? (row.deliveredQuantity|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-cancelledQuantity text-right">{{ row.cancelledQuantity != null ? (row.cancelledQuantity|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-unitPrice text-right">{{ row.unitPrice != null ? (row.unitPrice|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-amount text-right">{{ row.amount != null ? (row.amount|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-discountPercent text-right">{{ row.discountPercent != null ? (row.discountPercent|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-discountAmount text-right">{{ row.discountAmount != null ? (row.discountAmount|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-taxPercent text-right">{{ row.taxPercent != null ? (row.taxPercent|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-taxAmount text-right">{{ row.taxAmount != null ? (row.taxAmount|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-totalAmount text-right">{{ row.totalAmount != null ? (row.totalAmount|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-expectedDeliveryDate">{{ (row.expectedDeliveryDate|date) || '—' }}</td>
-                                        <td class="col-description">{{ row.description || '—' }}</td>
+                                        <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
+                                        <td class="col-productName"><span class="cell-clamp">{{ row.productName || '—' }}</span></td>
+                                        <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                        <td class="col-warehouse"><span class="cell-clamp">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
+                                        <td class="col-orderedQuantity text-right"><span class="cell-clamp">{{ row.orderedQuantity != null ? (row.orderedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-deliveredQuantity text-right"><span class="cell-clamp">{{ row.deliveredQuantity != null ? (row.deliveredQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-cancelledQuantity text-right"><span class="cell-clamp">{{ row.cancelledQuantity != null ? (row.cancelledQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-unitPrice text-right"><span class="cell-clamp">{{ row.unitPrice != null ? (row.unitPrice|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-amount text-right"><span class="cell-clamp">{{ row.amount != null ? (row.amount|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-discountPercent text-right"><span class="cell-clamp">{{ row.discountPercent != null ? (row.discountPercent|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-discountAmount text-right"><span class="cell-clamp">{{ row.discountAmount != null ? (row.discountAmount|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-taxPercent text-right"><span class="cell-clamp">{{ row.taxPercent != null ? (row.taxPercent|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-taxAmount text-right"><span class="cell-clamp">{{ row.taxAmount != null ? (row.taxAmount|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-totalAmount text-right"><span class="cell-clamp">{{ row.totalAmount != null ? (row.totalAmount|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-expectedDeliveryDate"><span class="cell-clamp">{{ (row.expectedDeliveryDate|date) || '—' }}</span></td>
+                                        <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -263,14 +263,14 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedSchedule()?.id === row.id"
                                         (click)="selectSchedule(row)" (dblclick)="openEdit()">
-                                        <td class="col-code">{{ row.scheduleNo || '—' }}</td>
-                                        <td class="col-scheduleName">{{ row.scheduleName || '—' }}</td>
-                                        <td class="col-paymentPercent text-right">{{ row.paymentPercent != null ? (row.paymentPercent|number:'1.0-2') : '—' }}</td>
-                                        <td class="col-paymentAmount text-right">{{ row.paymentAmount != null ? (row.paymentAmount|number:'1.0-2') : '—' }}</td>
-                                        <td class="col-dueDate text-right">{{ row.dueDate != null ? (row.dueDate|date) : '—' }}</td>
-                                        <td class="col-paidAmount text-right">{{ row.paidAmount != null ? (row.paidAmount|number:'1.0-2') : '—' }}</td>
-                                        <td class="col-status">{{ scheduleStatusLabel(row.status) || '—' }}</td>
-                                        <td class="col-description">{{ row.description || '—' }}</td>
+                                        <td class="col-code"><span class="cell-clamp">{{ row.scheduleNo || '—' }}</span></td>
+                                        <td class="col-scheduleName"><span class="cell-clamp">{{ row.scheduleName || '—' }}</span></td>
+                                        <td class="col-paymentPercent text-right"><span class="cell-clamp">{{ row.paymentPercent != null ? (row.paymentPercent|number:'1.0-2') : '—' }}</span></td>
+                                        <td class="col-paymentAmount text-right"><span class="cell-clamp">{{ row.paymentAmount != null ? (row.paymentAmount|number:'1.0-2') : '—' }}</span></td>
+                                        <td class="col-dueDate text-right"><span class="cell-clamp">{{ row.dueDate != null ? (row.dueDate|date) : '—' }}</span></td>
+                                        <td class="col-paidAmount text-right"><span class="cell-clamp">{{ row.paidAmount != null ? (row.paidAmount|number:'1.0-2') : '—' }}</span></td>
+                                        <td class="col-status"><span class="cell-clamp">{{ scheduleStatusLabel(row.status) || '—' }}</span></td>
+                                        <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>

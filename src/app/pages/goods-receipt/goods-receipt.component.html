@@ -99,8 +99,7 @@
 								<th class="col-receiptNo">{{ i18n.t('goodsReceipt.receiptNo') }}</th>
 								<th class="col-warehouse">{{ i18n.t('goodsReceipt.warehouseId') }}</th>
 								<th class="col-supplier">{{ i18n.t('goodsReceipt.supplierId') }}</th>
-								<th class="col-reference">{{ i18n.t('goodsReceipt.referenceType') }}</th>
-								<th class="col-referenceId">{{ i18n.t('goodsReceipt.referenceId') }}</th>
+
 								<th class="col-receiptDate">{{ i18n.t('goodsReceipt.receiptDate') }}</th>
 								<th class="col-status">{{ i18n.t('goodsReceipt.status') }}</th>
 								<th class="col-remark">{{ i18n.t('goodsReceipt.remark') }}</th>
@@ -109,24 +108,34 @@
 								<th class="col-postedBy">{{ i18n.t('goodsReceipt.postedBy') }}</th>
 								<th class="col-postedDate">{{ i18n.t('goodsReceipt.postedDate') }}</th>
 								<th class="col-receiptType">{{ i18n.t('goodsReceipt.receiptType') }}</th>
+								<th class="col-reference">{{ i18n.t('goodsReceipt.referenceType') }}</th>
+								<th class="col-referenceId">{{ i18n.t('goodsReceipt.referenceId') }}</th>
 							</tr>
 						</ng-template>
 						<ng-template #body let-row>
 							<tr class="row" [class.row--selected]="selectedReceipt()?.id === row.id"
 								(click)="selectReceipt(row)" (dblclick)="openEdit()">
-								<td class="col-receiptNo">{{ row.receiptNo }}</td>
-								<td class="col-warehouse">{{ warehouseLabel(row.warehouseId) || '—' }}</td>
-								<td class="col-supplier">{{ supplierLabel(row.supplierId) || '—' }}</td>
-								<td class="col-reference">{{ row.referenceType || '—' }}</td>
-								<td class="col-referenceId">{{ row.referenceId || '—' }}</td>
-								<td class="col-receiptDate">{{ row.receiptDate ? (row.receiptDate | date ):'—'}}</td>
-								<td class="col-status">{{ statusLabel(row.status) || '—' }}</td>
-								<td class="col-remark">{{ row.remark || '—' }}</td>
-								<td class="col-approvedBy">{{ userLabel(row.approvedBy) || '—' }}</td>
-								<td class="col-approvedDate">{{ row.approvedDate ? (row.approvedDate | date) : '—' }} </td>
-								<td class="col-postedBy">{{ userLabel(row.postedBy) || '—' }}</td>
-								<td class="col-postedDate">{{ row.postedDate ? (row.postedDate | date) : '—' }}</td>
-								<td class="col-receiptType">{{ typeLabel(row.receiptType) || '—' }}</td>
+								<td class="col-receiptNo"><span class="cell-clamp">{{ row.receiptNo }}</span></td>
+								<td class="col-warehouse">
+									<span class="cell-clamp" [title]="warehouseLabel(row.warehouseId) || ''">{{ warehouseLabel(row.warehouseId) || '—' }}</span>
+								</td>
+								<td class="col-supplier">
+
+									<span class="cell-clamp" [title]="supplierLabel(row.supplierId) || ''">{{ supplierLabel(row.supplierId) || '—' }}</span>
+								</td>
+
+								<td class="col-receiptDate"><span class="cell-clamp">{{ i18n.formatDate(row.receiptDate)}}</span></td>
+								<td class="col-status"><span class="cell-clamp">{{ statusLabel(row.status) || '—' }}</span></td>
+								<td class="col-remark">
+									<span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span>
+								</td>
+								<td class="col-approvedBy"><span class="cell-clamp">{{ userLabel(row.approvedBy) || '—' }}</span></td>
+								<td class="col-approvedDate"><span class="cell-clamp">{{ i18n.formatDate(row.approvedDate,true) }}</span> </td>
+								<td class="col-postedBy"><span class="cell-clamp">{{ userLabel(row.postedBy) || '—' }}</span></td>
+								<td class="col-postedDate"><span class="cell-clamp">{{ i18n.formatDate(row.postedDate,true) }}</span></td>
+								<td class="col-receiptType"><span class="cell-clamp">{{ typeLabel(row.receiptType) || '—' }}</span></td>
+								<td class="col-reference"><span class="cell-clamp">{{ row.referenceType || '—' }}</span></td>
+								<td class="col-referenceId"><span class="cell-clamp">{{ row.referenceId || '—' }}</span></td>
 							</tr>
 						</ng-template>
 						<ng-template #emptymessage>
@@ -179,35 +188,35 @@
 						<ng-template #body let-row>
 							<tr class="row" [class.row--selected]="selectedDetail()?.id === row.id"
 								(click)="selectDetail(row)" (dblclick)="openEdit()">
-								<td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
+								<td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
 
-								<td class="col-unit">{{ unitLabel(row.defaultUnitId) || '—' }}</td>
+								<td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.defaultUnitId) || '—' }}</span></td>
 								<td class="col-quantity">
-									{{ row.defaultQuantity != null ? (row.defaultQuantity | number:'1.0-2') : '—' }}
+									<span class="cell-clamp">{{ row.defaultQuantity != null ? (row.defaultQuantity | number:'1.0-2') : '—' }}</span>
 								</td>
 
-								<td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
+								<td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
 								<td class="col-quantity">
-									{{ row.quantity != null ? (row.quantity | number:'1.0-2') : '—' }}
+									<span class="cell-clamp">{{ row.quantity != null ? (row.quantity | number:'1.0-2') : '—' }}</span>
 								</td>
 
-								<td class="col-location">{{ locationLabel(row.locationId) || '—' }}</td>
-								<td class="col-lotNo">{{ row.lotNo || '—' }}</td>
-								<td class="col-serialNo">{{ row.serialNo || '—' }}</td>
+								<td class="col-location"><span class="cell-clamp">{{ locationLabel(row.locationId) || '—' }}</span></td>
+								<td class="col-lotNo"><span class="cell-clamp">{{ row.lotNo || '—' }}</span></td>
+								<td class="col-serialNo"><span class="cell-clamp">{{ row.serialNo || '—' }}</span></td>
 
 
 								<!-- "Số lượng nhận" chỉ là bản sao của "Số lượng", nên cột này hiển thị đúng con
 									 số đã vào kho, kể cả với phiếu cũ lưu lệch. -->
 
 								<td class="col-receivedQty">
-									{{ row.quantity != null ? (row.quantity | number:'1.0-2') : '—' }}
+									<span class="cell-clamp">{{ row.quantity != null ? (row.quantity | number:'1.0-2') : '—' }}</span>
 								</td>
-								<!-- <td class="col-unitPrice">{{ row.unitPrice ?? '—' }}</td> -->
+								<!-- <td class="col-unitPrice"><span class="cell-clamp">{{ row.unitPrice ?? '—' }}</span></td> -->
 								<td class="col-unitPrice">
-									{{ row.quantity != null ? (row.unitPrice | number:'1.0-2') : '—' }}
+									<span class="cell-clamp">{{ row.quantity != null ? (row.unitPrice | number:'1.0-2') : '—' }}</span>
 								</td>
-								<td class="col-expireDate">{{ row.expireDate ? (row.expireDate | date:'MMM d, y, HH:mm') : '—'}}</td>
-								<td class="col-remark">{{ row.remark || '—' }}</td>
+								<td class="col-expireDate"><span class="cell-clamp">{{ row.expireDate ? (row.expireDate | date:'MMM d, y, HH:mm') : '—'}}</span></td>
+								<td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
 							</tr>
 						</ng-template>
 						<ng-template #emptymessage>

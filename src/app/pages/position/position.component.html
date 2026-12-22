@@ -56,9 +56,9 @@
         <ng-template #body let-row>
           <tr class="row" [class.row--selected]="selected()?.id === row.id"
               (click)="select(row)" (dblclick)="openEdit()">
-            <td class="col-code">{{ row.positionCode }}</td>
-            <td>{{ row.positionName }}</td>
-            <td class="col-dept">{{ row.department ?? '—' }}</td>
+            <td class="col-code"><span class="cell-clamp">{{ row.positionCode }}</span></td>
+            <td><span class="cell-clamp">{{ row.positionName }}</span></td>
+            <td class="col-dept"><span class="cell-clamp">{{ row.department ?? '—' }}</span></td>
             <td class="col-active">
               @if (row.isActive != null) {
                 <p-tag [severity]="row.isActive ? 'success' : 'danger'"

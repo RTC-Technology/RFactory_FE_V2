@@ -6,6 +6,11 @@ export const DATE_FORMATS: Record<Lang, string> = {
 	en: 'dd MMM yyyy',
 };
 
+export const TIME_FORMATS: Record<Lang, string> = {
+	vi: 'HH:mm',
+	en: 'hh:mm a',
+};
+
 export const DATETIME_FORMATS: Record<Lang, string> = {
 	vi: 'dd/MM/yyyy HH:mm',
 	en: 'dd MMM yyyy hh:mm a',
@@ -13,7 +18,9 @@ export const DATETIME_FORMATS: Record<Lang, string> = {
 
 /**
  * Formats a date value using the active language's display format (`dd/MM/yyyy` for `vi`,
- * `yyyy-MM-dd` for `en`), returning `fallback` when the value is empty or invalid.
+ * `dd MMM yyyy` for `en`), returning `fallback` when the value is empty or invalid.
+ * When `includeTime` is true, joins date and time with `\n` so containers with
+ * `white-space: pre-line` (e.g. `.cell-clamp`) place the time on a second line.
  */
 export function formatLocalizedDate(
 	value: string | number | Date | null | undefined,
@@ -22,9 +29,11 @@ export function formatLocalizedDate(
 	fallback = '—',
 ): string {
 	if (value == null || value === '') return fallback;
-	const format = includeTime ? DATETIME_FORMATS[lang] : DATE_FORMATS[lang];
 	try {
-		return formatDate(value, format, 'en-US');
+		const datePart = formatDate(value, DATE_FORMATS[lang], 'en-US');
+		if (!includeTime) return datePart;
+		const timePart = formatDate(value, TIME_FORMATS[lang], 'en-US');
+		return `${datePart}\n${timePart}`;
 	} catch {
 		return fallback;
 	}

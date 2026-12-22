@@ -83,14 +83,14 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedSpec()?.id === row.id"
                                         (click)="selectSpec(row)" (dblclick)="openEdit()">
-                                        <td class="col-code">{{ row.specificationCode || '—' }}</td>
-                                        <td class="col-name">{{ row.specificationName || '—' }}</td>
-                                        <td class="col-version">{{ row.version || '—' }}</td>
-                                        <td class="col-inspectionType">{{ typeLabel(row.inspectionType) || '—' }}</td>
-                                        <td class="col-status">{{ statusLabel(row.status) || '—' }}</td>
-                                        <td class="col-effectiveFrom">{{ (row.effectiveFrom|date) || '—' }}</td>
-                                        <td class="col-effectiveTo">{{ (row.effectiveTo|date) || '—' }}</td>
-                                        <td class="col-remark">{{ row.remark || '—' }}</td>
+                                        <td class="col-code"><span class="cell-clamp">{{ row.specificationCode || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp">{{ row.specificationName || '—' }}</span></td>
+                                        <td class="col-version"><span class="cell-clamp">{{ row.version || '—' }}</span></td>
+                                        <td class="col-inspectionType"><span class="cell-clamp">{{ typeLabel(row.inspectionType) || '—' }}</span></td>
+                                        <td class="col-status"><span class="cell-clamp">{{ statusLabel(row.status) || '—' }}</span></td>
+                                        <td class="col-effectiveFrom"><span class="cell-clamp">{{ (row.effectiveFrom|date) || '—' }}</span></td>
+                                        <td class="col-effectiveTo"><span class="cell-clamp">{{ (row.effectiveTo|date) || '—' }}</span></td>
+                                        <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -134,7 +134,7 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedSpecProduct()?.id === row.id"
                                         (click)="selectSpecProduct(row)" (dblclick)="openEdit()">
-                                        <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
+                                        <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -188,13 +188,13 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedSpecItem()?.id === row.id"
                                 (click)="selectSpecItem(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.sequenceNo || '—' }}</td>
-                                <td class="col-code">{{ row.parameterCode || '—' }}</td>
-                                <td class="col-parameterName">{{ row.parameterName || '—' }}</td>
-                                <td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
-                                <td class="col-minValue text-right">{{ row.minValue != null ? (row.minValue|number:'1.0-2') : '—' }}</td>
-                                <td class="col-targetValue text-right">{{ row.targetValue || '—' }}</td>
-                                <td class="col-maxValue text-right">{{ row.maxValue != null ? (row.maxValue|number:'1.0-2') : '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp">{{ row.sequenceNo || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp">{{ row.parameterCode || '—' }}</span></td>
+                                <td class="col-parameterName"><span class="cell-clamp">{{ row.parameterName || '—' }}</span></td>
+                                <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                <td class="col-minValue text-right"><span class="cell-clamp">{{ row.minValue != null ? (row.minValue|number:'1.0-2') : '—' }}</span></td>
+                                <td class="col-targetValue text-right"><span class="cell-clamp">{{ row.targetValue || '—' }}</span></td>
+                                <td class="col-maxValue text-right"><span class="cell-clamp">{{ row.maxValue != null ? (row.maxValue|number:'1.0-2') : '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.isRequired) {
                                     <p-tag severity="success" [value]="i18n.t('qualitySpecificationItem.required')" [rounded]="true" />
@@ -202,7 +202,7 @@
                                     <span class="muted">{{ i18n.t('qualitySpecificationItem.unRequired') }}</span>
                                     }
                                 </td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>

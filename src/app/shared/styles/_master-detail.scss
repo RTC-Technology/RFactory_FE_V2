@@ -409,6 +409,18 @@
 		}
 	}
 
+	.grid:not(.grid--edit) {
+		.p-datatable-tbody>tr>td .cell-clamp,
+		.p-treetable-tbody>tr>td .cell-clamp {
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+			white-space: pre-line;
+			word-break: break-word;
+		}
+	}
+
 
 	.p-select-label {
 		font-size: 11px !important;
@@ -511,16 +523,16 @@
 			xl: 1200px,
 		);
 
-		@each $bp, $min-width in $grid-breakpoints {
-			@media (min-width: $min-width) {
-				@for $i from 1 through 24 {
-					>.col-#{$bp}-#{$i} {
-						grid-column: span $i;
-					}
+	@each $bp, $min-width in $grid-breakpoints {
+		@media (min-width: $min-width) {
+			@for $i from 1 through 24 {
+				>.col-#{$bp}-#{$i} {
+					grid-column: span $i;
 				}
 			}
 		}
 	}
+}
 }
 
 .field--inline {

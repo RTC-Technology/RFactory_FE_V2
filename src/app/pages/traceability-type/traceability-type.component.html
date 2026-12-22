@@ -76,8 +76,8 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedType()?.id === row.id"
                                 (click)="selectType(row)" (dblclick)="openEdit()">
-                                <td class="col-traceCode">{{ row.traceCode || '—' }}</td>
-                                <td class="col-traceName">{{ row.traceName || '—' }}</td>
+                                <td class="col-traceCode"><span class="cell-clamp">{{ row.traceCode || '—' }}</span></td>
+                                <td class="col-traceName"><span class="cell-clamp">{{ row.traceName || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.isActive) {
                                     <p-tag severity="success" [value]="i18n.t('traceabilityType.active')" [rounded]="true" />
@@ -85,7 +85,7 @@
                                     <p-tag severity="secondary" [value]="i18n.t('traceabilityType.inactive')" [rounded]="true" />
                                     }
                                 </td>
-                                <td class="col-description">{{ row.description || '—' }}</td>
+                                <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>

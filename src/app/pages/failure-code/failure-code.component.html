@@ -77,10 +77,10 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedGroup()?.id === row.id"
                                 (click)="selectGroup(row)" (dblclick)="openEdit('failureGroup')">
-                                <td class="col-code">{{ row.sortOrder || '—' }}</td>
-                                <td class="col-code">{{ row.groupCode || '—' }}</td>
-                                <td class="col-name">{{ row.groupName || '—' }}</td>
-                                <td class="col-shortname">{{ row.shortName || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp">{{ row.sortOrder || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp">{{ row.groupCode || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp">{{ row.groupName || '—' }}</span></td>
+                                <td class="col-shortname"><span class="cell-clamp">{{ row.shortName || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.isActive) {
                                     <p-tag severity="success" [value]="i18n.t('failureGroup.active')" [rounded]="true" />
@@ -88,7 +88,7 @@
                                     <span class="muted">{{ i18n.t('failureGroup.inactive') }}</span>
                                     }
                                 </td>
-                                <td class="col-description">{{ row.description || '—' }}</td>
+                                <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -138,9 +138,9 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedCode()?.id === row.id"
                                 (click)="selectCode(row)" (dblclick)="openEdit('failureCode')">
-                                <td class="col-code">{{ row.code || '—' }}</td>
-                                <td class="col-name">{{ row.name || '—' }}</td>
-                                <td class="col-shortname">{{ row.shortName || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp">{{ row.code || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp">{{ row.name || '—' }}</span></td>
+                                <td class="col-shortname"><span class="cell-clamp">{{ row.shortName || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (severityOf(row.severity); as s) {
                                     <p-tag [severity]="s.severity" [value]="i18n.t(s.labelKey)" [rounded]="true" />
@@ -155,7 +155,7 @@
                                     <p-tag severity="secondary" [value]="i18n.t('failureCode.inactive')" [rounded]="true" />
                                     }
                                 </td>
-                                <td class="col-description">{{ row.description || '—' }}</td>
+                                <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>

@@ -74,7 +74,7 @@
 						<ng-template #body let-row>
 							<tr class="row" [class.row--selected]="selectedCategory()?.id === row.id"
 								(click)="selectCategory(row)" (dblclick)="openEdit('category')">
-								<td class="col-code">{{ row.unitCategoryCode }}</td>
+								<td class="col-code"><span class="cell-clamp">{{ row.unitCategoryCode }}</span></td>
 								<td>
 									{{ row.unitCategoryName }}
 									@if (row.description) {
@@ -147,9 +147,9 @@
 											<p-tag severity="info" [value]="i18n.t('unit.baseUnitTag')" [rounded]="true" />
 											}
 										</td>
-										<td>{{ row.unitName }}</td>
-										<td class="col-sym">{{ row.symbol || '—' }}</td>
-										<td class="col-dec">{{ row.decimalPlaces ?? '—' }}</td>
+										<td><span class="cell-clamp">{{ row.unitName }}</span></td>
+										<td class="col-sym"><span class="cell-clamp">{{ row.symbol || '—' }}</span></td>
+										<td class="col-dec"><span class="cell-clamp">{{ row.decimalPlaces ?? '—' }}</span></td>
 										<td class="col-state">
 											@if (row.isActive) {
 											<p-tag severity="success" [value]="i18n.t('unit.active')" [rounded]="true" />
@@ -201,15 +201,14 @@
 								<ng-template #body let-row>
 									<tr class="row" [class.row--selected]="selectedConversion()?.id === row.id"
 										(click)="selectConversion(row)" (dblclick)="openEdit('unit')">
-										<td class="col-unitref">{{ unitLabel(row.toUnitId) || '—' }}</td>
-										<!-- <td class="col-num">{{ row.multiplyValue ?? '—' }}</td>
-										<td class="col-num">{{ row.divideValue ?? '—' }}</td> -->
+										<td class="col-unitref"><span class="cell-clamp">{{ unitLabel(row.toUnitId) || '—' }}</span></td>
+										<!-- <td class="col-num"><span class="cell-clamp">{{ row.multiplyValue ?? '—' }}</span></td>
+										<td class="col-num"><span class="cell-clamp">{{ row.divideValue ?? '—' }}</span></td> -->
 										<td class="col-factor text-right">
-											{{row.multiplyValue > 0 ? (row.multiplyValue | number:'1.0-2') : ''}}
-											{{row.divideValue > 0 ? (row.divideValue | number:'1.0-2') : ''}}
+											<span class="cell-clamp">{{row.multiplyValue > 0 ? (row.multiplyValue | number:'1.0-2') : ''}} {{row.divideValue > 0 ? (row.divideValue | number:'1.0-2') : ''}}</span>
 										</td>
 										<td>
-											{{ (row.formulaType == 1 ? i18n.t('unit.multiply') : i18n.t('unit.divide')) || '—' }}
+											<span class="cell-clamp">{{ (row.formulaType == 1 ? i18n.t('unit.multiply') : i18n.t('unit.divide')) || '—' }}</span>
 										</td>
 										<td class="col-state">
 											@if (row.isActive) {

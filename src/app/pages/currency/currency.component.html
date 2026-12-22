@@ -77,15 +77,15 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedCurrency()?.id === row.id"
                                 (click)="selectCurrency(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.sortOrder || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp">{{ row.sortOrder || '—' }}</span></td>
                                 <td class="col-code">
                                     <p-tag [severity]="row.isBaseCurrency ? 'warn':'secondary'"
                                            [value]="row.currencyCode || '—' "
                                            [rounded]="true" [title]="row.isBaseCurrency ? i18n.t('currency.isBaseCurrency') : i18n.t('currency.isNotBaseCurrency') " />
                                 </td>
-                                <td class="col-currencyName">{{ row.currencyName || '—' }}</td>
-                                <td class="col-currencySymbol">{{ row.currencySymbol || '—' }}</td>
-                                <td class="col-decimalPlaces">{{ row.decimalPlaces || 0 }}</td>
+                                <td class="col-currencyName"><span class="cell-clamp">{{ row.currencyName || '—' }}</span></td>
+                                <td class="col-currencySymbol"><span class="cell-clamp">{{ row.currencySymbol || '—' }}</span></td>
+                                <td class="col-decimalPlaces"><span class="cell-clamp">{{ row.decimalPlaces || 0 }}</span></td>
                                 <td class="col-status">
                                     @if (row.isActive) {
                                     <p-tag severity="success" [value]="i18n.t('currency.true')" [rounded]="true" />

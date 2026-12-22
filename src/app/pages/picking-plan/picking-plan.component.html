@@ -81,10 +81,10 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedPickingPlan()?.id === row.id"
                                         (click)="selectPickingPlan(row)" (dblclick)="openEdit()">
-                                        <td class="col-planNo">{{ row.planNo || '—' }}</td>
-                                        <td class="col-warehouse">{{ warehouseLabel(row.warehouseId) || '—' }}</td>
-                                        <td class="col-status">{{ planStatusLabel(row.status) || '—' }}</td>
-                                        <td class="col-remark">{{ row.remark || '—' }}</td>
+                                        <td class="col-planNo"><span class="cell-clamp">{{ row.planNo || '—' }}</span></td>
+                                        <td class="col-warehouse"><span class="cell-clamp">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
+                                        <td class="col-status"><span class="cell-clamp">{{ planStatusLabel(row.status) || '—' }}</span></td>
+                                        <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -122,8 +122,8 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedPickingPlanSource()?.id === row.id"
                                         (click)="selectPickingPlanSource(row)">
-                                        <td class="col-sourceType">{{ sourceTypeLabel(row.sourceType) || '—' }}</td>
-                                        <td class="col-sourceId">{{row.sourceNo || '—'}}</td>
+                                        <td class="col-sourceType"><span class="cell-clamp">{{ sourceTypeLabel(row.sourceType) || '—' }}</span></td>
+                                        <td class="col-sourceId"><span class="cell-clamp">{{row.sourceNo || '—'}}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -182,22 +182,22 @@
                                 <ng-template #body let-row let-expanded="expanded">
                                     <tr class="row" [class.row--selected]="selectedPickingPlanItem()?.id === row.id"
                                         (click)="selectPickingPlanItem(row)" (dblclick)="openEdit()">
-                                        <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
-                                        <td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
+                                        <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
+                                        <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
                                         <td class="col-requiredQty text-right">
-                                            {{ row.requiredQty != null ? (row.requiredQty | number:'1.0-2') : 0 }}
+                                            <span class="cell-clamp">{{ row.requiredQty != null ? (row.requiredQty | number:'1.0-2') : 0 }}</span>
                                         </td>
                                         <td class="col-allocatedQty text-right">
-                                            {{ row.allocatedQty != null ? (row.allocatedQty | number:'1.0-2') : 0 }}
+                                            <span class="cell-clamp">{{ row.allocatedQty != null ? (row.allocatedQty | number:'1.0-2') : 0 }}</span>
                                         </td>
                                         <td class="col-pickedQty text-right">
-                                            {{ row.pickedQty != null ? (row.pickedQty | number:'1.0-2') : 0 }}
+                                            <span class="cell-clamp">{{ row.pickedQty != null ? (row.pickedQty | number:'1.0-2') : 0 }}</span>
                                         </td>
                                         <td class="col-remainingQty text-right">
-                                            {{ row.remainingQty != null ? (row.remainingQty | number:'1.0-2') : 0 }}
+                                            <span class="cell-clamp">{{ row.remainingQty != null ? (row.remainingQty | number:'1.0-2') : 0 }}</span>
                                         </td>
-                                        <td class="col-status">{{ planItemStatusLabel(row.status) || '—' }}</td>
-                                        <td class="col-remark">{{ row.remark || '—' }}</td>
+                                        <td class="col-status"><span class="cell-clamp">{{ planItemStatusLabel(row.status) || '—' }}</span></td>
+                                        <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
 
@@ -262,13 +262,13 @@
                                                       [rounded]="true"
                                                       [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" />
                                         </td>
-                                        <td class="col-ticketNo">{{ row.ticketNo || '—' }}</td>
-                                        <td class="col-warehouse">{{ warehouseLabel(row.warehouseId) || '—' }}</td>
-                                        <td class="col-status">{{ ticketStatusLabel(row.status) || '—' }}</td>
-                                        <td class="col-assignedTo">{{ employeeLabel(row.assignedTo) || '—' }}</td>
-                                        <td class="col-startedAt">{{ row.startedAt | date }}</td>
-                                        <td class="col-completedAt">{{ row.completedAt |date }}</td>
-                                        <td class="col-remark">{{ row.remark || '—' }}</td>
+                                        <td class="col-ticketNo"><span class="cell-clamp">{{ row.ticketNo || '—' }}</span></td>
+                                        <td class="col-warehouse"><span class="cell-clamp">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
+                                        <td class="col-status"><span class="cell-clamp">{{ ticketStatusLabel(row.status) || '—' }}</span></td>
+                                        <td class="col-assignedTo"><span class="cell-clamp">{{ employeeLabel(row.assignedTo) || '—' }}</span></td>
+                                        <td class="col-startedAt"><span class="cell-clamp">{{ row.startedAt | date }}</span></td>
+                                        <td class="col-completedAt"><span class="cell-clamp">{{ row.completedAt |date }}</span></td>
+                                        <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
 

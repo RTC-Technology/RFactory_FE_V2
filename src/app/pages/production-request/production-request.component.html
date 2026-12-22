@@ -216,9 +216,9 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedItem()?.id === row.id"
                                 (click)="selectItem(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.sortOrder || '—' }}</td>
-                                <td class="col-product">{{ row.productCode || '—' }}</td>
-                                <td class="col-productName">{{ row.productName || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp">{{ row.sortOrder || '—' }}</span></td>
+                                <td class="col-product"><span class="cell-clamp">{{ row.productCode || '—' }}</span></td>
+                                <td class="col-productName"><span class="cell-clamp">{{ row.productName || '—' }}</span></td>
                                 <td class="col-orderNo">
                                     @if (row.productionOrderNo) {
                                     <p-tag severity="info" [value]="row.productionOrderNo" [rounded]="true" />
@@ -226,11 +226,11 @@
                                     <span class="muted">—</span>
                                     }
                                 </td>
-                                <td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
-                                <td class="col-requestedQuantity text-right">{{ row.requestedQuantity != null ? (row.requestedQuantity|number:'1.0-2') : 0 }}</td>
-                                <td class="col-plannedQuantity text-right">{{ row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : 0 }}</td>
-                                <td class="col-producedQuantity text-right">{{ row.producedQuantity != null ? (row.producedQuantity|number:'1.0-2') : 0 }}</td>
-                                <td class="col-requiredDate">{{ (row.requiredDate|date) || '—' }}</td>
+                                <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                <td class="col-requestedQuantity text-right"><span class="cell-clamp">{{ row.requestedQuantity != null ? (row.requestedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-plannedQuantity text-right"><span class="cell-clamp">{{ row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-producedQuantity text-right"><span class="cell-clamp">{{ row.producedQuantity != null ? (row.producedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-requiredDate"><span class="cell-clamp">{{ (row.requiredDate|date) || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.status) {
                                     <p-tag [severity]="itemStatusSeverity(row.status)?.severity" [value]="itemStatusLabel(row.status)" [rounded]="true" />
@@ -238,7 +238,7 @@
                                     <span class="muted">—</span>
                                     }
                                 </td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>

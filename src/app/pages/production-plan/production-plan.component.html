@@ -247,20 +247,20 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedDetail()?.id === row.id"
                                         (click)="selectDetail(row)" (dblclick)="openEdit()">
-                                        <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
-                                        <td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
-                                        <td class="col-num text-right">{{ row.grossDemandQty != null ? (row.grossDemandQty | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num text-right">{{ row.onHandQty != null ? (row.onHandQty | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num text-right">{{ row.reservedQty != null ? (row.reservedQty | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num text-right">{{ row.blockedQty != null ? (row.blockedQty | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num text-right">{{ row.availableQty != null ? (row.availableQty | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num text-right">{{ row.allocatedFgqty != null ? (row.allocatedFgqty | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num text-right">{{ row.plannedQty != null ? (row.plannedQty | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num text-right">{{ row.releasedQty != null ? (row.releasedQty | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num text-right">{{ row.producedQty != null ? (row.producedQty | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num text-right">{{ row.remainingQty != null ? (row.remainingQty | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-startDate">{{ (row.startDate | date) || '—' }}</td>
-                                        <td class="col-endDate">{{ (row.endDate | date) || '—' }}</td>
+                                        <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
+                                        <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.grossDemandQty != null ? (row.grossDemandQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.onHandQty != null ? (row.onHandQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.reservedQty != null ? (row.reservedQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.blockedQty != null ? (row.blockedQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.availableQty != null ? (row.availableQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.allocatedFgqty != null ? (row.allocatedFgqty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.plannedQty != null ? (row.plannedQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.releasedQty != null ? (row.releasedQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.producedQty != null ? (row.producedQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.remainingQty != null ? (row.remainingQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-startDate"><span class="cell-clamp">{{ (row.startDate | date) || '—' }}</span></td>
+                                        <td class="col-endDate"><span class="cell-clamp">{{ (row.endDate | date) || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.status) {
                                             <p-tag [severity]="detailStatusSeverity(row.status)?.severity" [value]="detailStatusLabel(row.status)" [rounded]="true" />
@@ -316,10 +316,10 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedDemand()?.id === row.id"
                                         (click)="selectDemand(row)" (dblclick)="openEdit()">
-                                        <td class="col-product">{{ demandSourceTypeLabel(row.demandSourceType) || '—' }}</td>
-                                        <td class="col-demandNo">{{ row.demandNo || '—' }}</td>
-                                        <td class="col-num text-right">{{ row.demandQty != null ? (row.demandQty | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num text-right">{{ row.allocatedQty != null ? (row.allocatedQty | number:'1.0-2') : 0 }}</td>
+                                        <td class="col-product"><span class="cell-clamp">{{ demandSourceTypeLabel(row.demandSourceType) || '—' }}</span></td>
+                                        <td class="col-demandNo"><span class="cell-clamp">{{ row.demandNo || '—' }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.demandQty != null ? (row.demandQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.allocatedQty != null ? (row.allocatedQty | number:'1.0-2') : 0 }}</span></td>
                                         <td class="col-remark">
                                             <span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span>
                                         </td>

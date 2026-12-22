@@ -153,7 +153,7 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedItem()?.id === row.id"
                                 (click)="selectItem(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.sortOrder || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp">{{ row.sortOrder || '—' }}</span></td>
                                 <td class="col-traceType"
                                     [ngStyle]="{'display': 'flex', 'justify-content': 'space-between', 'align-items': 'center'}">
                                     {{ typeLabel(row.traceTypeId) || '—' }}
@@ -161,7 +161,7 @@
                                     <p-tag severity="success" [value]="i18n.t('traceabilityRuleItem.required')" [rounded]="true" />
                                     }
                                 </td>
-                                <td class="col-description">{{row.description || '—' }}</td>
+                                <td class="col-description"><span class="cell-clamp">{{row.description || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>

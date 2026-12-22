@@ -121,23 +121,23 @@
                                     <tr class="row" [class.row--selected]="selectedTask()?.id === row.id"
                                         (click)="selectTask(row)" (dblclick)="openEdit()">
                                         <td [style.text-align]="'center'"> <p-tableCheckbox [value]="row" /> </td>
-                                        <td class="col-code">{{ row.taskNo || '—' }}</td>
-                                        <td class="col-name">{{ productionScheduleLabel(row.productionScheduleId) || '—' }}</td>
-                                        <td class="col-name">{{ productionOrderLabel(row.productionOrderId) || '—' }}</td>
-                                        <td class="col-name">{{ routingOperationLabel(row.routingOperationId) || '—' }}</td>
-                                        <td class="col-name">{{ factoryLabel(row.factoryId) || '—' }}</td>
-                                        <td class="col-name">{{ workshopLabel(row.workshopId) || '—' }}</td>
-                                        <td class="col-name">{{ machineLabel(row.machineId) || '—' }}</td>
-                                        <td class="col-name">{{ productionTeamLabel(row.productionTeamId) || '—' }}</td>
-                                        <td class="col-num">{{ row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num">{{ row.startedQuantity != null ? (row.startedQuantity|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num">{{ row.goodQuantity != null ? (row.goodQuantity|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num">{{ row.defectQuantity != null ? (row.defectQuantity|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num">{{ row.reworkQuantity != null ? (row.reworkQuantity|number:'1.0-2') : 0 }}</td>
-                                        <td class="col-date">{{ (row.plannedStartDate | date) || '—' }}</td>
-                                        <td class="col-date">{{ (row.plannedEndDate | date) || '—' }}</td>
-                                        <td class="col-date">{{ (row.actualStartDate | date) || '—' }}</td>
-                                        <td class="col-date">{{ (row.actualEndDate | date) || '—' }}</td>
+                                        <td class="col-code"><span class="cell-clamp">{{ row.taskNo || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp">{{ productionScheduleLabel(row.productionScheduleId) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp">{{ productionOrderLabel(row.productionOrderId) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp">{{ routingOperationLabel(row.routingOperationId) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp">{{ factoryLabel(row.factoryId) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp">{{ workshopLabel(row.workshopId) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp">{{ machineLabel(row.machineId) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp">{{ productionTeamLabel(row.productionTeamId) || '—' }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp">{{ row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp">{{ row.startedQuantity != null ? (row.startedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp">{{ row.goodQuantity != null ? (row.goodQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp">{{ row.defectQuantity != null ? (row.defectQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp">{{ row.reworkQuantity != null ? (row.reworkQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-date"><span class="cell-clamp">{{ (row.plannedStartDate | date) || '—' }}</span></td>
+                                        <td class="col-date"><span class="cell-clamp">{{ (row.plannedEndDate | date) || '—' }}</span></td>
+                                        <td class="col-date"><span class="cell-clamp">{{ (row.actualStartDate | date) || '—' }}</span></td>
+                                        <td class="col-date"><span class="cell-clamp">{{ (row.actualEndDate | date) || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.priority) {
                                             <p-tag [severity]="prioritySeverity(row.priority)?.severity" [value]="priorityLabel(row.priority)" [rounded]="true" />
@@ -203,7 +203,7 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedExecution()?.id === row.id"
                                         (click)="selectExecution(row)" (dblclick)="openExecution()">
-                                        <td class="col-name">{{ employeeLabel(row.employeeId) || '—' }}</td>
+                                        <td class="col-name"><span class="cell-clamp">{{ employeeLabel(row.employeeId) || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.actionType) {
                                             <p-tag [severity]="executionActionTypeSeverity(row.actionType)?.severity"
@@ -212,7 +212,7 @@
                                             <span class="muted">—</span>
                                             }
                                         </td>
-                                        <td class="col-date">{{ (row.actionDate | date:'MMM dd yyyy HH:mm') || '—' }}</td>
+                                        <td class="col-date"><span class="cell-clamp">{{ (row.actionDate | date:'MMM dd yyyy HH:mm') || '—' }}</span></td>
                                         <td class="col-description">
                                             <span class="cell-clamp" [title]="row.reason || ''">{{ row.reason || '—' }}</span>
                                         </td>
@@ -277,7 +277,7 @@
                                     <tr class="row" [class.row--selected]="selectedAssignment()?.id === row.id"
                                         (click)="selectAssignment(row)" (dblclick)="openEdit()">
                                         <td [style.text-align]="'center'"> <p-tableCheckbox [value]="row" /> </td>
-                                        <td class="col-name">{{ employeeLabel(row.employeeId) || '—' }}</td>
+                                        <td class="col-name"><span class="cell-clamp">{{ employeeLabel(row.employeeId) || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.roleType) {
                                             <p-tag [severity]="assignmentRoleTypeSeverity(row.roleType)?.severity"
@@ -286,10 +286,10 @@
                                             <span class="muted">—</span>
                                             }
                                         </td>
-                                        <td class="col-num">{{ row.plannedQuantity }}</td>
-                                        <td class="col-num">{{ row.actualGoodQuantity }}</td>
-                                        <td class="col-num">{{ row.actualDefectQuantity }}</td>
-                                        <td class="col-date">{{ (row.assignedDate | date) || '—' }}</td>
+                                        <td class="col-num"><span class="cell-clamp">{{ row.plannedQuantity }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp">{{ row.actualGoodQuantity }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp">{{ row.actualDefectQuantity }}</span></td>
+                                        <td class="col-date"><span class="cell-clamp">{{ (row.assignedDate | date) || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.status) {
                                             <p-tag [severity]="assignmentStatusSeverity(row.status)?.severity"
@@ -347,11 +347,11 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedResult()?.id === row.id"
                                         (click)="selectResult(row)" (dblclick)="openResult()">
-                                        <!-- <td class="col-name">{{ employeeLabel(row.employeeId) || '—' }}</td> -->
-                                        <td class="col-date">{{ (row.reportDate | date:'MMM dd yyyy HH:mm') || '—' }}</td>
-                                        <td class="col-num">{{ row.goodQuantity != null ? (row.goodQuantity | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num">{{ row.defectQuantity != null ? (row.defectQuantity | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-num">{{ row.reworkQuantity != null ? (row.reworkQuantity | number:'1.0-2') : 0 }}</td>
+                                        <!-- <td class="col-name"><span class="cell-clamp">{{ employeeLabel(row.employeeId) || '—' }}</span></td> -->
+                                        <td class="col-date"><span class="cell-clamp">{{ (row.reportDate | date:'MMM dd yyyy HH:mm') || '—' }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp">{{ row.goodQuantity != null ? (row.goodQuantity | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp">{{ row.defectQuantity != null ? (row.defectQuantity | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp">{{ row.reworkQuantity != null ? (row.reworkQuantity | number:'1.0-2') : 0 }}</span></td>
                                         <td class="col-description">
                                             <span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span>
                                         </td>

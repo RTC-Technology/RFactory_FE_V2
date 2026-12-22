@@ -223,16 +223,16 @@
                             <tr class="row" [class.row--selected]="selectedDetail()?.id === row.id"
                                 (click)="selectDetail(row)" (dblclick)="openEdit()">
                                 <td class="col-check"><p-tableCheckbox [value]="row" /></td>
-                                <!-- <td class="col-product">{{ planMaterialLabel(row.productionPlanMaterialId) || '—' }}</td> -->
-                                <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
-                                <td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
-                                <td class="col-num text-right">{{ row.requiredQty != null ? (row.requiredQty | number:'1.0-2') : 0 }}</td>
-                                <td class="col-num text-right">{{ row.reservedQty != null ? (row.reservedQty | number:'1.0-2') : 0 }}</td>
-                                <td class="col-num text-right">{{ row.requestedQty != null ? (row.requestedQty | number:'1.0-2') : 0 }}</td>
-                                <td class="col-num text-right">{{ row.orderedQty != null ? (row.orderedQty | number:'1.0-2') : 0 }}</td>
-                                <td class="col-num text-right">{{ row.receivedQty != null ? (row.receivedQty | number:'1.0-2') : 0 }}</td>
-                                <td class="col-num text-right">{{ row.cancelledQty != null ? (row.cancelledQty | number:'1.0-2') : 0 }}</td>
-                                <td class="col-startDate">{{ (row.requiredDate | date) || '—' }}</td>
+                                <!-- <td class="col-product"><span class="cell-clamp">{{ planMaterialLabel(row.productionPlanMaterialId) || '—' }}</span></td> -->
+                                <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
+                                <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                <td class="col-num text-right"><span class="cell-clamp">{{ row.requiredQty != null ? (row.requiredQty | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num text-right"><span class="cell-clamp">{{ row.reservedQty != null ? (row.reservedQty | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num text-right"><span class="cell-clamp">{{ row.requestedQty != null ? (row.requestedQty | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num text-right"><span class="cell-clamp">{{ row.orderedQty != null ? (row.orderedQty | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num text-right"><span class="cell-clamp">{{ row.receivedQty != null ? (row.receivedQty | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num text-right"><span class="cell-clamp">{{ row.cancelledQty != null ? (row.cancelledQty | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-startDate"><span class="cell-clamp">{{ (row.requiredDate | date) || '—' }}</span></td>
                                 <td class="col-remark">
                                     <span class="cell-clamp" [title]="row.note || ''">{{ row.note || '—' }}</span>
                                 </td>

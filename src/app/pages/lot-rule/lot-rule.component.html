@@ -80,13 +80,13 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedLotRule()?.id === row.id"
                                 (click)="selectLotRule(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.ruleCode || '—' }}</td>
-                                <td class="col-ruleName">{{ row.ruleName || '—' }}</td>
-                                <td class="col-template">{{ row.template || '—' }}</td>
-                                <td class="col-prefix">{{ row.prefix || '—' }}</td>
-                                <td class="col-dateFormat">{{ row.dateFormat || '—' }}</td>
-                                <td class="col-sequenceLength text-right">{{ row.sequenceLength || '—' }}</td>
-                                <td class="col-sequenceResetType">{{ resetTypeLabel(row.sequenceResetType) || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp">{{ row.ruleCode || '—' }}</span></td>
+                                <td class="col-ruleName"><span class="cell-clamp">{{ row.ruleName || '—' }}</span></td>
+                                <td class="col-template"><span class="cell-clamp">{{ row.template || '—' }}</span></td>
+                                <td class="col-prefix"><span class="cell-clamp">{{ row.prefix || '—' }}</span></td>
+                                <td class="col-dateFormat"><span class="cell-clamp">{{ row.dateFormat || '—' }}</span></td>
+                                <td class="col-sequenceLength text-right"><span class="cell-clamp">{{ row.sequenceLength || '—' }}</span></td>
+                                <td class="col-sequenceResetType"><span class="cell-clamp">{{ resetTypeLabel(row.sequenceResetType) || '—' }}</span></td>
                                 <td class="col-status text-center">
                                     @if (row.status) {
                                     <p-tag [severity]="statusSeverity(row.status)?.severity" [value]="statusLabel(row.status)" [rounded]="true" />
@@ -94,7 +94,7 @@
                                     <span class="muted">—</span>
                                     }
                                 </td>
-                                <td class="col-description">{{ row.description || '—' }}</td>
+                                <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -139,9 +139,9 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedProduct()?.id === row.id"
                                 (click)="selectProduct(row)" (dblclick)="openEdit()">
-                                <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
-                                <td class="col-effectiveFrom">{{ (row.effectiveFrom | date) || '—' }}</td>
-                                <td class="col-effectiveTo">{{ (row.effectiveTo | date) || '—' }}</td>
+                                <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
+                                <td class="col-effectiveFrom"><span class="cell-clamp">{{ (row.effectiveFrom | date) || '—' }}</span></td>
+                                <td class="col-effectiveTo"><span class="cell-clamp">{{ (row.effectiveTo | date) || '—' }}</span></td>
                                 <td class="col-isDefault text-center">
                                     @if (row.isDefault) {
                                     <p-tag severity="success" [value]="i18n.t('productLotRule.default')" [rounded]="true" />

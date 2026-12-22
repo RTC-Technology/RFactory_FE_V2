@@ -83,18 +83,18 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedPlan()?.id === row.id"
                                 (click)="selectPlan(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.samplingPlanCode || '—' }}</td>
-                                <td class="col-planName">{{ row.samplingPlanName || '—' }}</td>
-                                <td class="col-description">{{ row.description || '—' }}</td>
-                                <td class="col-samplingMethod">{{ methodLabel(row.samplingMethod) || '—' }}</td>
-                                <td class="col-inspectionLevel">{{ levelLabel(row.inspectionLevel) || '—' }}</td>
-                                <td class="col-aqlValue text-right">{{ row.aqlValue != null ? (row.aqlValue|number:'1.0-2') : 0 }}</td>
-                                <td class="col-frequencyType">{{ frequencyTypeLabel(row.frequencyType) || '—' }}</td>
-                                <td class="col-frequencyValue text-right">{{ row.frequencyValue != null ? (row.frequencyValue|number:'1.0-2') : 0 }}</td>
-                                <td class="col-status">{{ statusLabel(row.status) || '—' }}</td>
-                                <td class="col-effectiveFrom">{{ (row.effectiveFrom|date) || '—' }}</td>
-                                <td class="col-effectiveTo">{{ (row.effectiveTo|date) || '—' }}</td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp">{{ row.samplingPlanCode || '—' }}</span></td>
+                                <td class="col-planName"><span class="cell-clamp">{{ row.samplingPlanName || '—' }}</span></td>
+                                <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
+                                <td class="col-samplingMethod"><span class="cell-clamp">{{ methodLabel(row.samplingMethod) || '—' }}</span></td>
+                                <td class="col-inspectionLevel"><span class="cell-clamp">{{ levelLabel(row.inspectionLevel) || '—' }}</span></td>
+                                <td class="col-aqlValue text-right"><span class="cell-clamp">{{ row.aqlValue != null ? (row.aqlValue|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-frequencyType"><span class="cell-clamp">{{ frequencyTypeLabel(row.frequencyType) || '—' }}</span></td>
+                                <td class="col-frequencyValue text-right"><span class="cell-clamp">{{ row.frequencyValue != null ? (row.frequencyValue|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-status"><span class="cell-clamp">{{ statusLabel(row.status) || '—' }}</span></td>
+                                <td class="col-effectiveFrom"><span class="cell-clamp">{{ (row.effectiveFrom|date) || '—' }}</span></td>
+                                <td class="col-effectiveTo"><span class="cell-clamp">{{ (row.effectiveTo|date) || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -142,14 +142,14 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedRule()?.id === row.id"
                                 (click)="selectRule(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.sortOrder || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp">{{ row.sortOrder || '—' }}</span></td>
                                 <td class="col-lotSizeFrom text-right">
-                                    {{ row.lotSizeFrom != null ? (row.lotSizeFrom | number:'1.0-2') :0}}
+                                    <span class="cell-clamp">{{ row.lotSizeFrom != null ? (row.lotSizeFrom | number:'1.0-2') :0}}</span>
                                 </td>
-                                <td class="col-lotSizeTo text-right">{{ row.lotSizeTo != null ? (row.lotSizeTo|number:'1.0-2') : 0 }}</td>
-                                <td class="col-sampleSize text-right">{{ row.sampleSize != null ? (row.sampleSize|number:'1.0-2') : 0 }}</td>
-                                <td class="col-acceptanceNumber text-right">{{ row.acceptanceNumber != null ? (row.acceptanceNumber|number:'1.0-2') : 0 }}</td>
-                                <td class="col-rejectionNumber text-right">{{ row.rejectionNumber != null ? (row.rejectionNumber|number:'1.0-2') : 0 }}</td>
+                                <td class="col-lotSizeTo text-right"><span class="cell-clamp">{{ row.lotSizeTo != null ? (row.lotSizeTo|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-sampleSize text-right"><span class="cell-clamp">{{ row.sampleSize != null ? (row.sampleSize|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-acceptanceNumber text-right"><span class="cell-clamp">{{ row.acceptanceNumber != null ? (row.acceptanceNumber|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-rejectionNumber text-right"><span class="cell-clamp">{{ row.rejectionNumber != null ? (row.rejectionNumber|number:'1.0-2') : 0 }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>

@@ -206,21 +206,21 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedTransaction()?.id === row.id"
                                 (click)="selectTransaction(row)">
-                                <td class="col-transactionNo">{{ row.transactionNo||'—' }}</td>
-                                <td class="col-transactionType">{{ transactionTypeLabel(row.transactionType ||'—') }}
+                                <td class="col-transactionNo"><span class="cell-clamp">{{ row.transactionNo||'—' }}</span></td>
+                                <td class="col-transactionType"><span class="cell-clamp">{{ transactionTypeLabel(row.transactionType ||'—') }}</span>
                                 </td>
-                                <td class="col-product">{{ productLabel(row.productId || '—') }}</td>
-                                <td class="col-warehouse">{{ warehouseLabel(row.warehouseId ||'—')}}</td>
-                                <td class="col-warehouseLocation">{{ warehouseLabel(row.warehouseLocationId ||'—' )}}
+                                <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId || '—') }}</span></td>
+                                <td class="col-warehouse"><span class="cell-clamp">{{ warehouseLabel(row.warehouseId ||'—')}}</span></td>
+                                <td class="col-warehouseLocation"><span class="cell-clamp">{{ warehouseLabel(row.warehouseLocationId ||'—' )}}</span>
                                 </td>
                                 <td class="col-quantity text-right">
-                                    {{ row.quantity != null ? (row.quantity | number:'1.0-2') :'—'}}
+                                    <span class="cell-clamp">{{ row.quantity != null ? (row.quantity | number:'1.0-2') :'—'}}</span>
                                 </td>
-                                <td class="col-unit">{{ unitLabel(row.unitId ||'—') }}</td>
-                                <td class="col-referenceType">{{ referenceTypeLabel(row.referenceType||'—') }}</td>
-                                <td class="col-reference">{{ row.referenceId ||'—'}}</td>
+                                <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId ||'—') }}</span></td>
+                                <td class="col-referenceType"><span class="cell-clamp">{{ referenceTypeLabel(row.referenceType||'—') }}</span></td>
+                                <td class="col-reference"><span class="cell-clamp">{{ row.referenceId ||'—'}}</span></td>
                                 <td class="col-transactionDate">
-                                    {{ row.transactionDate ? (row.transactionDate | date) :'—' }}
+                                    <span class="cell-clamp">{{ row.transactionDate ? (row.transactionDate | date) :'—' }}</span>
                                 </td>
                                 <td class="col-actionType">
 

@@ -96,31 +96,31 @@
                 <ng-template #body let-row>
                     <tr class="row" [class.row--selected]="selectedCompany()?.id === row.id"
                         (click)="selectCompany(row)" (dblclick)="openEdit()">
-                        <td class="col-companyCode">{{ row.companyCode || '—' }}</td>
-                        <td class="col-companyName">{{ row.companyName || '—' }}</td>
-                        <td class="col-shortName">{{ row.shortName || '—' }}</td>
-                        <td class="col-englishName">{{ row.englishName || '—' }}</td>
-                        <td class="col-taxCode">{{ row.taxCode || '—' }}</td>
-                        <td class="col-logoUrl">{{ row.logoUrl || '—' }}</td>
-                        <td class="col-website">{{ row.website || '—' }}</td>
-                        <td class="col-phone">{{ row.phone || '—' }}</td>
-                        <td class="col-fax">{{ row.fax || '—' }}</td>
-                        <td class="col-email">{{ row.email || '—' }}</td>
+                        <td class="col-companyCode"><span class="cell-clamp">{{ row.companyCode || '—' }}</span></td>
+                        <td class="col-companyName"><span class="cell-clamp">{{ row.companyName || '—' }}</span></td>
+                        <td class="col-shortName"><span class="cell-clamp">{{ row.shortName || '—' }}</span></td>
+                        <td class="col-englishName"><span class="cell-clamp">{{ row.englishName || '—' }}</span></td>
+                        <td class="col-taxCode"><span class="cell-clamp">{{ row.taxCode || '—' }}</span></td>
+                        <td class="col-logoUrl"><span class="cell-clamp">{{ row.logoUrl || '—' }}</span></td>
+                        <td class="col-website"><span class="cell-clamp">{{ row.website || '—' }}</span></td>
+                        <td class="col-phone"><span class="cell-clamp">{{ row.phone || '—' }}</span></td>
+                        <td class="col-fax"><span class="cell-clamp">{{ row.fax || '—' }}</span></td>
+                        <td class="col-email"><span class="cell-clamp">{{ row.email || '—' }}</span></td>
 
-                        <td class="col-representativeName">{{ row.representativeName || '—' }}</td>
-                        <td class="col-representativePosition">{{ row.representativePosition || '—' }}</td>
-                        <td class="col-businessRegistrationNo">{{ row.businessRegistrationNo || '—' }}</td>
-                        <td class="col-businessRegistrationDate">{{ row.businessRegistrationDate ? (row.businessRegistrationDate | date) : '—' }}</td>
-                        <td class="col-businessRegistrationPlace">{{ row.businessRegistrationPlace || '—' }}</td>
+                        <td class="col-representativeName"><span class="cell-clamp">{{ row.representativeName || '—' }}</span></td>
+                        <td class="col-representativePosition"><span class="cell-clamp">{{ row.representativePosition || '—' }}</span></td>
+                        <td class="col-businessRegistrationNo"><span class="cell-clamp">{{ row.businessRegistrationNo || '—' }}</span></td>
+                        <td class="col-businessRegistrationDate"><span class="cell-clamp">{{ row.businessRegistrationDate ? (row.businessRegistrationDate | date) : '—' }}</span></td>
+                        <td class="col-businessRegistrationPlace"><span class="cell-clamp">{{ row.businessRegistrationPlace || '—' }}</span></td>
 
-                        <td class="col-province">{{ provinceLabel(row.provinceId) || '—' }}</td>
-                        <td class="col-district">{{ districtLabel(row.districtId) || '—'}}</td>
-                        <td class="col-ward">{{ wardLabel(row.wardId) || '—'}}</td>
-                        <td class="col-address">{{ row.address || '—' }}</td>
+                        <td class="col-province"><span class="cell-clamp">{{ provinceLabel(row.provinceId) || '—' }}</span></td>
+                        <td class="col-district"><span class="cell-clamp">{{ districtLabel(row.districtId) || '—'}}</span></td>
+                        <td class="col-ward"><span class="cell-clamp">{{ wardLabel(row.wardId) || '—'}}</span></td>
+                        <td class="col-address"><span class="cell-clamp">{{ row.address || '—' }}</span></td>
 
-                        <td class="col-contactName">{{ row.contactName || '—' }}</td>
-                        <td class="col-contactPhone">{{ row.contactPhone || '—' }}</td>
-                        <td class="col-contactEmail">{{ row.contactEmail || '—' }}</td>
+                        <td class="col-contactName"><span class="cell-clamp">{{ row.contactName || '—' }}</span></td>
+                        <td class="col-contactPhone"><span class="cell-clamp">{{ row.contactPhone || '—' }}</span></td>
+                        <td class="col-contactEmail"><span class="cell-clamp">{{ row.contactEmail || '—' }}</span></td>
 
                         <td class="col-isActive">
                             @if (row.isActive) {
@@ -129,7 +129,7 @@
                             <span class="muted">{{ i18n.t('company.inactive') }}</span>
                             }
                         </td>
-                        <td class="col-remark">{{ row.remark || '—' }}</td>
+                        <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
                     </tr>
                 </ng-template>
                 <ng-template #emptymessage>

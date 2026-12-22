@@ -184,11 +184,11 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedResult()?.id === row.id"
                                 (click)="selectResult(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ inspectionItemLabel(row.inspectionItemId) || '—' }}</td>
-                                <td class="col-sampleNo">{{ row.sampleNo || '—' }}</td>
-                                <td class="col-actualValue">{{ row.actualValue || '—' }}</td>
-                                <td class="col-numericValue text-right">{{ row.numericValue != null ? (row.numericValue|number:'1.0-2') : 0 }}</td>
-                                <td class="col-textValue ">{{ row.textValue || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp">{{ inspectionItemLabel(row.inspectionItemId) || '—' }}</span></td>
+                                <td class="col-sampleNo"><span class="cell-clamp">{{ row.sampleNo || '—' }}</span></td>
+                                <td class="col-actualValue"><span class="cell-clamp">{{ row.actualValue || '—' }}</span></td>
+                                <td class="col-numericValue text-right"><span class="cell-clamp">{{ row.numericValue != null ? (row.numericValue|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-textValue "><span class="cell-clamp">{{ row.textValue || '—' }}</span></td>
                                 <!-- <td class="col-booleanValue ">
                                     <p-tag [severity]="row.booleanValue ? 'success' : 'danger'" [value]="row.booleanValue ? i18n.t('inspectionResult.booleanValue.true') : i18n.t('inspectionResult.booleanValue.false')" [rounded]="true" />
                                 </td> -->
@@ -199,10 +199,10 @@
                                     <span class="muted">—</span>
                                     }
                                 </td>
-                                <td class="col-defect">{{ defectLabel(row.defectId) || '—' }}</td>
-                                <td class="col-inspectionTime">{{ (row.inspectionTime|date) || '—' }}</td>
-                                <td class="col-inspector">{{ employeeLabel(row.inspectorId) || '—' }}</td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-defect"><span class="cell-clamp">{{ defectLabel(row.defectId) || '—' }}</span></td>
+                                <td class="col-inspectionTime"><span class="cell-clamp">{{ (row.inspectionTime|date) || '—' }}</span></td>
+                                <td class="col-inspector"><span class="cell-clamp">{{ employeeLabel(row.inspectorId) || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>

@@ -191,11 +191,11 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedItem()?.id === row.id"
                                 (click)="selectItem(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.sequenceNo || '—' }}</td>
-                                <td class="col-qualitySpecificationItem">{{ specItemLabel(row.qualitySpecificationItemId) || '—' }}</td>
-                                <td class="col-inspectionMethod">{{ row.inspectionMethod || '—' }}</td>
-                                <td class="col-sampleSize text-right">{{ row.sampleSize != null ? (row.sampleSize|number:'1.0-2') : 0 }}</td>
-                                <td class="col-frequency ">{{ row.frequency || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp">{{ row.sequenceNo || '—' }}</span></td>
+                                <td class="col-qualitySpecificationItem"><span class="cell-clamp">{{ specItemLabel(row.qualitySpecificationItemId) || '—' }}</span></td>
+                                <td class="col-inspectionMethod"><span class="cell-clamp">{{ row.inspectionMethod || '—' }}</span></td>
+                                <td class="col-sampleSize text-right"><span class="cell-clamp">{{ row.sampleSize != null ? (row.sampleSize|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-frequency "><span class="cell-clamp">{{ row.frequency || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.isRequired) {
                                     <p-tag severity="success" [value]="i18n.t('inspectionItem.required')" [rounded]="true" />
@@ -203,7 +203,7 @@
                                     <span class="muted">{{ i18n.t('inspectionItem.unRequired') }}</span>
                                     }
                                 </td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>

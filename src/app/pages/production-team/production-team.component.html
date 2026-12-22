@@ -177,10 +177,10 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedEmployee()?.id === row.id"
                                 (click)="selectEmployee(row)" (dblclick)="openEdit('productionTeamEmployee')">
-                                <td class="col-employee">{{ employeeLabel(row.employeeId) || '—' }}</td>
-                                <td class="col-fromDate">{{ (row.fromDate | date) || '—' }}</td>
-                                <td class="col-toDate">{{ (row.toDate | date) || '—' }}</td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-employee"><span class="cell-clamp">{{ employeeLabel(row.employeeId) || '—' }}</span></td>
+                                <td class="col-fromDate"><span class="cell-clamp">{{ (row.fromDate | date) || '—' }}</span></td>
+                                <td class="col-toDate"><span class="cell-clamp">{{ (row.toDate | date) || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
                                 <td class="col-status text-center">
                                     @if (row.isPrimary) {
                                     <p-tag severity="success" [value]="i18n.t('productionTeamEmployee.primary')" [rounded]="true" />
