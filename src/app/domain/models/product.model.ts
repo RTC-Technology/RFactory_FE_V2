@@ -120,18 +120,54 @@ export interface UnitConversionDto {
 export type UnitCategoryRequest = Omit<UnitCategoryDto, 'id'>;
 export type UnitConversionRequest = Omit<UnitConversionDto, 'id'>;
 
+/** Partner-specific (Customer / Supplier) unit conversion, optionally scoped to a product. */
+export interface UnitConversionPartnerDto {
+	id: number;
+	partnerType: number;
+	partnerId: number;
+	productId?: number | null;
+	fromUnitId?: number | null;
+	toUnitId?: number | null;
+	multiplyValue?: number | null;
+	divideValue?: number | null;
+	formulaType: number;
+	effectiveFrom?: string | null;
+	effectiveTo?: string | null;
+	isDefault: boolean;
+	isActive: boolean;
+	note?: string | null;
+	factor?: number | null;
+}
+
+export type UnitConversionPartnerRequest = Omit<UnitConversionPartnerDto, 'id'>;
+
+export enum CONVERSION_PARTNER_TYPE_ENUM {
+	CUSTOMER = 1,
+	SUPPLIER = 2,
+}
+
+export const CONVERSION_PARTNER_TYPES = [
+	{ labelKey: 'unit.partnerType.customer', value: CONVERSION_PARTNER_TYPE_ENUM.CUSTOMER },
+	{ labelKey: 'unit.partnerType.supplier', value: CONVERSION_PARTNER_TYPE_ENUM.SUPPLIER },
+];
+
 /**
  * `UnitConversion.FormulaType` is an int with no enum or lookup table. These labels are
  * an assumption, same situation as the various `Status` columns — change the pairs here
  * if the real coding differs.
  */
+export enum FORMULA_TYPE_ENUM {
+	MULTIPLY = 1,
+	DIVIDE = 2,
+}
+
 export const FORMULA_TYPES = [
-	{ labelKey: 'unit.formula.ratio', value: 1 },
-	{ labelKey: 'unit.formula.inverse', value: 2 },
+	{ labelKey: 'unit.formula.ratio', value: FORMULA_TYPE_ENUM.MULTIPLY },
+	{ labelKey: 'unit.formula.inverse', value: FORMULA_TYPE_ENUM.DIVIDE },
 ];
 
 /** How much of `toUnit` one `fromUnit` is worth, or null when the ratio is unusable. */
-export function conversionFactor(row: UnitConversionDto): number | null {
+export function conversionFactor(row: Pick<UnitConversionDto, 'multiplyValue' | 'divideValue' | 'formulaType'>): number | null {
 	const multiply = row.multiplyValue ?? 1;
 	const divide = row.divideValue ?? 1;
 	if (!divide) return null;

@@ -4,7 +4,8 @@ import {
   BomDetailDto, BomDetailRequest, BomDto, BomRequest,
   ProductDto, ProductGroupDto, ProductGroupRequest, ProductRequest, ProductTypeDto, ProductTypeRequest,
   RoutingDto, RoutingOperationDto, RoutingOperationRequest, RoutingRequest,
-  UnitCategoryDto, UnitCategoryRequest, UnitConversionDto, UnitConversionRequest,
+  UnitCategoryDto, UnitCategoryRequest, UnitConversionDto,
+  UnitConversionPartnerDto, UnitConversionPartnerRequest, UnitConversionRequest,
   UnitDto, UnitRequest,
 } from '../../domain/models/product.model';
 import { CrudApiService } from './crud-api.service';
@@ -59,4 +60,9 @@ export class UnitCategoryApiService extends CrudApiService<UnitCategoryDto, Unit
 @Injectable({ providedIn: 'root' })
 export class UnitConversionApiService extends CrudApiService<UnitConversionDto, UnitConversionRequest> {
   protected readonly baseUrl = `${environment.apiUrl}/master-data/unit-conversions`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class UnitConversionPartnerApiService extends CrudApiService<UnitConversionPartnerDto, UnitConversionPartnerRequest> {
+  protected readonly baseUrl = `${environment.apiUrl}/master-data/unit-conversion-partners`;
 }

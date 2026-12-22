@@ -90,7 +90,9 @@
                             <tr class="row" [class.row--selected]="selectedCustomer()?.id === row.id"
                                 (click)="selectCustomer(row)" (dblclick)="openEdit()">
                                 <td class="col-code">{{ row.customerCode || '—' }}</td>
-                                <td class="col-customerName">{{ row.customerName || '—' }}</td>
+                                <td class="col-customerName">
+                                    <span class="cell-clamp" [title]="row.customerName || ''">{{ row.customerName || '—' }}</span>
+                                </td>
                                 <td class="col-shortName">{{ row.shortName || '—' }}</td>
                                 <td class="col-englishName">{{ row.englishName || '—' }}</td>
                                 <td class="col-customerType">{{ customerTypeLabel(row.customerType) || '—' }}</td>
@@ -99,18 +101,28 @@
                                 <td class="col-phone">{{ row.phone || '—' }}</td>
                                 <td class="col-email">{{ row.email || '—' }}</td>
                                 <td class="col-country">{{ countryLabel(row.countryId) || '—' }}</td>
-                                <td class="col-province">{{ provinceLabel(row.provinceId) || '—' }}</td>
-                                <td class="col-district">{{ districtLabel(row.districtId) || '—' }}</td>
-                                <td class="col-address">{{ row.address || '—' }}</td>
+                                <td class="col-province">
+                                    <span class="cell-clamp" [title]="provinceLabel(row.provinceId) || ''">{{ provinceLabel(row.provinceId) || '—' }}</span>
+                                </td>
+                                <td class="col-district">
+                                    <span class="cell-clamp" [title]="districtLabel(row.districtId) || ''">{{ districtLabel(row.districtId) || '—' }}</span>
+                                </td>
+                                <td class="col-address">
+                                    <span class="cell-clamp" [title]="row.address || ''">{{ row.address || '—' }}</span>
+                                </td>
                                 <td class="col-paymentTerm">{{ row.paymentTerm || '—' }}</td>
                                 <td class="col-currency">{{ currencyLabel(row.currencyId) || '—' }}</td>
-                                <td class="col-warehouse">{{ warehouseLabel(row.defaultWarehouseId) || '—' }}</td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-warehouse">
+                                    <span class="cell-clamp" [title]="warehouseLabel(row.defaultWarehouseId) || ''">{{ warehouseLabel(row.defaultWarehouseId) || '—' }}</span>
+                                </td>
+                                <td class="col-remark">
+                                    <span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span>
+                                </td>
                                 <td class="col-status">
                                     @if (row.isActive) {
                                     <p-tag severity="success" [value]="i18n.t('customer.active')" [rounded]="true" />
                                     } @else {
-                                    <p-tag severity="secondary" [value]="i18n.t('customer.inactive')" [rounded]="true" />
+                                    <p-tag severity="danger" [value]="i18n.t('customer.inactive')" [rounded]="true" />
                                     }
                                 </td>
                             </tr>
@@ -131,62 +143,150 @@
         </ng-template>
 
         <ng-template #panel>
-            <section class="panel">
-                <div class="panel__head">
-                    <h2 class="panel__title">{{ i18n.t('customerContact.title') }}</h2>
-                    @if (selectedCustomer(); as t) {
-                    <span class="panel__scope">
-                        {{ i18n.t('customerContact.scopeOf', { name: t.customerCode || '—' })}}
-                    </span>
-                    <span class="panel__count">{{ contacts().length }}</span>
-                    }
-                </div>
+            <p-splitter class="workspace__right" layout="horizontal" [panelSizes]="split.sizes('product:split-y', [60,40])"
+                        [minSizes]="[20, 20]" [gutterSize]="6" (onResizeEnd)="split.save('product:split-y', $event.sizes)">
 
-                <div class="table-scroll">
-                    <p-table #contactTable [value]="contacts()" [showGridlines]="true"
-                             class="grid" [globalFilterFields]="filterFields.customerContact"
-                             (onFilter)="onFiltered('customerContact', $event.filteredValue)"
-                             [scrollable]="true" scrollHeight="flex">
-                        <ng-template #header>
-                            <tr>
-                                <th class="col-contactName">{{ i18n.t('customerContact.contactName') }}</th>
-                                <th class="col-contactType">{{ i18n.t('customerContact.contactType') }}</th>
-                                <th class="col-position">{{ i18n.t('customerContact.position') }}</th>
-                                <th class="col-phone">{{ i18n.t('customerContact.phone') }}</th>
-                                <th class="col-email">{{ i18n.t('customerContact.email') }}</th>
-                                <th class="col-remark">{{ i18n.t('customerContact.remark') }}</th>
-                            </tr>
-                        </ng-template>
-                        <ng-template #body let-row>
-                            <tr class="row" [class.row--selected]="selectedContact()?.id === row.id"
-                                (click)="selectContact(row)" (dblclick)="openEdit()">
-                                <td class="col-contactName"
-                                    [ngStyle]="{'display': 'flex', 'justify-content': 'space-between', 'align-items': 'center'}">
-                                    {{ row.contactName || '—' }}
-                                    @if (row.isPrimary) {
-                                    <p-tag severity="success" [value]="i18n.t('customerContact.isPrimary')" [rounded]="true" />
-                                    }
-                                </td>
-                                <td class="col-contactType">{{ contactTypeLabel(row.contactType) || '—' }}</td>
-                                <td class="col-position">{{ row.position || '—' }}</td>
-                                <td class="col-phone">{{ row.phone || '—' }}</td>
-                                <td class="col-email">{{ row.email || '—' }}</td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
-                            </tr>
-                        </ng-template>
-                        <ng-template #emptymessage>
-                            <tr>
-                                <td colspan="8">
-                                    <p class="empty">
-                                        {{ selectedCustomer() ? i18n.t('customerContact.empty') :
-                                        i18n.t('customerContact.emptyHint') }}
-                                    </p>
-                                </td>
-                            </tr>
-                        </ng-template>
-                    </p-table>
-                </div>
-            </section>
+                <ng-template #panel>
+                    <section class="panel">
+                        <div class="panel__head">
+                            <h2 class="panel__title">{{ i18n.t('customerContact.title') }}</h2>
+                            @if (selectedCustomer(); as t) {
+                            <span class="panel__scope">
+                                {{ i18n.t('customerContact.scopeOf', { name: t.customerCode || '—' })}}
+                            </span>
+                            <span class="panel__count">{{ contacts().length }}</span>
+                            }
+                        </div>
+
+                        <div class="table-scroll">
+                            <p-table #contactTable [value]="contacts()" [showGridlines]="true"
+                                     class="grid" [globalFilterFields]="filterFields.customerContact"
+                                     (onFilter)="onFiltered('customerContact', $event.filteredValue)"
+                                     [scrollable]="true" scrollHeight="flex">
+                                <ng-template #header>
+                                    <tr>
+                                        <th class="col-contactName">{{ i18n.t('customerContact.contactName') }}</th>
+                                        <th class="col-contactType">{{ i18n.t('customerContact.contactType') }}</th>
+                                        <th class="col-position">{{ i18n.t('customerContact.position') }}</th>
+                                        <th class="col-phone">{{ i18n.t('customerContact.phone') }}</th>
+                                        <th class="col-email">{{ i18n.t('customerContact.email') }}</th>
+                                        <th class="col-remark">{{ i18n.t('customerContact.remark') }}</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template #body let-row>
+                                    <tr class="row" [class.row--selected]="selectedContact()?.id === row.id"
+                                        (click)="selectContact(row)" (dblclick)="openEdit()">
+                                        <td class="col-contactName">
+                                            <div [ngStyle]="{'display':'flex','flex-wrap':'wrap','justify-content':'space-between'}">
+                                                <span>{{ row.contactName || '—' }}</span>
+                                                @if (row.isPrimary) {
+                                                <p-tag severity="success" [value]="i18n.t('customerContact.isPrimary')" [rounded]="true" />
+                                                }
+                                            </div>
+                                        </td>
+                                        <td class="col-contactType">{{ contactTypeLabel(row.contactType) || '—' }}</td>
+                                        <td class="col-position">{{ row.position || '—' }}</td>
+                                        <td class="col-phone">{{ row.phone || '—' }}</td>
+                                        <td class="col-email">{{ row.email || '—' }}</td>
+                                        <td class="col-remark">
+                                            <span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template #emptymessage>
+                                    <tr>
+                                        <td colspan="8">
+                                            <p class="empty">
+                                                {{ selectedCustomer() ? i18n.t('customerContact.empty') :
+                                                i18n.t('customerContact.emptyHint') }}
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </section>
+                </ng-template>
+
+                <ng-template #panel>
+                    <section class="panel">
+                        <div class="panel__head">
+                            <h2 class="panel__title">{{ i18n.t('unitConversionPartners.title') }}</h2>
+                            @if (selectedCustomer(); as t) {
+                            <span class="panel__scope">
+                                {{ i18n.t('unitConversionPartners.scopeOf', { name: t.customerCode || '—' })}}
+                            </span>
+                            <span class="panel__count">{{ unitConversionPartners().length }}</span>
+                            }
+                        </div>
+
+                        <div class="table-scroll">
+                            <p-table #unitConversionTable [value]="unitConversionPartners()" [showGridlines]="true"
+                                     class="grid" [globalFilterFields]="filterFields.unitConversionPartner"
+                                     (onFilter)="onFiltered('unitConversionPartner', $event.filteredValue)"
+                                     [scrollable]="true" scrollHeight="flex">
+                                <ng-template #header>
+                                    <tr>
+                                        <th class="col-product">{{ i18n.t('unitConversionPartners.product') }}</th>
+                                        <th class="col-unitfrom">{{ i18n.t('unitConversionPartners.fromUnit') }}</th>
+                                        <th class="col-unitto">{{ i18n.t('unitConversionPartners.toUnit') }}</th>
+                                        <th class="col-factor">{{ i18n.t('unitConversionPartners.factor') }}</th>
+                                        <th class="col-formula">{{ i18n.t('unitConversionPartners.formula') }}</th>
+                                        <th class="col-effectiveFrom">{{ i18n.t('unitConversionPartners.effectiveFrom') }}</th>
+                                        <th class="col-effectiveTo">{{ i18n.t('unitConversionPartners.effectiveTo') }}</th>
+                                        <th class="col-isDefault">{{ i18n.t('unitConversionPartners.isDefault') }}</th>
+                                        <th class="col-isActive">{{ i18n.t('unitConversionPartners.isActive') }}</th>
+                                        <th class="col-note">{{ i18n.t('unitConversionPartners.note') }}</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template #body let-row>
+                                    <tr class="row" [class.row--selected]="selectedUnitConversion()?.id === row.id"
+                                        (click)="selectUnitConversion(row)" (dblclick)="openEdit()">
+                                        <td class="col-product">
+                                            <span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span>
+                                        </td>
+                                        <td class="col-unitfrom">{{ unitLabel(row.fromUnitId) || '—' }}</td>
+                                        <td class="col-unitto">{{ unitLabel(row.toUnitId) || '—' }}</td>
+                                        <td class="col-factor">{{ conversionFactorValue(row) | number:'1.0-2' }}</td>
+                                        <td class="col-formula">{{ formulaTypeLabel(row.formulaType) || '—' }}</td>
+                                        <td class="col-effectiveFrom">{{ i18n.formatDate(row.effectiveFrom) }}</td>
+                                        <td class="col-effectiveTo">{{ i18n.formatDate(row.effectiveTo) }}</td>
+                                        <td class="col-isDefault">
+                                            @if (row.isDefault) {
+                                            <p-tag severity="success" [value]="i18n.t('unitConversionPartners.default')" [rounded]="true" />
+                                            } @else {
+                                            <span class="muted">—</span>
+                                            }
+                                        </td>
+                                        <td class="col-isActive">
+                                            @if (row.isActive) {
+                                            <p-tag severity="success" [value]="i18n.t('customer.active')" [rounded]="true" />
+                                            } @else {
+                                            <p-tag severity="secondary" [value]="i18n.t('customer.inactive')" [rounded]="true" />
+                                            }
+                                        </td>
+                                        <td class="col-note">
+                                            <span class="cell-clamp" [title]="row.note || ''">{{ row.note || '—' }}</span>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template #emptymessage>
+                                    <tr>
+                                        <td colspan="10">
+                                            <p class="empty">
+                                                {{ selectedCustomer() ? i18n.t('unitConversionPartners.empty') :
+                                                i18n.t('unitConversionPartners.emptyHint') }}
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </section>
+                </ng-template>
+            </p-splitter>
+
+
         </ng-template>
     </p-splitter>
 </div>
@@ -199,29 +299,29 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-4">
                 <label for="c-customerCode">
                     {{ i18n.t('customer.customerCode') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="c-customerCode" name="customerCode" [(ngModel)]="form.customerCode" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-12">
                 <label for="c-customerName">
                     {{ i18n.t('customer.customerName') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="c-customerName" name="customerName" [(ngModel)]="form.customerName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-4">
                 <label for="c-shortName">
                     {{ i18n.t('customer.shortName') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="c-shortName" name="shortName" [(ngModel)]="form.shortName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-4">
                 <label for="s-samplingMethod">
                     {{ i18n.t('customer.phoneNumber') }}
                     <span class="req">*</span>
@@ -232,39 +332,36 @@
             </div>
         </div>
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="c-englishName">
                     {{ i18n.t('customer.englishName') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="c-englishName" name="englishName" [(ngModel)]="form.englishName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-4">
                 <label for="c-taxCode">
                     {{ i18n.t('customer.taxCode') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="c-taxCode" name="taxCode" [(ngModel)]="form.taxCode" autocomplete="off" />
             </div>
-
-        </div>
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-4">
                 <label for="c-contactPerson">
                     {{ i18n.t('customer.contactPerson') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="c-contactPerson" name="contactPerson" [(ngModel)]="form.contactPerson" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-4">
                 <label for="c-phone">
                     {{ i18n.t('customer.phone') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="c-phone" name="phone" [(ngModel)]="form.phone" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-4">
                 <label for="c-email">
                     {{ i18n.t('customer.email') }}
                     <!-- <span class="req">*</span> -->
@@ -272,8 +369,9 @@
                 <input pInputText id="c-email" name="email" [(ngModel)]="form.email" autocomplete="off" />
             </div>
         </div>
-        <div class="field-row">
-            <div class="field">
+
+        <div class="field-row field-row--24">
+            <div class="field field col-24 col-md-12 col-lg-4">
                 <label for="c-countryId">
                     {{ i18n.t('customer.country') }}
                     <span class="req">*</span>
@@ -282,7 +380,7 @@
                           [(ngModel)]="form.countryId" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('customer.country.unset')" />
             </div>
-            <div class="field">
+            <div class="field field col-24 col-md-12 col-lg-4">
                 <label for="c-provinceId">
                     {{ i18n.t('customer.province') }}
                     <span class="req">*</span>
@@ -291,7 +389,7 @@
                           [(ngModel)]="form.provinceId" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('customer.province.unset')" />
             </div>
-            <div class="field">
+            <div class="field field col-24 col-md-12 col-lg-4">
                 <label for="c-districtId">
                     {{ i18n.t('customer.district') }}
                     <span class="req">*</span>
@@ -300,24 +398,15 @@
                           [(ngModel)]="form.districtId" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('customer.district.unset')" />
             </div>
-        </div>
-        <div class="field">
-            <label for="c-address">
-                {{ i18n.t('customer.address') }}
-                <span class="req">*</span>
-            </label>
-            <input pInputText id="c-address" name="address" [(ngModel)]="form.address" autocomplete="off" />
-        </div>
 
-        <div class="field-row">
-            <div class="field">
+            <div class="field field col-24 col-md-12 col-lg-4">
                 <label for="c-paymentTerm">
                     {{ i18n.t('customer.paymentTerm') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="c-paymentTerm" name="paymentTerm" [(ngModel)]="form.paymentTerm" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field field col-24 col-md-12 col-lg-4">
                 <label for="c-currencyId">
                     {{ i18n.t('customer.currency') }}
                     <!-- <span class="req">*</span> -->
@@ -326,7 +415,7 @@
                           [(ngModel)]="form.currencyId" [filter]="true" filterBy="label" [showClear]="true"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('customer.currency.unset')" />
             </div>
-            <div class="field">
+            <div class="field field col-24 col-md-12 col-lg-4">
                 <label for="c-defaultWarehouseId">
                     {{ i18n.t('customer.defaultWarehouse') }}
                     <!-- <span class="req">*</span> -->
@@ -337,129 +426,356 @@
             </div>
         </div>
 
+
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-12">
+                <label for="c-address">
+                    {{ i18n.t('customer.address') }}
+                    <span class="req">*</span>
+                </label>
+                <textarea pInputTextarea id="c-address" name="address" [(ngModel)]="form.address" autocomplete="off" [rows]="2"></textarea>
+            </div>
+            <div class="field col-24 col-md-12 col-lg-12">
+                <label for="c-remark">
+                    {{ i18n.t('customer.remark') }}
+                </label>
+                <textarea pInputTextarea id="c-remark" name="remark" [(ngModel)]="form.remark" autocomplete="off" [rows]="2"></textarea>
+            </div>
+        </div>
+
         <div class="field field--inline">
             <p-toggleswitch inputId="c-isActive" [(ngModel)]="form.isActive" />
-            <label for="c-isActive">{{ i18n.t('customer.isActive') }}</label>
-        </div>
-        <div class="field">
-            <label for="c-remark">
-                {{ i18n.t('customer.remark') }}
-                <!-- <span class="req">*</span> -->
-            </label>
-            <textarea pInputTextarea id="c-remark" name="remark" [(ngModel)]="form.remark" autocomplete="off" [rows]="2"></textarea>
+            <label for="c-isActive">{{ i18n.t('customer.active') }}</label>
         </div>
 
         <section class="panel lines">
-            <div class="panel__head">
-                <h2 class="panel__title">{{ i18n.t('customerContact.title') }}</h2>
-                <span class="panel__scope">
-                    {{ i18n.t('customerContact.lineCount', { count: contactRows().length || 0 }) }}
-                </span>
-                <button type="button" class="lines__add" (click)="addContactRow()">
-                    <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="1.8">
-                        <line x1="12" y1="5" x2="12" y2="19" />
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                    </svg>
-                    <span>{{ i18n.t('customerContact.addLine') }}</span>
-                </button>
-            </div>
 
-            <div class="lines__scroll">
-                <p-table [value]="contactRows()"
-                         [showGridlines]="true"
-                         class="grid grid--edit"
-                         scrollable="true"
-                         scrollHeight="flex">
-                    <ng-template #header>
-                        <tr>
-                            <th class="col-idx">#</th>
-                            <th class="col-contactName" colspan="2">
-                                {{ i18n.t('customerContact.contactName') }}
-                                <span class="req">*</span>
-                            </th>
-                            <th class="col-contactType">{{ i18n.t('customerContact.contactType') }}</th>
-                            <th class="col-position">{{ i18n.t('customerContact.position') }}</th>
-                            <th class="col-phone">
-                                {{ i18n.t('customerContact.phone') }}
-                                <span class="req">*</span>
-                            </th>
-                            <th class="col-email">{{ i18n.t('customerContact.email') }}</th>
-                            <!-- <th class="col-isPrimary">{{ i18n.t('customerContact.isPrimary') }}</th>
-                            <th class="col-isActive">{{ i18n.t('customerContact.isActive') }}</th> -->
-                            <th class="col-remark">{{ i18n.t('customerContact.remark') }}</th>
-                            <th class="col-act">{{ i18n.t('common.actions') }}</th>
-                        </tr>
-                    </ng-template>
+            <p-tabs value="contact">
+                <p-tablist>
+                    <p-tab value="contact">{{i18n.t('customerContact.title')}}</p-tab>
+                    <p-tab value="unitConversion">{{i18n.t('unit.conversion')}}</p-tab>
+                </p-tablist>
 
-                    <ng-template #body let-row let-i="rowIndex">
-                        <tr class="row row--edit">
-                            <td class="col-idx">{{ i + 1 }}</td>
-                            <td class="col-contactName">
-                                <input pInputText id="c-contactName" name="contactName" [(ngModel)]="row.contactName" autocomplete="off" />
-                            </td>
-                            <td class="col-isPrimary">
-                                <div class="flex items-center">
-                                    <p-checkbox [inputId]="'i-isPrimary-' + i" name="i-isPrimary" binary="true" [(ngModel)]="row.isPrimary" />
-                                    <label [for]="'i-isPrimary-' + i" class="ml-2"
-                                           [ngStyle]="{'text-wrap':'nowrap'}">
-                                        {{ i18n.t('customerContact.isPrimary') }}
-                                    </label>
-                                </div>
-                            </td>
-                            <td class="col-contactType">
-                                <p-select [options]="contactTypeOptions()"
-                                          optionLabel="label" optionValue="value" class="w-full"
-                                          [(ngModel)]="row.contactType"
-                                          [filter]="true"
-                                          filterBy="label"
-                                          appendTo="body"
-                                          [placeholder]="i18n.t('customerContact.contactType.unset')" />
-                            </td>
-                            <td class="col-position">
-                                <input pInputText id="c-position" name="position" [(ngModel)]="row.position" autocomplete="off" />
-                            </td>
-                            <td class="col-phone">
-                                <input pInputText id="c-phone" name="phone" [(ngModel)]="row.phone" autocomplete="off" />
-                            </td>
-                            <td class="col-email">
-                                <input pInputText id="c-email" name="email" [(ngModel)]="row.email" autocomplete="off" />
-                            </td>
-
-                            <!-- <td class="col-isActive">
-                                <input pInputText id="c-isActive" name="isActive" [(ngModel)]="row.isActive" autocomplete="off" />
-                            </td> -->
-                            <td class="col-remark">
-                                <textarea pInputTextarea name="remark" class="cell-input cell-input--text" [(ngModel)]="row.remark" autocomplete="off"
-                                          [rows]="2"></textarea>
-                            </td>
-
-
-                            <td class="col-act">
-                                <button type="button"
-                                        class="row-del"
-                                        [title]="i18n.t('customerContact.removeLine')"
-                                        [attr.aria-label]="i18n.t('customerContact.removeLine')"
-                                        (click)="removeContactRow(row)">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="6" y1="6" x2="18" y2="18" />
-                                        <line x1="18" y1="6" x2="6" y2="18" />
+                <p-tabpanels>
+                    <p-tabpanel value="contact">
+                        <section class="panel lines">
+                            <div class="panel__head">
+                                <h2 class="panel__title">{{ i18n.t('customerContact.title') }}</h2>
+                                <span class="panel__scope">
+                                    {{ i18n.t('customerContact.lineCount', { count: contactRows().length || 0 }) }}
+                                </span>
+                                <button type="button" class="lines__add" (click)="addContactRow()">
+                                    <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="1.8">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
                                     </svg>
+                                    <span>{{ i18n.t('customerContact.addLine') }}</span>
                                 </button>
-                            </td>
-                        </tr>
-                    </ng-template>
+                            </div>
 
-                    <ng-template #emptymessage>
-                        <tr>
-                            <td colspan="10">
-                                <p class="empty">{{ i18n.t('customerContact.emptyLine') }}</p>
-                            </td>
-                        </tr>
-                    </ng-template>
-                </p-table>
-            </div>
+                            <div class="lines__scroll">
+                                <p-table [value]="contactRows()"
+                                         [showGridlines]="true"
+                                         class="grid grid--edit"
+                                         scrollable="true"
+                                         scrollHeight="flex">
+                                    <ng-template #header>
+                                        <tr>
+                                            <th class="col-idx">#</th>
+                                            <th class="col-contactName" colspan="2">
+                                                {{ i18n.t('customerContact.contactName') }}
+                                                <span class="req">*</span>
+                                            </th>
+                                            <th class="col-contactType">{{ i18n.t('customerContact.contactType') }}</th>
+                                            <th class="col-position">{{ i18n.t('customerContact.position') }}</th>
+                                            <th class="col-phone">
+                                                {{ i18n.t('customerContact.phone') }}
+                                                <span class="req">*</span>
+                                            </th>
+                                            <th class="col-email">{{ i18n.t('customerContact.email') }}</th>
+                                            <!-- <th class="col-isPrimary">{{ i18n.t('customerContact.isPrimary') }}</th>
+                                                <th class="col-isActive">{{ i18n.t('customerContact.isActive') }}</th> -->
+                                            <th class="col-remark">{{ i18n.t('customerContact.remark') }}</th>
+                                            <th class="col-act">{{ i18n.t('common.actions') }}</th>
+                                        </tr>
+                                    </ng-template>
+
+                                    <ng-template #body let-row let-i="rowIndex">
+                                        <tr class="row row--edit">
+                                            <td class="col-idx">{{ i + 1 }}</td>
+                                            <td class="col-contactName">
+                                                <input pInputText class="cell-input w-full" [name]="'contactName-' + i" [(ngModel)]="row.contactName" autocomplete="off" />
+                                            </td>
+                                            <td class="col-isPrimary">
+                                                <div class="flex items-center">
+                                                    <p-checkbox [inputId]="'i-isPrimary-' + i" [name]="'i-isPrimary-' + i" binary="true" [(ngModel)]="row.isPrimary" />
+                                                    <label [for]="'i-isPrimary-' + i" class="ml-2"
+                                                           [ngStyle]="{'text-wrap':'nowrap'}">
+                                                        {{ i18n.t('customerContact.isPrimary') }}
+                                                    </label>
+                                                </div>
+                                            </td>
+                                            <td class="col-contactType">
+                                                <p-select [options]="contactTypeOptions()"
+                                                          optionLabel="label" optionValue="value" class="w-full"
+                                                          [(ngModel)]="row.contactType"
+                                                          [filter]="true"
+                                                          filterBy="label"
+                                                          appendTo="body"
+                                                          [placeholder]="i18n.t('customerContact.contactType.unset')" />
+                                            </td>
+                                            <td class="col-position">
+                                                <input pInputText class="cell-input w-full" [name]="'position-' + i" [(ngModel)]="row.position" autocomplete="off" />
+                                            </td>
+                                            <td class="col-phone">
+                                                <input pInputText class="cell-input w-full" [name]="'phone-' + i" [(ngModel)]="row.phone" autocomplete="off" />
+                                            </td>
+                                            <td class="col-email">
+                                                <input pInputText class="cell-input w-full" [name]="'email-' + i" [(ngModel)]="row.email" autocomplete="off" />
+                                            </td>
+
+                                            <!-- <td class="col-isActive">
+                                                    <input pInputText class="cell-input w-full" [name]="'isActive-' + i" [(ngModel)]="row.isActive" autocomplete="off" />
+                                                </td> -->
+                                            <td class="col-remark">
+                                                <textarea pInputTextarea [name]="'remark-' + i" class="w-full" [(ngModel)]="row.remark" autocomplete="off"
+                                                          [rows]="2"></textarea>
+                                            </td>
+
+
+                                            <td class="col-act">
+                                                <button type="button"
+                                                        class="row-del"
+                                                        [title]="i18n.t('customerContact.removeLine')"
+                                                        [attr.aria-label]="i18n.t('customerContact.removeLine')"
+                                                        (click)="removeContactRow(row)">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                                    </svg>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+
+                                    <ng-template #emptymessage>
+                                        <tr>
+                                            <td colspan="10">
+                                                <p class="empty">{{ i18n.t('customerContact.emptyLine') }}</p>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
+                        </section>
+                    </p-tabpanel>
+
+                    <p-tabpanel value="unitConversion">
+                        <section class="panel lines">
+                            <div class="panel__head">
+                                <h2 class="panel__title">{{ i18n.t('unit.conversion') }}</h2>
+                                <span class="panel__scope">{{ i18n.t('purchaseOrderDetail.lineCount', { count: unitConversionRows().length }) }}</span>
+                                <button type="button" class="lines__add" (click)="addUnitRow()">
+                                    <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="1.8">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    <span>{{ i18n.t('customerContact.addLine') }}</span>
+                                </button>
+                            </div>
+
+                            <div class="lines__scroll">
+                                <p-table [value]="unitConversionRows()"
+                                         [showGridlines]="true"
+                                         class="grid grid--edit"
+                                         scrollable="true"
+                                         scrollHeight="flex">
+                                    <ng-template #header>
+                                        <tr>
+                                            <th class="col-idx">#</th>
+                                            <th class="col-product">{{ i18n.t('unitConversionPartners.product') }}</th>
+                                            <th class="col-unitfrom">{{ i18n.t('unitConversionPartners.fromUnit') }}</th>
+                                            <th class="col-unitto">{{ i18n.t('unitConversionPartners.toUnit') }}</th>
+                                            <th class="col-factor">{{ i18n.t('unitConversionPartners.factor') }}</th>
+                                            <th class="col-formula">{{ i18n.t('unitConversionPartners.formula') }}</th>
+                                            <th class="col-effectiveFrom">{{ i18n.t('unitConversionPartners.effectiveFrom') }}</th>
+                                            <th class="col-effectiveTo">{{ i18n.t('unitConversionPartners.effectiveTo') }}</th>
+                                            <th class="col-isDefault"></th>
+                                            <!-- <th class="col-isDefault">{{ i18n.t('unitConversionPartners.isDefault') }}</th>
+                                            <th class="col-isActive">{{ i18n.t('unitConversionPartners.isActive') }}</th> -->
+                                            <th class="col-note">{{ i18n.t('unitConversionPartners.note') }}</th>
+                                            <th class="col-act">{{ i18n.t('common.actions') }}</th>
+                                        </tr>
+                                    </ng-template>
+
+                                    <ng-template #body let-row let-i="rowIndex">
+                                        <tr class="row row--edit">
+                                            <td class="col-idx">{{ i + 1 }}</td>
+                                            <td class="col-product">
+                                                <p-select [options]="productOptions()" optionLabel="label" optionValue="value"
+                                                          [(ngModel)]="row.productId" [filter]="true" [showClear]="true"
+                                                          filterBy="label" [resetFilterOnHide]="true"
+                                                          [filterPlaceholder]="i18n.t('common.search')"
+                                                          [placeholder]="i18n.t('goodsIssueDetail.selectProduct')"
+                                                          [emptyFilterMessage]="i18n.t('goodsIssueDetail.noProduct')" appendTo="body"
+                                                          class="w-full" panelStyleClass="grid-picker" scrollHeight="18rem">
+
+                                                    <ng-template #header>
+                                                        <div class="picker-row picker-row--head">
+                                                            <span class="picker-cell">{{ i18n.t('product.code') }}</span>
+                                                            <span class="picker-cell">{{ i18n.t('product.name') }}</span>
+                                                            <span class="picker-cell picker-cell--center">{{ i18n.t('product.unit')
+                                                                }}</span>
+                                                            <span class="picker-cell">{{ i18n.t('product.drawingNo') }}</span>
+                                                            <span class="picker-cell picker-cell--center">{{ i18n.t('common.status')
+                                                                }}</span>
+                                                        </div>
+                                                    </ng-template>
+
+                                                    <ng-template #item let-opt>
+                                                        <div class="picker-row">
+                                                            <span class="picker-cell picker-cell--code">{{ opt.code }}</span>
+                                                            <span class="picker-cell" [title]="opt.name">{{ opt.name }}</span>
+                                                            <span class="picker-cell picker-cell--center">{{ opt.unit || '—' }}</span>
+                                                            <span class="picker-cell picker-cell--muted" [title]="opt.drawingNo">
+                                                                {{ opt.drawingNo || '—' }}
+                                                            </span>
+                                                            <span class="picker-cell picker-cell--center">
+                                                                @if (opt.statusLabel) {
+                                                                <p-tag [severity]="opt.statusSeverity" [value]="opt.statusLabel"
+                                                                       [rounded]="true" />
+                                                                } @else {
+                                                                <span class="picker-cell--muted">—</span>
+                                                                }
+                                                            </span>
+                                                        </div>
+                                                    </ng-template>
+                                                </p-select>
+                                            </td>
+
+                                            <td class="col-unitfrom">
+                                                <p-select [options]="unitOptions()"
+                                                          [group]="true"
+                                                          optionGroupLabel="label"
+                                                          optionGroupChildren="items"
+                                                          optionLabel="label"
+                                                          optionValue="value"
+                                                          [ngModel]="row.fromUnitId || null"
+                                                          (ngModelChange)="row.fromUnitId = $event ?? null"
+                                                          [filter]="true"
+                                                          filterBy="label"
+                                                          [showClear]="true"
+                                                          [placeholder]="i18n.t('purchaseOrderDetail.selectUnit')"
+                                                          appendTo="body"
+                                                          class="w-full" />
+                                            </td>
+
+                                            <td class="col-unitto">
+                                                <p-select [options]="unitOptions()"
+                                                          [group]="true"
+                                                          optionGroupLabel="label"
+                                                          optionGroupChildren="items"
+                                                          optionLabel="label"
+                                                          optionValue="value"
+                                                          [ngModel]="row.toUnitId || null"
+                                                          (ngModelChange)="row.toUnitId = $event ?? 0"
+                                                          [filter]="true"
+                                                          filterBy="label"
+                                                          [placeholder]="i18n.t('purchaseOrderDetail.selectUnit')"
+                                                          appendTo="body"
+                                                          class="w-full" />
+                                            </td>
+
+                                            <td class="col-factor">
+                                                <p-inputnumber inputStyleClass="cell-input cell-input--num w-full"
+                                                               class="w-full"
+                                                               [name]="'factor-' + i"
+                                                               [(ngModel)]="row.factor"
+                                                               mode="decimal"
+                                                               [showButtons]="true"
+                                                               [minFractionDigits]="2" [maxFractionDigits]="2"
+                                                               [min]="0" [locale]="'en-US'" />
+                                            </td>
+
+                                            <td class="col-formula">
+                                                <div class="flex flex-wrap gap-4" [ngStyle]="{'justify-content':'space-around'}">
+                                                    <div class="flex items-center">
+                                                        <p-radiobutton [name]="'formulaType-' + i" [value]="1" [(ngModel)]="row.formulaType" [inputId]="'u-formulaType1-' + i" />
+                                                        <label [for]="'u-formulaType1-' + i" class="ml-2">{{ i18n.t('unit.multiply') }}</label>
+                                                    </div>
+
+                                                    <div class="flex items-center" [ngStyle]="{marginLeft:'20px'}">
+                                                        <p-radiobutton [name]="'formulaType-' + i" [value]="2" [(ngModel)]="row.formulaType" [inputId]="'u-formulaType2-' + i" />
+                                                        <label [for]="'u-formulaType2-' + i" class="ml-2">{{ i18n.t('unit.divide') }}</label>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td class="col-effectiveFrom">
+                                                <input pInputText class="cell-input w-full" type="date" [name]="'uc-effectiveFrom-' + i"
+                                                       [(ngModel)]="row.effectiveFrom" autocomplete="off" />
+                                            </td>
+
+                                            <td class="col-effectiveTo">
+                                                <input pInputText class="cell-input w-full" type="date" [name]="'uc-effectiveTo-' + i"
+                                                       [(ngModel)]="row.effectiveTo" autocomplete="off" />
+                                            </td>
+
+                                            <!-- <td class="col-isDefault">
+                                                <p-checkbox [inputId]="'uc-isDefault-' + i" [name]="'uc-isDefault-' + i" binary="true" [(ngModel)]="row.isDefault" />
+                                                <p-checkbox [inputId]="'uc-isActive-' + i" [name]="'uc-isActive-' + i" binary="true" [(ngModel)]="row.isActive" />
+                                            </td> -->
+
+                                            <td class="col-isActive">
+                                                <div class="field field--inline">
+                                                    <p-toggleswitch [inputId]="'uc-isDefault-' + i" [(ngModel)]="row.isDefault" />
+                                                    <label [for]="'uc-isDefault-' + i">{{ i18n.t('lotRuleProduct.isDefault') }}</label>
+                                                </div>
+
+                                                <div class="field field--inline" [ngStyle]="{'margin-top':'.5em'}">
+                                                    <p-toggleswitch [inputId]="'uc-isActive-' + i" [(ngModel)]="row.isActive" />
+                                                    <label [for]="'uc-isActive-' + i">{{ i18n.t('customer.active') }}</label>
+                                                </div>
+                                            </td>
+
+                                            <td class="col-note">
+                                                <textarea pInputTextarea [name]="'uc-note-' + i" class="w-full" [(ngModel)]="row.note" autocomplete="off"
+                                                          [rows]="2"></textarea>
+                                            </td>
+
+                                            <td class="col-act">
+                                                <button type="button"
+                                                        class="row-del"
+                                                        [title]="i18n.t('customerContact.removeLine')"
+                                                        [attr.aria-label]="i18n.t('customerContact.removeLine')"
+                                                        (click)="removeUnitRow(row)">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                                    </svg>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+
+                                    <ng-template #emptymessage>
+                                        <tr>
+                                            <td colspan="12">
+                                                <p class="empty">{{ i18n.t('unit.empty.conversion') }}</p>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
+                        </section>
+                    </p-tabpanel>
+                </p-tabpanels>
+            </p-tabs>
+
         </section>
+
     </div>
 
     <ng-template #footer>

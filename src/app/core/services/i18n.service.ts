@@ -1,5 +1,6 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Lang, TRANSLATIONS } from '../i18n/translations';
+import { DATE_FORMATS, DATETIME_FORMATS, formatLocalizedDate } from '../../shared/utils/date-format';
 import { SecureStorageService } from './secure-storage.service';
 
 const STORAGE_KEY = 'app:lang';
@@ -22,6 +23,8 @@ export class I18nService {
 
   private readonly _lang = signal<Lang>(this._restore());
   readonly lang = this._lang.asReadonly();
+  readonly dateFormat = computed(() => DATE_FORMATS[this._lang()]);
+  readonly dateTimeFormat = computed(() => DATETIME_FORMATS[this._lang()]);
 
   constructor() {
     this._applyDocumentLang();
@@ -56,6 +59,18 @@ export class I18nService {
       // value could not be formatted — render nothing rather than the word "null".
       return params[name] == null ? '' : String(params[name]);
     });
+  }
+
+  /**
+   * Formats a date reactively using the active language (`dd/MM/yyyy` for `vi`,
+   * `yyyy-MM-dd` for `en`), returning `fallback` when empty or invalid.
+   */
+  formatDate(
+    value: string | number | Date | null | undefined,
+    includeTime = false,
+    fallback = '—',
+  ): string {
+    return formatLocalizedDate(value, this._lang(), includeTime, fallback);
   }
 
   private _restore(): Lang {
