@@ -64,4 +64,29 @@ describe('SystemSettingApiService (QC before warehouse)', () => {
     expect(req.request.body).toEqual(settings);
     req.flush({ success: true, statusCode: 200, data: settings });
   });
+
+  it('should GET and PUT packing settings and barcode config', () => {
+    const packingCfg = {
+      enableManagement: true,
+      enableMinMaxConversion: true,
+      prePackQtyVariancePolicy: 'WarnAndBlock' as const,
+    };
+
+    service.updatePackingSettings(packingCfg).subscribe(result => {
+      expect(result.enableManagement).toBeTrue();
+      expect(result.prePackQtyVariancePolicy).toBe('WarnAndBlock');
+    });
+    const req1 = httpMock.expectOne(`${environment.apiUrl}/settings/packing`);
+    expect(req1.request.method).toBe('PUT');
+    req1.flush({ success: true, statusCode: 200, data: packingCfg });
+
+    const barcodeCfg = { separator: '|', fields: ['PackageCode', 'ProductCode'] };
+    service.updatePackingBarcodeConfig(barcodeCfg).subscribe(result => {
+      expect(result.separator).toBe('|');
+      expect(result.fields).toEqual(['PackageCode', 'ProductCode']);
+    });
+    const req2 = httpMock.expectOne(`${environment.apiUrl}/settings/packing/barcode-config`);
+    expect(req2.request.method).toBe('PUT');
+    req2.flush({ success: true, statusCode: 200, data: barcodeCfg });
+  });
 });

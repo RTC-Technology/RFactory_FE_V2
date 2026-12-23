@@ -1,0 +1,24 @@
+.packing-page { padding: 1.25rem; }
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap; }
+.page-title { margin: 0; font-size: 1.4rem; font-weight: 700; color: var(--text-primary); }
+.page-sub { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-muted); }
+.header-actions { display: flex; gap: 0.5rem; }
+.warn-banner { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: 8px; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; margin-bottom: 1rem; font-size: 0.85rem; }
+.err-banner { padding: 0.6rem 0.9rem; border-radius: 6px; background: #fee2e2; border: 1px solid #ef4444; color: #991b1b; margin-bottom: 0.75rem; font-size: 0.85rem; }
+.card { background: var(--card-bg, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 10px; padding: 1rem; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+.toolbar-left { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.action-row { display: flex; justify-content: center; gap: 0.15rem; }
+.detail-title { margin: 0 0 0.75rem; font-size: 1rem; font-weight: 700; }
+.form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.col-span-2 { grid-column: span 2; }
+.col-span-3 { grid-column: span 3; }
+.lbl { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.25rem; }
+.flex-flags { display: flex; gap: 1.5rem; align-items: center; padding-top: 0.25rem; }
+.check-inline { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; font-size: 0.875rem; }
+.mat-section { margin-top: 1rem; border-top: 1px solid var(--border, #e2e8f0); padding-top: 0.75rem; }
+.mat-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+.mat-head h4 { margin: 0; font-size: 0.95rem; font-weight: 700; }
+.mat-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.mat-table th, .mat-table td { border: 1px solid #e2e8f0; padding: 0.4rem; text-align: left; }
+.mat-table th { background: #f8fafc; font-weight: 600; }

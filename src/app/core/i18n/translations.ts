@@ -271,6 +271,59 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 		en: 'Select at least one QC result when auto-create receipt is on.',
 	},
 
+	// Đóng gói sau sản xuất (AMIS Packing)
+	'settings.packing.title': { vi: 'Quản lý đóng gói sản xuất', en: 'Post-production packing management' },
+	'settings.packing.desc': {
+		vi: 'Bật nghiệp vụ Định mức đóng gói, Lệnh đóng gói, Sinh mã định danh, In tem và Theo dõi tiến độ đóng gói.',
+		en: 'Enable Packing BOMs, Packing Orders, package serial ID generation, label printing, and packing progress tracking.',
+	},
+	'settings.packing.enableManagement': {
+		vi: 'Cho phép quản lý lệnh đóng gói và theo dõi tiến độ đóng gói sản phẩm',
+		en: 'Enable packing order management & progress tracking',
+	},
+	'settings.packing.enableManagementHint': {
+		vi: 'Khi bật, các màn hình Định mức đóng gói và Lệnh đóng gói được kích hoạt trong quy trình sản xuất.',
+		en: 'When enabled, Packing BOMs and Packing Orders are active across production workflows.',
+	},
+	'settings.packing.enableMinMaxConversion': {
+		vi: 'Cho phép quản lý tỷ lệ chuyển đổi tối thiểu và tối đa giữa ĐVT trước đóng gói và ĐVT đóng gói',
+		en: 'Enable min/max conversion rate bounds between pre-pack & packed UoM',
+	},
+	'settings.packing.enableMinMaxConversionHint': {
+		vi: 'Cho phép nhập biên độ sai số (tối thiểu/tối đa) trên Định mức đóng gói và phân bổ SL SP trước đóng gói thực tế.',
+		en: 'Allows declaring min/max conversion tolerance on Packing BOMs and reallocating actual pre-packed quantities.',
+	},
+	'settings.packing.variancePolicy': {
+		vi: 'Cảnh báo SL SP trước đóng gói thực tế khác tỷ lệ chuyển đổi chuẩn',
+		en: 'Policy when actual pre-pack qty differs from standard BOM ratio',
+	},
+	'settings.packing.policy.noWarn': { vi: 'Không cảnh báo', en: 'No warning' },
+	'settings.packing.policy.warnAndAllow': { vi: 'Cảnh báo và cho lưu', en: 'Warn and allow save' },
+	'settings.packing.policy.warnAndBlock': { vi: 'Cảnh báo và không cho lưu', en: 'Warn and block save' },
+	'settings.packing.save': { vi: 'Lưu thiết lập đóng gói', en: 'Save packing settings' },
+	'settings.packing.saved': { vi: 'Đã lưu thiết lập đóng gói.', en: 'Packing settings saved.' },
+	'settings.packing.errLoad': { vi: 'Không thể tải thiết lập đóng gói.', en: 'Failed to load packing settings.' },
+	'settings.packing.errSave': { vi: 'Không thể lưu thiết lập đóng gói.', en: 'Failed to save packing settings.' },
+
+	// Tháo dỡ (AMIS Disassembly)
+	'settings.disassembly.title': { vi: 'Quản lý lệnh tháo dỡ', en: 'Disassembly management' },
+	'settings.disassembly.desc': {
+		vi: 'Bật nghiệp vụ Định mức tháo dỡ (BOM ngược), Lệnh tháo dỡ, Phiếu thống kê và Tiến độ tháo dỡ.',
+		en: 'Enable Disassembly BOMs, Disassembly Orders, Disassembly Statistics, and Progress tracking.',
+	},
+	'settings.disassembly.enableManagement': {
+		vi: 'Tùy chọn quản lý lệnh tháo dỡ',
+		en: 'Enable disassembly order management',
+	},
+	'settings.disassembly.enableManagementHint': {
+		vi: 'Cho phép lập định mức tháo dỡ, điều phối lệnh tháo dỡ từ đơn hàng/kế hoạch/LSX và nhập kho thu hồi.',
+		en: 'Allows declaring reverse BOMs, scheduling disassembly orders, and receiving recovered goods.',
+	},
+	'settings.disassembly.save': { vi: 'Lưu thiết lập tháo dỡ', en: 'Save disassembly settings' },
+	'settings.disassembly.saved': { vi: 'Đã lưu thiết lập tháo dỡ.', en: 'Disassembly settings saved.' },
+	'settings.disassembly.errLoad': { vi: 'Không thể tải thiết lập tháo dỡ.', en: 'Failed to load disassembly settings.' },
+	'settings.disassembly.errSave': { vi: 'Không thể lưu thiết lập tháo dỡ.', en: 'Failed to save disassembly settings.' },
+
 	// ─── Menu manager ─────────────────────────────────────────────────────────
 	'menu.title': { vi: 'Khai báo menu', en: 'Menu declaration' },
 	'menu.subtitle': {

@@ -1,0 +1,46 @@
+.packing-page { padding: 1.25rem; }
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap; }
+.page-title { margin: 0; font-size: 1.4rem; font-weight: 700; }
+.page-sub { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-muted); }
+.header-actions, .flex-row { display: flex; align-items: center; gap: 0.5rem; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.warn-banner { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: 8px; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; margin-bottom: 1rem; font-size: 0.85rem; }
+.err-banner { padding: 0.6rem 0.9rem; border-radius: 6px; background: #fee2e2; border: 1px solid #ef4444; color: #991b1b; margin-bottom: 0.75rem; font-size: 0.85rem; }
+.banner-cta { display: flex; justify-content: space-between; align-items: center; background: #fffbeb; border: 1px solid #fbbf24; border-radius: 8px; padding: 0.6rem 0.9rem; margin-bottom: 0.75rem; font-size: 0.85rem; color: #92400e; }
+.card { background: var(--card-bg, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 10px; padding: 1rem; }
+.status-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.65rem; margin-bottom: 0.75rem; }
+.status-tab { display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid transparent; background: transparent; padding: 0.35rem 0.75rem; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: #475569; }
+.status-tab.active { background: #eef2ff; border-color: #6366f1; color: #3730a3; }
+.status-tab .badge { background: #e2e8f0; border-radius: 999px; padding: 0.1rem 0.45rem; font-size: 0.72rem; }
+.toolbar { display: flex; justify-content: space-between; margin-bottom: 0.75rem; gap: 0.5rem; flex-wrap: wrap; }
+.toolbar-left { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.progress-mini { display: flex; align-items: center; gap: 0.5rem; }
+.action-row { display: flex; justify-content: center; gap: 0.1rem; }
+.subtabs { display: flex; gap: 0.5rem; border-bottom: 1px solid #e2e8f0; margin-bottom: 0.75rem; }
+.subtab { border: none; border-bottom: 2px solid transparent; background: transparent; padding: 0.45rem 0.75rem; font-weight: 600; font-size: 0.85rem; color: #64748b; cursor: pointer; }
+.subtab.active { color: #0f766e; border-bottom-color: #0f766e; }
+.form-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+.form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.col-span-2 { grid-column: span 2; }
+.lbl { display: block; font-size: 0.75rem; font-weight: 600; color: #64748b; margin-bottom: 0.2rem; }
+.mat-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+.mat-table th, .mat-table td { border: 1px solid #e2e8f0; padding: 0.4rem; text-align: left; }
+.mat-table th { background: #f8fafc; font-weight: 600; }
+.progress-head-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem; }
+.progress-summary-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.9rem; background: #f8fafc; }
+.kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.65rem; }
+.kpi-box { border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 0.6rem 0.8rem; }
+.kpi-lbl { font-size: 0.75rem; color: #64748b; font-weight: 600; }
+.kpi-val { font-size: 1.25rem; font-weight: 700; margin-top: 0.2rem; }
+.kpi-blue .kpi-val { color: #2563eb; }
+.kpi-amber .kpi-val { color: #d97706; }
+.kpi-green .kpi-val { color: #16a34a; }
+.kpi-red .kpi-val { color: #dc2626; }
+.label-grid, .label-grid-print { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+.sticker-preview-card { display: flex; align-items: center; gap: 0.75rem; border: 1px solid #334155; border-radius: 6px; padding: 0.65rem; background: #fff; page-break-inside: avoid; }
+.sticker-info { font-size: 0.8rem; line-height: 1.4; }
+.print-only { display: none; }
+@media print {
+  .no-print, .p-dialog, .p-dialog-mask { display: none !important; }
+  .print-only { display: block !important; }
+}

@@ -16,6 +16,13 @@
     <div class="header-actions">
       <button
         pButton
+        label="Thiết lập mã vạch / mã QR"
+        icon="pi pi-sliders-h"
+        class="p-button-outlined p-button-info"
+        (click)="openBarcodeConfig()"
+      ></button>
+      <button
+        pButton
         label="QR Code Generator"
         icon="pi pi-qrcode"
         class="p-button-outlined p-button-secondary"
@@ -167,12 +174,35 @@
 
             <div class="form-row">
               <div class="field-col">
-                <label class="field-label">Width (mm)</label>
-                <p-inputNumber [ngModel]="formWidthMm()" (ngModelChange)="formWidthMm.set($event)" [min]="20" [max]="300" styleClass="w-full"></p-inputNumber>
+                <label class="field-label">Paper Preset (Khổ giấy)</label>
+                <p-select
+                  [options]="paperPresets"
+                  optionLabel="label"
+                  optionValue="value"
+                  [ngModel]="formPaperPreset()"
+                  (ngModelChange)="onPaperPresetChange($event)"
+                  styleClass="w-full"
+                ></p-select>
               </div>
               <div class="field-col">
-                <label class="field-label">Height (mm)</label>
-                <p-inputNumber [ngModel]="formHeightMm()" (ngModelChange)="formHeightMm.set($event)" [min]="20" [max]="300" styleClass="w-full"></p-inputNumber>
+                <label class="field-label">Width × Height (mm)</label>
+                <div class="flex-align gap-2">
+                  <p-inputNumber [ngModel]="formWidthMm()" (ngModelChange)="formWidthMm.set($event)" [min]="20" [max]="300" styleClass="w-full"></p-inputNumber>
+                  <span>×</span>
+                  <p-inputNumber [ngModel]="formHeightMm()" (ngModelChange)="formHeightMm.set($event)" [min]="20" [max]="300" styleClass="w-full"></p-inputNumber>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field-col">
+                <label class="field-label">Margins Top / Right / Bottom / Left (mm)</label>
+                <div class="flex-align gap-1">
+                  <p-inputNumber [ngModel]="formMarginTopMm()" (ngModelChange)="formMarginTopMm.set($event)" [min]="0" [max]="25" styleClass="w-full"></p-inputNumber>
+                  <p-inputNumber [ngModel]="formMarginRightMm()" (ngModelChange)="formMarginRightMm.set($event)" [min]="0" [max]="25" styleClass="w-full"></p-inputNumber>
+                  <p-inputNumber [ngModel]="formMarginBottomMm()" (ngModelChange)="formMarginBottomMm.set($event)" [min]="0" [max]="25" styleClass="w-full"></p-inputNumber>
+                  <p-inputNumber [ngModel]="formMarginLeftMm()" (ngModelChange)="formMarginLeftMm.set($event)" [min]="0" [max]="25" styleClass="w-full"></p-inputNumber>
+                </div>
               </div>
             </div>
 
@@ -222,11 +252,27 @@
             </div>
           </div>
 
+          <!-- Dynamic Packing Tokens -->
+          <div *ngIf="formEntityType() === 'PACKING_PACKAGE'" class="control-section">
+            <h4 class="section-title"><i class="pi pi-tag"></i> Dữ liệu động đóng gói (Nhấn để thêm)</h4>
+            <div class="token-chip-grid">
+              <button
+                *ngFor="let tok of dynamicTokens"
+                type="button"
+                class="token-chip-btn"
+                (click)="addDynamicTokenField(tok)"
+              >
+                <span>{{ tok.label }}</span>
+                <code>{{ tok.token }}</code>
+              </button>
+            </div>
+          </div>
+
           <!-- Field Binding Configuration -->
           <div class="control-section">
             <h4 class="section-title"><i class="pi pi-list"></i> Field Layout &amp; Typography</h4>
             <div class="field-config-table">
-              <div *ngFor="let field of formFields()" class="field-config-row">
+              <div *ngFor="let field of formFields(); let idx = index" class="field-config-row">
                 <div class="field-vis">
                   <p-checkbox [(ngModel)]="field.visible" [binary]="true"></p-checkbox>
                 </div>
@@ -237,7 +283,7 @@
                   <input type="number" [(ngModel)]="field.fontSize" min="8" max="28" class="size-input" title="Font Size (px)" />
                   <span class="text-xs text-secondary">px</span>
                 </div>
-                <div class="field-bold">
+                <div class="field-bold flex-align gap-1">
                   <button
                     type="button"
                     class="bold-toggle-btn"
@@ -247,6 +293,8 @@
                   >
                     <strong>B</strong>
                   </button>
+                  <button type="button" class="bold-toggle-btn" (click)="moveField(idx, -1)" title="Move Up">↑</button>
+                  <button type="button" class="bold-toggle-btn" (click)="moveField(idx, 1)" title="Move Down">↓</button>
                 </div>
               </div>
             </div>
@@ -257,7 +305,15 @@
         <div class="designer-preview">
           <div class="preview-header">
             <h4 class="section-title"><i class="pi pi-eye"></i> Live Print Preview</h4>
-            <span class="text-xs text-secondary font-mono">{{ formWidthMm() }} × {{ formHeightMm() }} mm ({{ formOrientation() }})</span>
+            <div class="flex-align gap-2">
+              <span class="text-xs text-secondary">Zoom: {{ formZoomPercent() }}%</span>
+              <input type="range" min="70" max="150" [ngModel]="formZoomPercent()" (ngModelChange)="formZoomPercent.set($event)" />
+              <span class="text-xs text-secondary font-mono">{{ formWidthMm() }} × {{ formHeightMm() }} mm</span>
+            </div>
+          </div>
+
+          <div *ngIf="printableOverflow()" class="form-error-banner mb-2">
+            <i class="pi pi-exclamation-triangle"></i> Cảnh báo: Vùng lề đang vượt quá vùng in khả dụng!
           </div>
 
           <div class="preview-canvas-box">
@@ -265,8 +321,14 @@
             <div
               class="visual-sticker-tag"
               [class.has-border]="formShowBorder()"
+              [class.overflow-warn]="printableOverflow()"
               [style.width.mm]="formWidthMm()"
               [style.height.mm]="formHeightMm()"
+              [style.paddingTop.mm]="formMarginTopMm()"
+              [style.paddingRight.mm]="formMarginRightMm()"
+              [style.paddingBottom.mm]="formMarginBottomMm()"
+              [style.paddingLeft.mm]="formMarginLeftMm()"
+              [style.transform]="'scale(' + (formZoomPercent() / 100) + ')'"
               [style.aspectRatio]="formWidthMm() + '/' + formHeightMm()"
             >
               <!-- Sticker Header -->
@@ -330,6 +392,57 @@
     <ng-template pTemplate="footer">
       <button pButton label="Cancel" class="p-button-text p-button-secondary" (click)="editorOpen.set(false)"></button>
       <button pButton label="Save Template" icon="pi pi-check" class="p-button-primary" [loading]="saving()" (click)="save()"></button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- BARCODE / QR PAYLOAD CONFIGURATION MODAL -->
+  <p-dialog
+    [(visible)]="barcodeConfigOpen"
+    [modal]="true"
+    [style]="{ width: '640px', maxWidth: '95vw' }"
+    header="Thiết lập cấu trúc mã vạch / mã QR đóng gói"
+  >
+    <div class="barcode-cfg-body">
+      <div class="mb-3">
+        <label class="field-label">Ký tự ngăn cách (Separator)</label>
+        <input pInputText [ngModel]="barcodeSeparator()" (ngModelChange)="barcodeSeparator.set($event)" maxlength="5" style="width: 120px" />
+        <small class="text-secondary ml-2">Mặc định: <code>|</code></small>
+      </div>
+
+      <div class="mb-3">
+        <label class="field-label">Các trường có thể chọn</label>
+        <div class="token-chip-grid">
+          <label *ngFor="let opt of barcodeFieldOptions" class="checkbox-item">
+            <p-checkbox
+              [binary]="true"
+              [ngModel]="isBarcodeFieldEnabled(opt.key)"
+              (ngModelChange)="toggleBarcodeField(opt.key, $event)"
+            ></p-checkbox>
+            <span>{{ opt.label }}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="field-label">Thứ tự cấu thành mã QR / Mã vạch</label>
+        <div class="order-list">
+          <div *ngFor="let k of barcodeSelectedFields(); let i = index" class="order-pill">
+            <span>{{ i + 1 }}. {{ k }}</span>
+            <button type="button" class="bold-toggle-btn" (click)="moveBarcodeField(k, -1)">←</button>
+            <button type="button" class="bold-toggle-btn" (click)="moveBarcodeField(k, 1)">→</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sample-payload-box">
+        <span class="text-xs text-secondary">Chuỗi mẫu sinh ra:</span>
+        <div class="font-mono font-bold mt-1">{{ barcodeSamplePayload() }}</div>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <button pButton label="Hủy" class="p-button-text p-button-secondary" (click)="barcodeConfigOpen.set(false)"></button>
+      <button pButton label="Lưu cấu hình" icon="pi pi-check" class="p-button-primary" [loading]="barcodeSaving()" (click)="saveBarcodeConfig()"></button>
     </ng-template>
   </p-dialog>
 

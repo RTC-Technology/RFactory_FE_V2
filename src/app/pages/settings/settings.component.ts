@@ -7,7 +7,14 @@ import { TabService } from '../../core/services/tab.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { SystemSettingApiService } from '../../core/services/system-setting-api.service';
 import {
-  DEFAULT_QC_WAREHOUSE_SETTINGS, QC_AUTO_CREATE_QUALITIES, QC_PRODUCTION_STATUS_RULES,
+  DEFAULT_DISASSEMBLY_SETTINGS,
+  DEFAULT_PACKING_SETTINGS,
+  DEFAULT_QC_WAREHOUSE_SETTINGS,
+  DisassemblySettingsDto,
+  PACKING_VARIANCE_POLICIES,
+  PackingSettingsDto,
+  QC_AUTO_CREATE_QUALITIES,
+  QC_PRODUCTION_STATUS_RULES,
   QcWarehouseSettingsDto,
 } from '../../domain/models/system-setting.model';
 import { Lang } from '../../core/i18n/translations';
@@ -137,6 +144,99 @@ import { Lang } from '../../core/i18n/translations';
           </div>
         </div>
 
+        <!-- Đóng gói sau sản xuất (AMIS Packing) -->
+        <div class="glass-card settings-panel">
+          <h3>{{ i18n.t('settings.packing.title') }}</h3>
+          <p class="settings-panel__desc">{{ i18n.t('settings.packing.desc') }}</p>
+
+          @if (packingError()) {
+          <div class="settings-error">{{ packingError() }}</div>
+          }
+          @if (packingSaved()) {
+          <div class="settings-ok">{{ packingSaved() }}</div>
+          }
+
+          <label class="check">
+            <input type="checkbox"
+                   [checked]="packingSettings().enableManagement"
+                   [disabled]="packingBusy()"
+                   (change)="patchPackingSettings('enableManagement', $any($event.target).checked)" />
+            <span>
+              <strong>{{ i18n.t('settings.packing.enableManagement') }}</strong>
+              <em>{{ i18n.t('settings.packing.enableManagementHint') }}</em>
+            </span>
+          </label>
+
+          @if (packingSettings().enableManagement) {
+          <label class="check">
+            <input type="checkbox"
+                   [checked]="packingSettings().enableMinMaxConversion"
+                   [disabled]="packingBusy()"
+                   (change)="patchPackingSettings('enableMinMaxConversion', $any($event.target).checked)" />
+            <span>
+              <strong>{{ i18n.t('settings.packing.enableMinMaxConversion') }}</strong>
+              <em>{{ i18n.t('settings.packing.enableMinMaxConversionHint') }}</em>
+            </span>
+          </label>
+
+          @if (packingSettings().enableMinMaxConversion) {
+          <div class="form-group">
+            <label for="settings-packing-policy">{{ i18n.t('settings.packing.variancePolicy') }}</label>
+            <select id="settings-packing-policy" class="form-input"
+                    [value]="packingSettings().prePackQtyVariancePolicy"
+                    [disabled]="packingBusy()"
+                    (change)="patchPackingSettings('prePackQtyVariancePolicy', $any($event.target).value)">
+              @for (opt of packingPolicyOptions(); track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+          }
+          }
+
+          <div class="settings-actions">
+            <button class="btn btn--primary" [disabled]="packingBusy()" (click)="savePackingSettings()">
+              {{ packingSaving() ? i18n.t('common.saving') : i18n.t('settings.packing.save') }}
+            </button>
+            <button class="btn btn--ghost btn--sm" [disabled]="packingLoading() || packingSaving()" (click)="loadPackingSettings()">
+              {{ i18n.t('common.reload') }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Quản lý Lệnh tháo dỡ (AMIS Disassembly) -->
+        <div class="glass-card settings-panel">
+          <h3>{{ i18n.t('settings.disassembly.title') }}</h3>
+          <p class="settings-panel__desc">{{ i18n.t('settings.disassembly.desc') }}</p>
+
+          @if (disError()) {
+          <div class="settings-error">{{ disError() }}</div>
+          }
+          @if (disSaved()) {
+          <div class="settings-ok">{{ disSaved() }}</div>
+          }
+
+          <label class="check">
+            <input type="checkbox"
+                   [checked]="disSettings().enableManagement"
+                   [disabled]="disBusy()"
+                   (change)="patchDisassemblyEnable($any($event.target).checked)" />
+            <span>
+              <strong>{{ i18n.t('settings.disassembly.enableManagement') }}</strong>
+              <em>{{ i18n.t('settings.disassembly.enableManagementHint') }}</em>
+            </span>
+          </label>
+
+          <div class="settings-actions">
+            <button class="btn btn--primary" [disabled]="disBusy()" (click)="saveDisassemblySettings()">
+              {{ disSaving() ? i18n.t('common.saving') : i18n.t('settings.disassembly.save') }}
+            </button>
+            <button class="btn btn--ghost btn--sm" [disabled]="disLoading() || disSaving()" (click)="loadDisassemblySettings()">
+              {{ i18n.t('common.reload') }}
+            </button>
+          </div>
+        </div>
+
         <!-- Menu declaration moved to its own page; this keeps the old entry point discoverable. -->
         <div class="glass-card settings-panel pointer">
           <div>
@@ -210,6 +310,29 @@ export class SettingsComponent extends PermissionAwarePage implements OnInit {
   readonly qcQualityOptions = computed(() =>
     QC_AUTO_CREATE_QUALITIES.map(q => ({ value: q.value, label: this.i18n.t(q.labelKey) })));
 
+  // ─── Đóng gói sau sản xuất (AMIS Packing) ───────────────────────────────────
+  readonly packingSettings = signal<PackingSettingsDto>({ ...DEFAULT_PACKING_SETTINGS });
+  readonly packingLoading = signal(false);
+  readonly packingSaving = signal(false);
+  readonly packingError = signal('');
+  readonly packingSaved = signal('');
+
+  readonly packingBusy = computed(() =>
+    this.packingLoading() || this.packingSaving() || !this.auth.hasPermission(this.perms.settings.edit));
+
+  readonly packingPolicyOptions = computed(() =>
+    PACKING_VARIANCE_POLICIES.map(p => ({ value: p.value, label: this.i18n.t(p.labelKey) })));
+
+  // ─── Quản lý tháo dỡ (AMIS Disassembly) ─────────────────────────────────────
+  readonly disSettings = signal<DisassemblySettingsDto>({ ...DEFAULT_DISASSEMBLY_SETTINGS });
+  readonly disLoading = signal(false);
+  readonly disSaving = signal(false);
+  readonly disError = signal('');
+  readonly disSaved = signal('');
+
+  readonly disBusy = computed(() =>
+    this.disLoading() || this.disSaving() || !this.auth.hasPermission(this.perms.settings.edit));
+
   constructor() {
     // No entity passed: `settings` grants view/edit only, and this screen has no
     // add/delete of its own — everything on it writes through another page.
@@ -218,6 +341,90 @@ export class SettingsComponent extends PermissionAwarePage implements OnInit {
 
   ngOnInit(): void {
     this.loadQcSettings();
+    this.loadPackingSettings();
+    this.loadDisassemblySettings();
+  }
+
+  loadDisassemblySettings(): void {
+    this.disLoading.set(true);
+    this.disError.set('');
+    this.disSaved.set('');
+    this.systemSettingApi.getDisassemblySettings().subscribe({
+      next: s => {
+        this.disLoading.set(false);
+        this.disSettings.set({ enableManagement: s?.enableManagement ?? false });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.disLoading.set(false);
+        this.disError.set(err.error?.message || this.i18n.t('settings.disassembly.errLoad'));
+      },
+    });
+  }
+
+  patchDisassemblyEnable(val: boolean): void {
+    this.disSettings.set({ enableManagement: val });
+    this.disSaved.set('');
+  }
+
+  saveDisassemblySettings(): void {
+    this.disSaving.set(true);
+    this.disError.set('');
+    this.disSaved.set('');
+    this.systemSettingApi.updateDisassemblySettings(this.disSettings()).subscribe({
+      next: s => {
+        this.disSaving.set(false);
+        this.disSettings.set(s);
+        this.disSaved.set(this.i18n.t('settings.disassembly.saved'));
+      },
+      error: (err: HttpErrorResponse) => {
+        this.disSaving.set(false);
+        this.disError.set(err.error?.message || this.i18n.t('settings.disassembly.errSave'));
+      },
+    });
+  }
+
+  loadPackingSettings(): void {
+    this.packingLoading.set(true);
+    this.packingError.set('');
+    this.packingSaved.set('');
+
+    this.systemSettingApi.getPackingSettings().subscribe({
+      next: settings => {
+        this.packingLoading.set(false);
+        this.packingSettings.set({
+          enableManagement: settings?.enableManagement ?? false,
+          enableMinMaxConversion: settings?.enableMinMaxConversion ?? false,
+          prePackQtyVariancePolicy: settings?.prePackQtyVariancePolicy ?? 'WarnAndAllow',
+        });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.packingLoading.set(false);
+        this.packingError.set(err.error?.message || this.i18n.t('settings.packing.errLoad'));
+      },
+    });
+  }
+
+  patchPackingSettings<K extends keyof PackingSettingsDto>(key: K, value: PackingSettingsDto[K]): void {
+    this.packingSettings.update(s => ({ ...s, [key]: value }));
+    this.packingSaved.set('');
+  }
+
+  savePackingSettings(): void {
+    this.packingSaving.set(true);
+    this.packingError.set('');
+    this.packingSaved.set('');
+
+    this.systemSettingApi.updatePackingSettings(this.packingSettings()).subscribe({
+      next: saved => {
+        this.packingSaving.set(false);
+        this.packingSettings.set(saved);
+        this.packingSaved.set(this.i18n.t('settings.packing.saved'));
+      },
+      error: (err: HttpErrorResponse) => {
+        this.packingSaving.set(false);
+        this.packingError.set(err.error?.message || this.i18n.t('settings.packing.errSave'));
+      },
+    });
   }
 
   loadQcSettings(): void {
