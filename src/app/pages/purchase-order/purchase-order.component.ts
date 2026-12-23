@@ -35,6 +35,7 @@ import { TabsModule } from 'primeng/tabs';
 import { ListboxModule } from 'primeng/listbox';
 import { GoodsReceiptComponent } from '../goods-receipt/goods-receipt.component';
 import { EmployeeApiService } from '../../core/services/employee-api.service';
+import { nextDatedCode } from '../../shared/utils/code-generator';
 
 type EntityKind = 'po' | 'poDetail' | 'deliverySchedule';
 
@@ -910,34 +911,7 @@ export class PurchaseOrderComponent extends PermissionAwarePage implements OnIni
 	}
 
 	private _nextPoNo(): string {
-		const prefix = 'PO';
-
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.po().filter(r =>
-			r.pono.startsWith(prefixWithDate),
-		);
-
-		let stt = 1;
-
-		if (existing.length > 0) {
-			const numbers = existing
-				.map(r => {
-					const match = r.pono.match(
-						new RegExp(`^${prefix}_${datePart}_(\\d+)$`),
-					);
-
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-
-		return `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		return nextDatedCode('PO', this.po().map(r => r.pono));
 	}
 
 

@@ -76,8 +76,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedWarehouse()?.id === row.id"
                 (click)="selectWarehouse(row)" (dblclick)="openEdit('warehouse')">
-              <td class="col-code">{{ row.warehouseCode }}</td>
-              <td>{{ row.warehouseName }}</td>
+              <td class="col-code"><span class="cell-clamp">{{ row.warehouseCode }}</span></td>
+              <td><span class="cell-clamp">{{ row.warehouseName }}</span></td>
               <td class="col-type">
                 @if (typeOf(row.warehouseType); as wType) {
                   <p-tag [severity]="wType.severity" [value]="i18n.t(wType.labelKey)" [rounded]="true" />
@@ -135,8 +135,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedZone()?.id === row.id"
                 (click)="selectZone(row)" (dblclick)="openEdit('zone')">
-              <td class="col-code">{{ row.warehouseZoneCode }}</td>
-              <td>{{ row.warehouseZoneName }}</td>
+              <td class="col-code"><span class="cell-clamp">{{ row.warehouseZoneCode }}</span></td>
+              <td><span class="cell-clamp">{{ row.warehouseZoneName }}</span></td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -182,9 +182,9 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedLocation()?.id === row.id"
                 (click)="selectLocation(row)" (dblclick)="openEdit('location')">
-              <td class="col-code">{{ row.warehouseLocationCode }}</td>
-              <td>{{ row.warehouseLocationName }}</td>
-              <td class="col-capacity">{{ row.maxCapacity ?? '—' }}</td>
+              <td class="col-code"><span class="cell-clamp">{{ row.warehouseLocationCode }}</span></td>
+              <td><span class="cell-clamp">{{ row.warehouseLocationName }}</span></td>
+              <td class="col-capacity"><span class="cell-clamp">{{ row.maxCapacity ?? '—' }}</span></td>
               <td class="col-picking">
                 @if (row.isPickingLocation != null) {
                   <p-tag [severity]="row.isPickingLocation ? 'success' : 'secondary'"

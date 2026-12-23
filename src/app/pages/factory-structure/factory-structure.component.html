@@ -77,8 +77,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedFactory()?.id === row.id"
                 (click)="selectFactory(row)" (dblclick)="openEdit('factory')">
-              <td class="col-code">{{ row.factoryCode }}</td>
-              <td>{{ row.factoryName }}</td>
+              <td class="col-code"><span class="cell-clamp">{{ row.factoryCode }}</span></td>
+              <td><span class="cell-clamp">{{ row.factoryName }}</span></td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -121,8 +121,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedArea()?.id === row.id"
                 (click)="selectArea(row)" (dblclick)="openEdit('area')">
-              <td class="col-code">{{ row.areaCode }}</td>
-              <td>{{ row.areaName }}</td>
+              <td class="col-code"><span class="cell-clamp">{{ row.areaCode }}</span></td>
+              <td><span class="cell-clamp">{{ row.areaName }}</span></td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -166,8 +166,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedLine()?.id === row.id"
                 (click)="selectLine(row)" (dblclick)="openEdit('line')">
-              <td class="col-code">{{ row.lineCode }}</td>
-              <td>{{ row.lineName }}</td>
+              <td class="col-code"><span class="cell-clamp">{{ row.lineCode }}</span></td>
+              <td><span class="cell-clamp">{{ row.lineName }}</span></td>
               <td class="col-status">
                 @if (statusOf(row.status); as status) {
                   <p-tag [severity]="status.severity" [value]="i18n.t(status.labelKey)" [rounded]="true" />

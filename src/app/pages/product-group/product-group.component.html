@@ -75,9 +75,9 @@
                         [class.row--selected]="selectedGroup()?.id === row.id"
                         (click)="selectGroup(row)"
                         (dblclick)="openEdit()">
-                        <td class="col-groupNo">{{ row.groupNo || '—' }}</td>
-                        <td class="col-groupName">{{ row.groupName || '—' }}</td>
-                        <td class="col-parent">{{ row.parentId || '—' }}</td>
+                        <td class="col-groupNo"><span class="cell-clamp">{{ row.groupNo || '—' }}</span></td>
+                        <td class="col-groupName"><span class="cell-clamp">{{ row.groupName || '—' }}</span></td>
+                        <td class="col-parent"><span class="cell-clamp">{{ row.parentId || '—' }}</span></td>
                     </tr>
                 </ng-template>
                 <ng-template #emptymessage>
@@ -111,9 +111,9 @@
                             {{ rowData.id }}
                         </td>
 
-                        <td class="col-groupNo">{{ rowData.groupNo || '—' }}</td>
-                        <td class="col-groupName">{{ rowData.groupName || '—' }}</td>
-                        <td class="col-parent">{{ rowData.parentId || '—' }}</td>
+                        <td class="col-groupNo"><span class="cell-clamp">{{ rowData.groupNo || '—' }}</span></td>
+                        <td class="col-groupName"><span class="cell-clamp">{{ rowData.groupName || '—' }}</span></td>
+                        <td class="col-parent"><span class="cell-clamp">{{ rowData.parentId || '—' }}</span></td>
                     </tr>
                 </ng-template>
             </p-treeTable>

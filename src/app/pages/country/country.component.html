@@ -79,10 +79,10 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedCountry()?.id === row.id"
                                         (click)="selectCountry(row)" (dblclick)="openEdit('country')">
-                                        <td class="col-code">{{ row.countryCode || '—' }}</td>
-                                        <td class="col-countryName">{{ row.countryName || '—' }}</td>
-                                        <td class="col-englishName">{{ row.englishName || '—' }}</td>
-                                        <td class="col-phoneCode">{{ row.phoneCode || '—' }}</td>
+                                        <td class="col-code"><span class="cell-clamp">{{ row.countryCode || '—' }}</span></td>
+                                        <td class="col-countryName"><span class="cell-clamp">{{ row.countryName || '—' }}</span></td>
+                                        <td class="col-englishName"><span class="cell-clamp">{{ row.englishName || '—' }}</span></td>
+                                        <td class="col-phoneCode"><span class="cell-clamp">{{ row.phoneCode || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.isActive) {
                                             <p-tag severity="success" [value]="i18n.t('country.active')" [rounded]="true" />
@@ -140,11 +140,11 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedProvince()?.id === row.id"
                                         (click)="selectProvince(row)" (dblclick)="openEdit('province')">
-                                        <td class="col-code">{{ row.provinceCode || '—' }}</td>
-                                        <td class="col-provinceName">{{ row.provinceName || '—' }}</td>
-                                        <td class="col-englishName">{{ row.englishName || '—' }}</td>
-                                        <td class="col-provinceType">{{ provinceTypeLabel(row.provinceType)|| '—' }}</td>
-                                        <td class="col-postalCode">{{ row.postalCode || '—' }}</td>
+                                        <td class="col-code"><span class="cell-clamp">{{ row.provinceCode || '—' }}</span></td>
+                                        <td class="col-provinceName"><span class="cell-clamp">{{ row.provinceName || '—' }}</span></td>
+                                        <td class="col-englishName"><span class="cell-clamp">{{ row.englishName || '—' }}</span></td>
+                                        <td class="col-provinceType"><span class="cell-clamp">{{ provinceTypeLabel(row.provinceType)|| '—' }}</span></td>
+                                        <td class="col-postalCode"><span class="cell-clamp">{{ row.postalCode || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.isActive) {
                                             <p-tag severity="success" [value]="i18n.t('province.active')" [rounded]="true" />
@@ -205,10 +205,10 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedDistrict()?.id === row.id"
                                         (click)="selectDistrict(row)" (dblclick)="openEdit('district')">
-                                        <td class="col-code">{{ row.districtCode || '—' }}</td>
-                                        <td class="col-districtName">{{ row.districtName || '—' }}</td>
-                                        <td class="col-englishName">{{ row.englishName || '—' }}</td>
-                                        <td class="col-districtType">{{ districtTypeLabel(row.districtType) || '—' }}</td>
+                                        <td class="col-code"><span class="cell-clamp">{{ row.districtCode || '—' }}</span></td>
+                                        <td class="col-districtName"><span class="cell-clamp">{{ row.districtName || '—' }}</span></td>
+                                        <td class="col-englishName"><span class="cell-clamp">{{ row.englishName || '—' }}</span></td>
+                                        <td class="col-districtType"><span class="cell-clamp">{{ districtTypeLabel(row.districtType) || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.isActive) {
                                             <p-tag severity="success" [value]="i18n.t('district.active')" [rounded]="true" />
@@ -265,10 +265,10 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedWard()?.id === row.id"
                                         (click)="selectWard(row)" (dblclick)="openEdit('ward')">
-                                        <td class="col-code">{{ row.wardCode || '—' }}</td>
-                                        <td class="col-wardName">{{ row.wardName || '—' }}</td>
-                                        <td class="col-englishName">{{ row.englishName || '—' }}</td>
-                                        <td class="col-wardType">{{ wardTypeLabel(row.wardType)|| '—' }}</td>
+                                        <td class="col-code"><span class="cell-clamp">{{ row.wardCode || '—' }}</span></td>
+                                        <td class="col-wardName"><span class="cell-clamp">{{ row.wardName || '—' }}</span></td>
+                                        <td class="col-englishName"><span class="cell-clamp">{{ row.englishName || '—' }}</span></td>
+                                        <td class="col-wardType"><span class="cell-clamp">{{ wardTypeLabel(row.wardType)|| '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.isActive) {
                                             <p-tag severity="success" [value]="i18n.t('ward.active')" [rounded]="true" />

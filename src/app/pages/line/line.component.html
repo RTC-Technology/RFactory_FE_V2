@@ -76,8 +76,8 @@
         <ng-template #body let-row>
           <tr class="row" [class.row--selected]="selected()?.id === row.id" (click)="select(row)"
             (dblclick)="openEdit()">
-            <td class="col-code">{{ row.lineCode }}</td>
-            <td>{{ row.lineName }}</td>
+            <td class="col-code"><span class="cell-clamp">{{ row.lineCode }}</span></td>
+            <td><span class="cell-clamp">{{ row.lineName }}</span></td>
             <td class="col-area">
               @if (areaLabel(row.areaId); as label) {
                 {{ label }}

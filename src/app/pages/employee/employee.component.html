@@ -64,14 +64,14 @@
                 <ng-template #body let-row>
                     <tr class="row" [class.row--selected]="selected()?.id === row.id" (click)="select(row)"
                         (dblclick)="openEdit()">
-                        <td class="col-code">{{ row.employeeCode ?? '—' }}</td>
-                        <td class="col-full-name">{{ row.fullName ?? '—' }}</td>
-                        <td class="col-nick-name">{{ row.nickName ?? '—' }}</td>
-                        <td class="col-position">{{ row.position ?? '—' }}</td>
-                        <td class="col-gender">{{ genderLabel(row.gender) || '—' }}</td>
-                        <td class="col-phone">{{ row.phone ?? '—' }}</td>
-                        <td class="col-email">{{ row.email ?? '—' }}</td>
-                        <td class="col-hire-date">{{ row.hireDate ? (row.hireDate | date: 'dd/MM/yyyy') : '—' }}</td>
+                        <td class="col-code"><span class="cell-clamp">{{ row.employeeCode ?? '—' }}</span></td>
+                        <td class="col-full-name"><span class="cell-clamp">{{ row.fullName ?? '—' }}</span></td>
+                        <td class="col-nick-name"><span class="cell-clamp">{{ row.nickName ?? '—' }}</span></td>
+                        <td class="col-position"><span class="cell-clamp">{{ row.position ?? '—' }}</span></td>
+                        <td class="col-gender"><span class="cell-clamp">{{ genderLabel(row.gender) || '—' }}</span></td>
+                        <td class="col-phone"><span class="cell-clamp">{{ row.phone ?? '—' }}</span></td>
+                        <td class="col-email"><span class="cell-clamp">{{ row.email ?? '—' }}</span></td>
+                        <td class="col-hire-date"><span class="cell-clamp">{{ row.hireDate ? (row.hireDate | date: 'dd/MM/yyyy') : '—' }}</span></td>
                         <td class="col-status">
                             @if (statusOf(row.status); as status) {
                             <p-tag [severity]="status.severity" [value]="i18n.t(status.labelKey)" [rounded]="true" />

@@ -66,21 +66,21 @@ import { I18nService } from '../../core/services/i18n.service';
 			 browser downscales once rather than the layout guessing. */
 		.login-brand__logo { width: 190px; height: auto; max-width: 100%; }
 		.login-title { font-size: 20px; font-weight: 700; color: var(--text-primary); margin: 0 0 4px; }
-		.login-sub { font-size: 13px; color: var(--text-muted); margin: 0 0 20px; }
+		.login-sub { font-size: 11px; color: var(--text-muted); margin: 0 0 20px; }
 		.login-error {
-			font-size: 12.5px; color: #ef4444; background: color-mix(in srgb, #ef4444 10%, transparent);
+			font-size: 11px; color: #ef4444; background: color-mix(in srgb, #ef4444 10%, transparent);
 			border: 1px solid color-mix(in srgb, #ef4444 25%, transparent); border-radius: 8px;
 			padding: 8px 12px; margin-bottom: 16px;
 		}
 		.form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
-		label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+		label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
 		.form-input {
 			padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
-			background: var(--input-bg); color: var(--text-primary); font-size: 13px; outline: none;
+			background: var(--input-bg); color: var(--text-primary); font-size: 11px; outline: none;
 			&:focus { border-color: var(--accent); }
 			&:disabled { opacity: .6; }
 		}
-		.btn { padding: 10px 20px; border-radius: 8px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity .15s; &:hover:not(:disabled) { opacity: .85; } &:disabled { opacity: .6; cursor: not-allowed; } }
+		.btn { padding: 10px 20px; border-radius: 8px; border: none; font-size: 11px; font-weight: 600; cursor: pointer; transition: opacity .15s; &:hover:not(:disabled) { opacity: .85; } &:disabled { opacity: .6; cursor: not-allowed; } }
 		.btn--primary { background: var(--accent); color: #fff; }
 		.btn--block { width: 100%; margin-top: 4px; }
 		@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }

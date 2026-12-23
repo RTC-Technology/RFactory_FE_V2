@@ -85,19 +85,19 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selected()?.id === row.id" (click)="select(row)"
                                 (dblclick)="openEdit()">
-                                <td class="col-supplier-code">{{ row.supplierCode ?? '—' }}</td>
+                                <td class="col-supplier-code"><span class="cell-clamp">{{ row.supplierCode ?? '—' }}</span></td>
                                 <td class="col-supplier-name">
                                     <span class="cell-clamp" [title]="row.supplierName || ''">{{ row.supplierName ?? '—' }}</span>
                                 </td>
-                                <td class="col-short-name">{{ row.shortName ?? '—' }}</td>
-                                <td class="col-tax-code">{{ row.taxCode ?? '—' }}</td>
-                                <td class="col-supplier-type">{{ row.supplierType ?? '—' }}</td>
-                                <td class="col-phone">{{ row.phone ?? '—' }}</td>
-                                <td class="col-email">{{ row.email ?? '—' }}</td>
-                                <td class="col-website">{{ row.website ?? '—' }}</td>
-                                <td class="col-contact-person">{{ row.contactPerson ?? '—' }}</td>
-                                <td class="col-payment-term">{{ row.paymentTerm ?? '—' }}</td>
-                                <td class="col-currency-code">{{ row.currencyCode ?? '—' }}</td>
+                                <td class="col-short-name"><span class="cell-clamp">{{ row.shortName ?? '—' }}</span></td>
+                                <td class="col-tax-code"><span class="cell-clamp">{{ row.taxCode ?? '—' }}</span></td>
+                                <td class="col-supplier-type"><span class="cell-clamp">{{ row.supplierType ?? '—' }}</span></td>
+                                <td class="col-phone"><span class="cell-clamp">{{ row.phone ?? '—' }}</span></td>
+                                <td class="col-email"><span class="cell-clamp">{{ row.email ?? '—' }}</span></td>
+                                <td class="col-website"><span class="cell-clamp">{{ row.website ?? '—' }}</span></td>
+                                <td class="col-contact-person"><span class="cell-clamp">{{ row.contactPerson ?? '—' }}</span></td>
+                                <td class="col-payment-term"><span class="cell-clamp">{{ row.paymentTerm ?? '—' }}</span></td>
+                                <td class="col-currency-code"><span class="cell-clamp">{{ row.currencyCode ?? '—' }}</span></td>
                                 <td class="col-status">
                                     <!-- {{ statusLabel(row.status) || '—' }} -->
                                     @if (statusOf(row.status); as status) {
@@ -161,12 +161,12 @@
                                 <td class="col-product">
                                     <span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span>
                                 </td>
-                                <td class="col-unitfrom">{{ unitLabel(row.fromUnitId) || '—' }}</td>
-                                <td class="col-unitto">{{ unitLabel(row.toUnitId) || '—' }}</td>
-                                <td class="col-factor">{{ conversionFactorValue(row) | number:'1.0-2' }}</td>
-                                <td class="col-formula">{{ formulaTypeLabel(row.formulaType) || '—' }}</td>
-                                <td class="col-effectiveFrom">{{ i18n.formatDate(row.effectiveFrom) }}</td>
-                                <td class="col-effectiveTo">{{ i18n.formatDate(row.effectiveTo) }}</td>
+                                <td class="col-unitfrom"><span class="cell-clamp">{{ unitLabel(row.fromUnitId) || '—' }}</span></td>
+                                <td class="col-unitto"><span class="cell-clamp">{{ unitLabel(row.toUnitId) || '—' }}</span></td>
+                                <td class="col-factor"><span class="cell-clamp">{{ conversionFactorValue(row) | number:'1.0-2' }}</span></td>
+                                <td class="col-formula"><span class="cell-clamp">{{ formulaTypeLabel(row.formulaType) || '—' }}</span></td>
+                                <td class="col-effectiveFrom"><span class="cell-clamp">{{ i18n.formatDate(row.effectiveFrom) }}</span></td>
+                                <td class="col-effectiveTo"><span class="cell-clamp">{{ i18n.formatDate(row.effectiveTo) }}</span></td>
                                 <td class="col-isDefault">
                                     @if (row.isDefault) {
                                     <p-tag severity="success" [value]="i18n.t('unitConversionPartners.default')" [rounded]="true" />

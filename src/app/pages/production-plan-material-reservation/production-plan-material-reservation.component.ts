@@ -32,6 +32,7 @@ import {
 } from '../../core/services/production-api.service';
 import { SplitStateService } from '../../core/services/split-state.service';
 import { WarehouseApiService } from '../../core/services/warehouse-api.service';
+import { nextDatedCode } from '../../shared/utils/code-generator';
 import { ProductOption, productStatusOf } from '../../domain/models/product.model';
 import {
 	getProductionPlanMaterialReservationDetailStatusOf,
@@ -504,24 +505,7 @@ export class ProductionPlanMaterialReservationComponent extends PermissionAwareP
 	}
 
 	private _nextReservationNo(): string {
-		const prefix = 'MR';
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.reservations().filter(r => r.reservationNo?.startsWith(prefixWithDate));
-		let stt = 1;
-		if (existing.length > 0) {
-			const numbers = existing
-				.map(r => {
-					const match = r.reservationNo?.match(new RegExp(`^${prefix}_${datePart}_(\\d+)$`));
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-		return `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		return nextDatedCode('MR', this.reservations().map(r => r.reservationNo));
 	}
 
 	private _toLocalInput(value: string | null | undefined): string | null {

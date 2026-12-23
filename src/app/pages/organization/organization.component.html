@@ -113,7 +113,7 @@
                   {{ row.organizationCode }}
                 </span>
               </td>
-              <td>{{ row.organizationName }}</td>
+              <td><span class="cell-clamp">{{ row.organizationName }}</span></td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -158,9 +158,9 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedUser()?.id === row.id"
                 (click)="selectUser(row)" (dblclick)="openEdit('user')">
-              <td class="col-code">{{ row.code }}</td>
-              <td class="col-login">{{ row.loginName }}</td>
-              <td>{{ row.fullName }}</td>
+              <td class="col-code"><span class="cell-clamp">{{ row.code }}</span></td>
+              <td class="col-login"><span class="cell-clamp">{{ row.loginName }}</span></td>
+              <td><span class="cell-clamp">{{ row.fullName }}</span></td>
               <td class="col-email">
                 @if (row.email) {
                   {{ row.email }}

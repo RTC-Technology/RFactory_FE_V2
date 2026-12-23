@@ -65,9 +65,9 @@
         <ng-template #body let-row>
           <tr class="row" [class.row--selected]="selected()?.id === row.id" (click)="select(row)"
               (dblclick)="openEdit()">
-            <td class="col-order">{{ row.sortOrder ?? '—' }}</td>
-            <td class="col-code">{{ row.productTypeCode }}</td>
-            <td>{{ row.productTypeName }}</td>
+            <td class="col-order"><span class="cell-clamp">{{ row.sortOrder ?? '—' }}</span></td>
+            <td class="col-code"><span class="cell-clamp">{{ row.productTypeCode }}</span></td>
+            <td><span class="cell-clamp">{{ row.productTypeName }}</span></td>
             <td class="col-desc">
               @if (row.description) {
               {{ row.description }}

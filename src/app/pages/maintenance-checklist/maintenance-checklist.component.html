@@ -77,10 +77,10 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedChecklist()?.id === row.id"
                                 (click)="selectChecklist(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.checklistCode || '—' }}</td>
-                                <td class="col-checklistName">{{ row.checklistName || '—' }}</td>
-                                <td class="col-version">{{ row.version || '—' }}</td>
-                                <td class="col-description">{{ row.description || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp">{{ row.checklistCode || '—' }}</span></td>
+                                <td class="col-checklistName"><span class="cell-clamp">{{ row.checklistName || '—' }}</span></td>
+                                <td class="col-version"><span class="cell-clamp">{{ row.version || '—' }}</span></td>
+                                <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.status) {
                                     <p-tag [severity]="statusSeverity(row.status)?.severity" [value]="statusLabel(row.status)" [rounded]="true" />
@@ -138,7 +138,7 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedItem()?.id === row.id"
                                 (click)="selectItem(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.sequenceNo || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp">{{ row.sequenceNo || '—' }}</span></td>
                                 <td class="col-itemCode"
                                     [ngStyle]="{'display': 'flex', 'justify-content': 'space-between', 'align-items': 'center'}">
                                     {{ row.itemCode || '—' }}
@@ -146,19 +146,19 @@
                                     <p-tag severity="success" [value]="i18n.t('maintenanceChecklistItem.required')" [rounded]="true" />
                                     }
                                 </td>
-                                <td class="col-itemName">{{row.itemName || '—' }}</td>
-                                <td class="col-type">{{typeLabel(row.checkType) || '—' }}</td>
-                                <td class="col-unit">{{unitLabel(row.unitId) || '—' }}</td>
+                                <td class="col-itemName"><span class="cell-clamp">{{row.itemName || '—' }}</span></td>
+                                <td class="col-type"><span class="cell-clamp">{{typeLabel(row.checkType) || '—' }}</span></td>
+                                <td class="col-unit"><span class="cell-clamp">{{unitLabel(row.unitId) || '—' }}</span></td>
                                 <td class="col-targetValue text-right">
-                                    {{row.targetValue != null ? (row.targetValue | number:'1.0-2') : 0 }}
+                                    <span class="cell-clamp">{{row.targetValue != null ? (row.targetValue | number:'1.0-2') : 0 }}</span>
                                 </td>
                                 <td class="col-minValue text-right">
-                                    {{row.minValue != null ? (row.minValue | number:'1.0-2') : 0 }}
+                                    <span class="cell-clamp">{{row.minValue != null ? (row.minValue | number:'1.0-2') : 0 }}</span>
                                 </td>
                                 <td class="col-maxValue text-right">
-                                    {{row.maxValue != null ? (row.maxValue | number:'1.0-2') : 0 }}
+                                    <span class="cell-clamp">{{row.maxValue != null ? (row.maxValue | number:'1.0-2') : 0 }}</span>
                                 </td>
-                                <td class="col-expectedResult">{{row.expectedResult || '—' }}</td>
+                                <td class="col-expectedResult"><span class="cell-clamp">{{row.expectedResult || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.isActive) {
                                     <p-tag severity="success" [value]="i18n.t('maintenanceChecklistItem.active')" [rounded]="true" />

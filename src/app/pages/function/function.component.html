@@ -122,7 +122,7 @@
                   {{ row.code }}
                 </span>
               </td>
-              <td>{{ row.name }}</td>
+              <td><span class="cell-clamp">{{ row.name }}</span></td>
               <td class="col-desc">
                 @if (row.description) {
                   {{ row.description }}
@@ -171,8 +171,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedFunction()?.id === row.id"
                 (click)="selectFunction(row)" (dblclick)="openEdit('function')">
-              <td class="col-code">{{ row.functionCode }}</td>
-              <td>{{ row.functionName }}</td>
+              <td class="col-code"><span class="cell-clamp">{{ row.functionCode }}</span></td>
+              <td><span class="cell-clamp">{{ row.functionName }}</span></td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>

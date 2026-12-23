@@ -16,6 +16,7 @@ import { GoodsReceiptApiService, GoodsReceiptDetailApiService } from '../../core
 import {
 	GOODS_RECEIPT_STATUS_ENUM,
 	GOODS_RECEIPT_STATUSES, GOODS_RECEIPT_TYPES, GoodsReceiptDetailDto, GoodsReceiptDto, GoodsReceiptRequest, GoodsReceiptQcPrefillDto,
+	getGoodsReceiptStatusOf,
 
 } from '../../domain/models/goods-receipt.model';
 import { InspectionExecutionApiService } from '../../core/services/quality-api.service';
@@ -28,8 +29,8 @@ import { finalize, forkJoin, Observable, throwError } from 'rxjs';
 import { SplitterModule } from 'primeng/splitter';
 import { SelectModule } from 'primeng/select';
 import { SplitStateService } from '../../core/services/split-state.service';
-import { ProductApiService, UnitApiService, UnitConversionApiService } from '../../core/services/product-api.service';
-import { productStatusOf } from '../../domain/models/product.model';
+import { ProductApiService, UnitApiService, UnitCategoryApiService, UnitConversionApiService, UnitConversionPartnerApiService } from '../../core/services/product-api.service';
+import { CONVERSION_PARTNER_TYPE_ENUM, FORMULA_TYPE_ENUM, productStatusOf, UnitConversionDto, UnitConversionPartnerDto } from '../../domain/models/product.model';
 import { PanelModule } from 'primeng/panel';
 import { CardModule } from 'primeng/card';
 import { WarehouseApiService, WarehouseLocationApiService } from '../../core/services/warehouse-api.service';
@@ -38,6 +39,7 @@ import { SupplierApiService } from '../../core/services/master-data-api.service'
 import { PurchaseOrderDto } from '../../domain/models/purchase-order.model';
 import { TabsModule } from 'primeng/tabs';
 import { SystemSettingApiService } from '../../core/services/system-setting-api.service';
+import { nextDatedCode } from '../../shared/utils/code-generator';
 
 type EntityKind = 'goodsReceipt' | 'goodsReceiptDetail';
 
@@ -82,6 +84,7 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 
 	private readonly productApi = inject(ProductApiService);
 	private readonly unitApi = inject(UnitApiService);
+	private readonly unitCategoryApi = inject(UnitCategoryApiService);
 	private readonly warehouseApi = inject(WarehouseApiService);
 	private readonly locationApi = inject(WarehouseLocationApiService);
 	private readonly supplierApi = inject(SupplierApiService);
@@ -89,6 +92,7 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 	private readonly goodsReceiptApi = inject(GoodsReceiptApiService);
 	private readonly goodsReceiptDetailApi = inject(GoodsReceiptDetailApiService);
 	private readonly unitConversionApi = inject(UnitConversionApiService);
+	private readonly unitConversionPartnerApi = inject(UnitConversionPartnerApiService);
 
 	private readonly messages = inject(MessageService);
 	private readonly confirm = inject(ConfirmationService);
@@ -96,7 +100,7 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 	readonly split = inject(SplitStateService);
 
 	readonly loading = computed(() => this.goodsReceiptApi.loading() || this.goodsReceiptDetailApi.loading());
-
+	statusOf = getGoodsReceiptStatusOf;
 
 	/** Ordered the way the product screen's type picker will show them. */
 	readonly types = computed(() =>
@@ -114,22 +118,22 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 
 	productLabel(id?: number | null): string {
 		const product = this.productApi.items().find(p => p.id === id);
-		return product ? `${product.productCode} · ${product.productName}` : '';
+		return product ? `${product.productCode}\n${product.productName}` : '';
 	}
 
 	warehouseLabel(id?: number | null): string {
 		const warehouse = this.warehouseApi.items().find(w => w.id === id);
-		return warehouse ? `${warehouse.warehouseCode} · ${warehouse.warehouseName}` : '';
+		return warehouse ? `${warehouse.warehouseName}` : '';
 	}
 
 	locationLabel(id?: number | null): string {
 		const location = this.locationApi.items().find(l => l.id === id);
-		return location ? `${location.warehouseLocationCode} · ${location.warehouseLocationName}` : '';
+		return location ? `${location.warehouseLocationName}` : '';
 	}
 
 	supplierLabel(id?: number | null): string {
 		const supplier = this.supplierApi.items().find(s => s.id === id);
-		return supplier ? `${supplier.supplierCode} · ${supplier.supplierName}` : '';
+		return supplier ? `${supplier.supplierName}` : '';
 	}
 
 	typeLabel(value: number): string {
@@ -142,10 +146,39 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 		return status ? this.i18n.t(status.labelKey) : '';
 	}
 
-	readonly unitOptions = computed(() =>
-		this.unitApi.items()
-			.filter(u => u.isActive)
-			.map(u => ({ label: `${u.unitCode} · ${u.unitName}`, value: u.id })));
+	productName(id?: number | null): string {
+		if (id == null) return '';
+		return this.productApi.items().find(p => p.id === id)?.productName ?? '';
+	}
+
+	// readonly unitOptions = computed(() => {
+	readonly unitOptions = (supplierId: number | null | undefined) => {
+		const categories = new Map(
+			this.unitCategoryApi.items().map(c => [c.id, `${c.unitCategoryCode} · ${c.unitCategoryName}`]),
+		);
+		const groups = new Map<number | string, { label: string; items: { label: string; value: number, isSuppier: boolean }[] }>();
+
+		const unitConversions = this.unitConversionPartnerApi.items()
+			.filter(x => x.partnerType === CONVERSION_PARTNER_TYPE_ENUM.SUPPLIER && x.partnerId == supplierId && x.isActive);
+
+		for (const unit of this.unitApi.items()) {
+			if (!unit.isActive) continue;
+			const catId = unit.unitCategoryId ?? 'uncategorized';
+			if (!groups.has(catId)) {
+				const catLabel = unit.unitCategoryId != null
+					? (categories.get(unit.unitCategoryId) ?? `#${unit.unitCategoryId}`)
+					: '—';
+				groups.set(catId, { label: catLabel, items: [] });
+			}
+			groups.get(catId)!.items.push({
+				label: `${unit.unitCode}`,
+				value: unit.id,
+				isSuppier: unitConversions.some(x => x.fromUnitId == unit.id)
+			});
+		}
+
+		return Array.from(groups.values());
+	};
 
 	/**
 	 * Feeds the per-row picker in the detail grid, which renders them as a small table.
@@ -159,7 +192,7 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 			const status = productStatusOf(p.status);
 			return {
 				value: p.id,
-				label: `${p.productCode} · ${p.productName}`,
+				label: `${p.productCode}`,
 				code: p.productCode,
 				name: p.productName,
 				unit: (p.defaultUnitId != null ? units.get(p.defaultUnitId) : '') ?? '',
@@ -179,7 +212,7 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 	readonly warehouseOptions = computed(() =>
 		this.warehouseApi.items()
 			.filter(w => w.isActive)
-			.map(w => ({ label: `${w.warehouseCode} · ${w.warehouseName}`, value: w.id })));
+			.map(w => ({ label: `${w.warehouseName}`, value: w.id })));
 
 	// readonly locationOptions = computed(() =>
 	//   this.locationApi.items()
@@ -212,7 +245,8 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 			}
 
 			groups.get(zoneCode)!.items.push({
-				label: `${location.warehouseLocationCode} · ${location.warehouseLocationName}`,
+				// label: `${location.warehouseLocationCode} · ${location.warehouseLocationName}`,
+				label: `${location.warehouseLocationName}`,
 				value: location.id
 			});
 		}
@@ -222,7 +256,7 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 
 	readonly supplierOptions = computed(() =>
 		this.supplierApi.items()
-			.map(s => ({ label: `${s.supplierCode} · ${s.supplierName}`, value: s.id })));
+			.map(s => ({ label: `${s.supplierName}`, value: s.id })));
 
 	// ─── Selection ──────────────────────────────────────────────────────────────
 
@@ -280,7 +314,9 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 			details: this.goodsReceiptDetailApi.load(),
 			products: this.productApi.load(),
 			units: this.unitApi.load(),
+			unitCategories: this.unitCategoryApi.load(),
 			unitConversions: this.unitConversionApi.load(),
+			unitConversionPartners: this.unitConversionPartnerApi.load(),
 			warehouse: this.warehouseApi.load(),
 			location: this.locationApi.load(),
 			supplier: this.supplierApi.load(),
@@ -446,62 +482,138 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 	 * Received quantity is a mirror of the ordered one, never a second number: the grid no longer
 	 * offers it for editing because the gate and the stock ledger both read `quantity`.
 	 */
-	onDetailQuantityChange(row: GoodsReceiptDetailDto, quantity: number | null): void {
-		// const prev = row.quantity ?? 0;
-		// const next = quantity ?? 0;
-		// if (row.receivedQty === prev) {
-		// 	row.receivedQty = next;
-		// }
-		// row.quantity = next;
-		row.quantity = quantity ?? 0;
-		row.receivedQty = row.quantity;
+	onDetailQuantityChange(row: GoodsReceiptDetailDto, _quantity: number | null): void {
 		this.onUnitChange(row);
+		row.receivedQty = row.quantity;
 	}
 
+	/** Quy đổi ngược khi nhập trực tiếp `quantity` (theo `unitId` -> `defaultUnitId`). */
+	onConvertedQuantityChange(row: GoodsReceiptDetailDto, quantity: number | null): void {
+		const nextQty = quantity ?? 0;
+		row.quantity = nextQty;
+		row.receivedQty = nextQty;
+		row.defaultQuantity = this._resolveConvertedQuantity(
+			row,
+			row.unitId ?? 0,
+			row.defaultUnitId,
+			nextQty,
+		) ?? 0;
+	}
 
-	onUnitChange(row: GoodsReceiptDetailDto, unitId?: number | null): void {
+	onUnitChange(row: GoodsReceiptDetailDto, defaultUnitId?: number | null): void {
+		// defaultUnitId = ĐVT NCC (fromUnit), unitId = ĐVT sau khi quy đổi (toUnit)
+		if (defaultUnitId !== undefined) row.defaultUnitId = defaultUnitId ?? 0;
 
-		if (unitId) row.defaultUnitId = unitId;
+		const defaultQty = row.defaultQuantity ?? 0;
+		const converted = this._resolveConvertedQuantity(
+			row,
+			row.defaultUnitId,
+			row.unitId ?? 0,
+			defaultQty,
+		);
 
-		if (!row.unitId || !row.defaultUnitId) {
-			row.quantity = row.defaultQuantity;
-			row.receivedQty = !row.receivedQty ? row.quantity : row.receivedQty;
-			return;
+		row.quantity = converted ?? 0;
+		row.receivedQty = !row.receivedQty ? row.quantity : row.receivedQty;
+	}
+
+	private _resolveConvertedQuantity(
+		row: GoodsReceiptDetailDto,
+		fromUnitId: number,
+		toUnitId: number,
+		quantity: number,
+	): number | null {
+		if (!fromUnitId || !toUnitId || fromUnitId == toUnitId) {
+			return quantity;
 		}
 
-		if (row.unitId == row.defaultUnitId) {
-			row.quantity = row.defaultQuantity;
-			row.receivedQty = !row.receivedQty ? row.quantity : row.receivedQty;
-			return;
+		// 1. Ưu tiên bảng quy đổi theo nhà cung cấp (UnitConversionPartnerDto):
+		//    lọc theo supplier, isActive, effectiveFrom/effectiveTo (theo ngày so với receiptDate),
+		//    ưu tiên isDefault, khớp đúng product trước rồi mới tới quy đổi chung (productId == null).
+		const receipt = this.tabs.find(t => t.content.goodsReceiptDetails.some(d => d === row))?.content;
+		const supplierId = receipt?.supplierId;
+		if (supplierId) {
+			const parsedRef = receipt?.receiptDate ? new Date(receipt.receiptDate) : new Date();
+			const refDate = isNaN(parsedRef.getTime()) ? new Date() : parsedRef;
+
+			const partnerRules = this.unitConversionPartnerApi.items()
+				.filter(x =>
+					x.partnerType === CONVERSION_PARTNER_TYPE_ENUM.SUPPLIER
+					&& x.partnerId == supplierId
+					&& this._isPartnerRuleEffective(x, refDate),
+				)
+				.sort((a, b) => Number(!!b.isDefault) - Number(!!a.isDefault));
+
+			if (row.productId) {
+				const productQty = this._convertQuantity(
+					partnerRules.filter(x => x.productId == row.productId),
+					fromUnitId,
+					toUnitId,
+					quantity,
+				);
+				if (productQty !== null) return productQty;
+			}
+
+			const generalPartnerQty = this._convertQuantity(
+				partnerRules.filter(x => x.productId == null),
+				fromUnitId,
+				toUnitId,
+				quantity,
+			);
+			if (generalPartnerQty !== null) return generalPartnerQty;
 		}
 
-		// 1. Tìm chiều thuận: defaultUnit -> unit
-		const unitConversion = this.unitConversionApi.items().find(x => x.fromUnitId == row.defaultUnitId && x.toUnitId == row.unitId);
-		if (unitConversion) {
-			if (unitConversion.formulaType == 1) row.quantity = (row.defaultQuantity ?? 0) * (unitConversion.multiplyValue ?? 0);
-			else if (unitConversion.divideValue && unitConversion.divideValue != 0) row.quantity = (row.defaultQuantity ?? 0) / unitConversion.divideValue;
-			else row.quantity = 0;
+		// 2. Fallback sang bảng quy đổi chung (UnitConversionDto, chỉ lấy bản ghi isActive).
+		const activeConversions = this.unitConversionApi.items().filter(x => x.isActive);
+		return this._convertQuantity(activeConversions, fromUnitId, toUnitId, quantity);
+	}
 
-			row.receivedQty = !row.receivedQty ? row.quantity : row.receivedQty;
-
-			return;
+	private _convertQuantity(
+		conversions: ReadonlyArray<Pick<UnitConversionDto, 'fromUnitId' | 'toUnitId' | 'formulaType' | 'multiplyValue' | 'divideValue' | 'factor'>>,
+		fromUnitId: number,
+		toUnitId: number,
+		quantity: number,
+	): number | null {
+		// Chiều thuận: fromUnit (ĐVT NCC) -> toUnit (ĐVT sau quy đổi)
+		const forward = conversions.find(x => x.fromUnitId == fromUnitId && x.toUnitId == toUnitId);
+		if (forward) {
+			const value = forward.formulaType === FORMULA_TYPE_ENUM.DIVIDE
+				? (forward.divideValue ?? forward.factor ?? 0)
+				: (forward.multiplyValue ?? forward.factor ?? 0);
+			if (forward.formulaType === FORMULA_TYPE_ENUM.MULTIPLY) return quantity * value;
+			return value ? quantity / value : 0;
 		}
 
-		// 2. Tìm chiều nghịch: unit -> defaultUnit (đảo ngược phép tính)
-		const reverseConversion = this.unitConversionApi.items().find(x => x.fromUnitId == row.unitId && x.toUnitId == row.defaultUnitId);
-		if (reverseConversion) {
-			if (reverseConversion.formulaType == 1 && reverseConversion.multiplyValue) {
-				row.quantity = (row.defaultQuantity ?? 0) / reverseConversion.multiplyValue;
-			} else if (reverseConversion.divideValue && reverseConversion.divideValue != 0) {
-				row.quantity = (row.defaultQuantity ?? 0) * reverseConversion.divideValue;
-			} else row.quantity = 0;
-
-			row.receivedQty = !row.receivedQty ? row.quantity : row.receivedQty;
-
-			return;
+		// Chiều nghịch: toUnit -> fromUnit (đảo ngược phép tính)
+		const reverse = conversions.find(x => x.fromUnitId == toUnitId && x.toUnitId == fromUnitId);
+		if (reverse) {
+			const value = reverse.formulaType === FORMULA_TYPE_ENUM.DIVIDE
+				? (reverse.divideValue ?? reverse.factor ?? 0)
+				: (reverse.multiplyValue ?? reverse.factor ?? 0);
+			if (reverse.formulaType === FORMULA_TYPE_ENUM.MULTIPLY) return value ? quantity / value : 0;
+			return quantity * value;
 		}
 
-		row.quantity = 0;
+		return null;
+	}
+
+	private _isPartnerRuleEffective(rule: UnitConversionPartnerDto, refDate: Date): boolean {
+		if (!rule.isActive) return false;
+		const refDay = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()).getTime();
+		if (rule.effectiveFrom) {
+			const from = new Date(rule.effectiveFrom);
+			if (!isNaN(from.getTime())) {
+				const fromDay = new Date(from.getFullYear(), from.getMonth(), from.getDate()).getTime();
+				if (refDay < fromDay) return false;
+			}
+		}
+		if (rule.effectiveTo) {
+			const to = new Date(rule.effectiveTo);
+			if (!isNaN(to.getTime())) {
+				const toDay = new Date(to.getFullYear(), to.getMonth(), to.getDate()).getTime();
+				if (refDay > toDay) return false;
+			}
+		}
+		return true;
 	}
 
 	save(): void {
@@ -792,36 +904,10 @@ export class GoodsReceiptComponent extends PermissionAwarePage implements OnInit
 
 	private _receiptNos: string[] = [];
 	private _nextReceiptNo(): string {
-		const prefix = 'GD';
-
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.receipt()
-			.filter(r => r.receiptNo.startsWith(prefixWithDate))
-			.map(r => r.receiptNo);
-
-		const allNos = [...existing, ...this._receiptNos];
-
-		let stt = 1;
-
-		if (allNos.length > 0) {
-			const numbers = allNos
-				.map(r => {
-					const match = r.match(
-						new RegExp(`^${prefix}_${datePart}_(\\d+)$`),
-					);
-
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-
-		const receiptNo = `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		const receiptNo = nextDatedCode('GD', [
+			...this.receipt().map(r => r.receiptNo),
+			...this._receiptNos,
+		]);
 		this._receiptNos.push(receiptNo);
 		return receiptNo;
 	}

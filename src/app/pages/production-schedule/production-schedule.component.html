@@ -206,18 +206,18 @@
                                 <td style="text-align: center;">
                                     <p-tableCheckbox [value]="row" />
                                 </td>
-                                <td class="col-idx">{{ row.sequence }}</td>
-                                <td class="col-name">{{ productionOrderLabel(row.productionOrderId) || '—' }}</td>
-                                <td class="col-name">{{ routingOperationLabel(row.routingOperationId) || '—' }}</td>
-                                <td class="col-name">{{ machineLabel(row.machineId) || '—' }}</td>
-                                <td class="col-num">{{ row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : 0 }}</td>
-                                <td class="col-num">{{ row.completedQuantity != null ? (row.completedQuantity|number:'1.0-2') : 0 }}</td>
-                                <td class="col-num">{{ row.setupTime != null ? (row.setupTime|number:'1.0-2') : 0 }}</td>
-                                <td class="col-num">{{ row.productionTime != null ? (row.productionTime|number:'1.0-2') : 0 }}</td>
-                                <td class="col-date">{{ (row.plannedStart | date) || '—' }}</td>
-                                <td class="col-date">{{ (row.plannedEnd | date) || '—' }}</td>
-                                <td class="col-date">{{ (row.actualStart | date) || '—' }}</td>
-                                <td class="col-date">{{ (row.actualEnd | date) || '—' }}</td>
+                                <td class="col-idx"><span class="cell-clamp">{{ row.sequence }}</span></td>
+                                <td class="col-name"><span class="cell-clamp">{{ productionOrderLabel(row.productionOrderId) || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp">{{ routingOperationLabel(row.routingOperationId) || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp">{{ machineLabel(row.machineId) || '—' }}</span></td>
+                                <td class="col-num"><span class="cell-clamp">{{ row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num"><span class="cell-clamp">{{ row.completedQuantity != null ? (row.completedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num"><span class="cell-clamp">{{ row.setupTime != null ? (row.setupTime|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num"><span class="cell-clamp">{{ row.productionTime != null ? (row.productionTime|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-date"><span class="cell-clamp">{{ (row.plannedStart | date) || '—' }}</span></td>
+                                <td class="col-date"><span class="cell-clamp">{{ (row.plannedEnd | date) || '—' }}</span></td>
+                                <td class="col-date"><span class="cell-clamp">{{ (row.actualStart | date) || '—' }}</span></td>
+                                <td class="col-date"><span class="cell-clamp">{{ (row.actualEnd | date) || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.priority) {
                                     <p-tag [severity]="detailPrioritySeverity(row.priority)?.severity"

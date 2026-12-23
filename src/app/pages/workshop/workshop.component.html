@@ -81,18 +81,18 @@
                 <ng-template #body let-row>
                     <tr class="row" [class.row--selected]="selectedWorkshop()?.id === row.id"
                         (click)="selectWorkshop(row)" (dblclick)="openEdit()">
-                        <td class="col-company">{{ companyLabel(row.companyId) || '—' }}</td>
-                        <td class="col-factory">{{ factoryLabel(row.factoryId) || '—' }}</td>
-                        <td class="col-order">{{ row.sortOrder || '—' }}</td>
-                        <td class="col-workshopCode">{{ row.workshopCode || '—' }}</td>
-                        <td class="col-workshopName">{{ row.workshopName || '—' }}</td>
-                        <td class="col-shortName">{{ row.shortName || '—' }}</td>
-                        <td class="col-englishName">{{ row.englishName || '—' }}</td>
-                        <td class="col-manager">{{ employeeLabel(row.managerId) || '—' }}</td>
-                        <td class="col-phone">{{ row.phone || '—' }}</td>
-                        <td class="col-email">{{ row.email || '—' }}</td>
-                        <td class="col-location">{{ row.location || '—' }}</td>
-                        <td class="col-description">{{ row.description || '—' }}</td>
+                        <td class="col-company"><span class="cell-clamp">{{ companyLabel(row.companyId) || '—' }}</span></td>
+                        <td class="col-factory"><span class="cell-clamp">{{ factoryLabel(row.factoryId) || '—' }}</span></td>
+                        <td class="col-order"><span class="cell-clamp">{{ row.sortOrder || '—' }}</span></td>
+                        <td class="col-workshopCode"><span class="cell-clamp">{{ row.workshopCode || '—' }}</span></td>
+                        <td class="col-workshopName"><span class="cell-clamp">{{ row.workshopName || '—' }}</span></td>
+                        <td class="col-shortName"><span class="cell-clamp">{{ row.shortName || '—' }}</span></td>
+                        <td class="col-englishName"><span class="cell-clamp">{{ row.englishName || '—' }}</span></td>
+                        <td class="col-manager"><span class="cell-clamp">{{ employeeLabel(row.managerId) || '—' }}</span></td>
+                        <td class="col-phone"><span class="cell-clamp">{{ row.phone || '—' }}</span></td>
+                        <td class="col-email"><span class="cell-clamp">{{ row.email || '—' }}</span></td>
+                        <td class="col-location"><span class="cell-clamp">{{ row.location || '—' }}</span></td>
+                        <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
                         <td class="col-status">
                             @if (row.isActive) {
                             <p-tag severity="success" [value]="i18n.t('workshop.active')" [rounded]="true" />

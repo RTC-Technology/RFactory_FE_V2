@@ -358,7 +358,7 @@ function createInitialTasks(): GanttTask[] {
 
 		.demo-subtitle {
 			margin: 0;
-			font-size: 13px;
+			font-size: 11px;
 			color: var(--text-muted);
 		}
 
@@ -384,7 +384,7 @@ function createInitialTasks(): GanttTask[] {
 		}
 
 		.kpi-label {
-			font-size: 12px;
+			font-size: 11px;
 			color: var(--text-muted);
 		}
 
@@ -456,7 +456,7 @@ function createInitialTasks(): GanttTask[] {
 			gap: 6px;
 
 			label {
-				font-size: 12px;
+				font-size: 11px;
 				color: var(--text-secondary);
 			}
 
@@ -468,7 +468,7 @@ function createInitialTasks(): GanttTask[] {
 				border: 1px solid var(--border);
 				background: var(--input-bg);
 				color: var(--text-primary);
-				font-size: 13px;
+				font-size: 11px;
 			}
 
 			input[type="range"] {

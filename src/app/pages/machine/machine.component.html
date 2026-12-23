@@ -72,8 +72,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedType()?.id === row.id"
                 (click)="selectType(row)" (dblclick)="openEdit('type')">
-              <td class="col-code">{{ row.machineTypeCode }}</td>
-              <td>{{ row.machineTypeName }}</td>
+              <td class="col-code"><span class="cell-clamp">{{ row.machineTypeCode }}</span></td>
+              <td><span class="cell-clamp">{{ row.machineTypeName }}</span></td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -105,7 +105,7 @@
             <line x1="6" y1="6" x2="6.01" y2="6"></line>
             <line x1="6" y1="18" x2="6.01" y2="18"></line>
           </svg>
-          <span style="font-size: 0.8125rem; font-weight: 600; color: #0f172a;">Live Status &amp; Downtime</span>
+          <span style="font-size: 11px; font-weight: 600; color: #0f172a;">Live Status &amp; Downtime</span>
         </button>
       </div>
       <ng-container
@@ -131,8 +131,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedMachine()?.id === row.id"
                 (click)="selectMachine(row)" (dblclick)="openEdit('machine')">
-              <td class="col-code">{{ row.machineCode }}</td>
-              <td>{{ row.machineName }}</td>
+              <td class="col-code"><span class="cell-clamp">{{ row.machineCode }}</span></td>
+              <td><span class="cell-clamp">{{ row.machineName }}</span></td>
               <td class="col-line">
                 @if (lineLabel(row.lineId); as label) {
                   {{ label }}

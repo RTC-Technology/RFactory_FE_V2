@@ -191,10 +191,10 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedChecklist()?.id === row.id"
                                         (click)="selectChecklist(row)" (dblclick)="openEdit()">
-                                        <td class="col-maintenanceChecklist">{{ maintenanceChecklistLabel(row.maintenanceChecklistId) || '—' }}</td>
-                                        <!-- <td class="col-checklistCode">{{ row.checklistCode || '—' }}</td>
-                                                    <td class="col-checklistName">{{row.checklistName || '—' }}</td> -->
-                                        <td class="col-checklistVersion">{{row.checklistVersion || '—' }}</td>
+                                        <td class="col-maintenanceChecklist"><span class="cell-clamp">{{ maintenanceChecklistLabel(row.maintenanceChecklistId) || '—' }}</span></td>
+                                        <!-- <td class="col-checklistCode"><span class="cell-clamp">{{ row.checklistCode || '—' }}</span></td>
+                                                    <td class="col-checklistName"><span class="cell-clamp">{{row.checklistName || '—' }}</span></td> -->
+                                        <td class="col-checklistVersion"><span class="cell-clamp">{{row.checklistVersion || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.status) {
                                             <p-tag [severity]="checklistStatusSeverity(row.status)?.severity" [value]="checklistStatusLabel(row.status)" [rounded]="true" />
@@ -202,10 +202,10 @@
                                             <span class="muted">—</span>
                                             }
                                         </td>
-                                        <td class="col-startedDate">{{ row.startedDate ? (row.startedDate | date) : '—' }}</td>
-                                        <td class="col-completedDate">{{ row.completedDate ? (row.completedDate | date) : '—' }}</td>
-                                        <td class="col-completedBy">{{ employeeLabel(row.completedBy) || '—' }}</td>
-                                        <td class="col-remark">{{ row.remark || '—' }}</td>
+                                        <td class="col-startedDate"><span class="cell-clamp">{{ row.startedDate ? (row.startedDate | date) : '—' }}</span></td>
+                                        <td class="col-completedDate"><span class="cell-clamp">{{ row.completedDate ? (row.completedDate | date) : '—' }}</span></td>
+                                        <td class="col-completedBy"><span class="cell-clamp">{{ employeeLabel(row.completedBy) || '—' }}</span></td>
+                                        <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -261,20 +261,20 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedItem()?.id === row.id"
                                         (click)="selectItem(row)" (dblclick)="openEdit()">
-                                        <td class="col-code">{{row.sequenceNo || '—' }}</td>
+                                        <td class="col-code"><span class="cell-clamp">{{row.sequenceNo || '—' }}</span></td>
                                         <td class="col-maintenanceChecklistItem">
                                             <p-tag [severity]="row.isRequired ? 'warn':'secondary'"
                                                    [value]="maintenanceChecklistItemLabel(row.maintenanceChecklistItemId) || '—' "
                                                    [rounded]="true" [title]="row.isRequired ? i18n.t('maintenanceOrderChecklistItem.required') : i18n.t('maintenanceOrderChecklistItem.unRequired') " />
                                         </td>
-                                        <td class="col-checkType">{{ itemCheckTypeLabel(row.checkType) || '—' }}</td>
-                                        <td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
-                                        <td class="col-targetValue">{{ row.targetValue != null ? (row.targetValue | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-minValue">{{ row.minValue != null ? (row.minValue | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-maxValue">{{ row.maxValue != null ? (row.maxValue | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-expectedResult">{{ row.expectedResult || '—' }}</td>
-                                        <td class="col-actualValue">{{ row.actualValue != null ? (row.actualValue | number:'1.0-2') : 0 }}</td>
-                                        <td class="col-actualText">{{ row.actualText || '—' }}</td>
+                                        <td class="col-checkType"><span class="cell-clamp">{{ itemCheckTypeLabel(row.checkType) || '—' }}</span></td>
+                                        <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                        <td class="col-targetValue"><span class="cell-clamp">{{ row.targetValue != null ? (row.targetValue | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-minValue"><span class="cell-clamp">{{ row.minValue != null ? (row.minValue | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-maxValue"><span class="cell-clamp">{{ row.maxValue != null ? (row.maxValue | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-expectedResult"><span class="cell-clamp">{{ row.expectedResult || '—' }}</span></td>
+                                        <td class="col-actualValue"><span class="cell-clamp">{{ row.actualValue != null ? (row.actualValue | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-actualText"><span class="cell-clamp">{{ row.actualText || '—' }}</span></td>
                                         <td class="col-result">
                                             @if (row.result) {
                                             <p-tag [severity]="checklistResultSeverity(row.result)?.severity" [value]="resultLabel(row.result)" [rounded]="true" />
@@ -282,10 +282,10 @@
                                             <span class="muted">—</span>
                                             }
                                         </td>
-                                        <td class="col-failureCode">{{ failureCodeLabel(row.failureCodeId) || '—' }}</td>
-                                        <td class="col-completedDate">{{ row.completedDate ? (row.completedDate | date) : '—' }}</td>
-                                        <td class="col-completedBy">{{ employeeLabel(row.completedBy) || '—' }}</td>
-                                        <td class="col-remark">{{ row.remark || '—' }}</td>
+                                        <td class="col-failureCode"><span class="cell-clamp">{{ failureCodeLabel(row.failureCodeId) || '—' }}</span></td>
+                                        <td class="col-completedDate"><span class="cell-clamp">{{ row.completedDate ? (row.completedDate | date) : '—' }}</span></td>
+                                        <td class="col-completedBy"><span class="cell-clamp">{{ employeeLabel(row.completedBy) || '—' }}</span></td>
+                                        <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>

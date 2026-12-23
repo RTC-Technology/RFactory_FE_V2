@@ -81,7 +81,7 @@
 	background: color-mix(in srgb, var(--accent) 9%, transparent);
 	border: 1px solid var(--border);
 	color: var(--text-secondary);
-	font-size: 12px;
+	font-size: 11px;
 }
 
 /* Text alignment */
@@ -143,7 +143,7 @@
 
 .tab-section__title {
 	margin: 0;
-	font-size: 12px;
+	font-size: 11px;
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.6px;
@@ -209,7 +209,7 @@
 
 :host ::ng-deep .type-filter .p-select {
 	height: 26px;
-	font-size: 12px;
+	font-size: 11px;
 
 	.p-select-label {
 		padding-block: 2px;
@@ -260,7 +260,7 @@
 	background: var(--input-bg);
 	color: var(--text-secondary);
 	font: inherit;
-	font-size: 11.5px;
+	font-size: 11px;
 	font-weight: 600;
 	cursor: pointer;
 	transition: background 0.15s, color 0.15s;
@@ -395,7 +395,7 @@
 			background: var(--card-bg);
 			border-color: var(--border);
 			padding: 7px 12px;
-			font-size: 12.5px;
+			font-size: 11px;
 		}
 
 		/* Row pickers have to fit the same line height as the text inputs beside them. */
@@ -406,7 +406,7 @@
 
 		.p-select-label {
 			padding: 4px 7px;
-			font-size: 12.5px;
+			font-size: 11px;
 		}
 
 		// .p-inputnumber {

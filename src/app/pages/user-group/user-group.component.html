@@ -69,8 +69,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedGroup()?.id === row.id"
                 (click)="selectGroup(row)" (dblclick)="openEdit()">
-              <td class="col-code">{{ row.code }}</td>
-              <td>{{ row.name }}</td>
+              <td class="col-code"><span class="cell-clamp">{{ row.code }}</span></td>
+              <td><span class="cell-clamp">{{ row.name }}</span></td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -122,7 +122,7 @@
             <ng-template #body let-row>
               <tr>
                 <td class="col-fn-code"><code class="mono">{{ row.functionCode }}</code></td>
-                <td>{{ row.functionName }}</td>
+                <td><span class="cell-clamp">{{ row.functionName }}</span></td>
               </tr>
             </ng-template>
             <ng-template #emptymessage>
@@ -174,8 +174,8 @@
             </ng-template>
             <ng-template #body let-row>
               <tr>
-                <td class="col-code">{{ row.code }}</td>
-                <td>{{ row.fullName }}</td>
+                <td class="col-code"><span class="cell-clamp">{{ row.code }}</span></td>
+                <td><span class="cell-clamp">{{ row.fullName }}</span></td>
                 <td class="col-org">
                   @if (orgName(row.organizationId); as name) {
                     {{ name }}
@@ -330,9 +330,9 @@
                 (ngModelChange)="toggleUser(row.id, $event)"
               />
             </td>
-            <td class="col-code">{{ row.code }}</td>
-            <td class="col-login">{{ row.loginName }}</td>
-            <td>{{ row.fullName }}</td>
+            <td class="col-code"><span class="cell-clamp">{{ row.code }}</span></td>
+            <td class="col-login"><span class="cell-clamp">{{ row.loginName }}</span></td>
+            <td><span class="cell-clamp">{{ row.fullName }}</span></td>
             <td class="col-org">
               @if (orgName(row.organizationId); as name) {
                 {{ name }}

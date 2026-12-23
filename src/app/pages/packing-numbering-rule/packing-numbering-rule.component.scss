@@ -38,7 +38,7 @@
 }
 
 .page-subtitle {
-  font-size: 0.875rem;
+  font-size: 11px;
   color: #64748b;
   margin: 0.25rem 0 0 0;
 }
@@ -93,7 +93,7 @@
     background: transparent;
     outline: none;
     width: 100%;
-    font-size: 0.875rem;
+    font-size: 11px;
   }
 }
 
@@ -105,12 +105,12 @@
   .rule-code {
     font-family: monospace;
     font-weight: 700;
-    font-size: 0.875rem;
+    font-size: 11px;
     color: #0f172a;
   }
 
   .rule-title {
-    font-size: 0.8125rem;
+    font-size: 11px;
     color: #64748b;
   }
 }
@@ -128,7 +128,7 @@
     font-family: monospace;
     font-weight: 600;
     color: #0369a1;
-    font-size: 0.8125rem;
+    font-size: 11px;
   }
 
   .cd-badge {
@@ -150,17 +150,17 @@
     font-family: monospace;
     font-weight: 700;
     color: #0284c7;
-    font-size: 0.875rem;
+    font-size: 11px;
   }
 
   .counter-len {
-    font-size: 0.75rem;
+    font-size: 11px;
     color: #94a3b8;
   }
 }
 
 .reset-period-tag {
-  font-size: 0.8125rem;
+  font-size: 11px;
   color: #334155;
   font-weight: 500;
 }
@@ -174,22 +174,22 @@
   border: 1px solid #fde68a;
   border-radius: 12px;
   padding: 0.15rem 0.5rem;
-  font-size: 0.75rem;
+  font-size: 11px;
   font-weight: 600;
 
   i {
-    font-size: 0.7rem;
+    font-size: 11px;
   }
 }
 
 .active-dot {
-  font-size: 0.8125rem;
+  font-size: 11px;
   color: #16a34a;
   font-weight: 600;
 }
 
 .inactive-dot {
-  font-size: 0.8125rem;
+  font-size: 11px;
   color: #94a3b8;
 }
 
@@ -251,7 +251,7 @@
   border: 1px solid #fde68a;
   border-radius: 10px;
   padding: 0.1rem 0.4rem;
-  font-size: 0.7rem;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -263,7 +263,7 @@
 }
 
 .detail-code {
-  font-size: 0.8125rem;
+  font-size: 11px;
   color: #64748b;
 }
 
@@ -296,7 +296,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 0.75rem;
-    font-size: 0.75rem;
+    font-size: 11px;
     color: #cbd5e1;
     border-top: 1px solid #334155;
     padding-top: 0.5rem;
@@ -321,12 +321,12 @@
     border-bottom: 1px solid #f1f5f9;
 
     .prop-label {
-      font-size: 0.8125rem;
+      font-size: 11px;
       color: #64748b;
     }
 
     .prop-value {
-      font-size: 0.875rem;
+      font-size: 11px;
       font-weight: 600;
       color: #1e293b;
 
@@ -335,7 +335,7 @@
       }
 
       &.text-desc {
-        font-size: 0.8125rem;
+        font-size: 11px;
         font-weight: 400;
         color: #475569;
         text-align: right;
@@ -366,7 +366,7 @@
   }
 
   p {
-    font-size: 0.8125rem;
+    font-size: 11px;
     line-height: 1.4;
     margin: 0;
   }
@@ -383,7 +383,7 @@
   color: #b91c1c;
   border-radius: 8px;
   padding: 0.65rem 1rem;
-  font-size: 0.875rem;
+  font-size: 11px;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -391,7 +391,7 @@
 
 .form-section {
   .form-section-title {
-    font-size: 0.875rem;
+    font-size: 11px;
     font-weight: 700;
     color: #334155;
     margin: 0 0 0.75rem 0;
@@ -431,13 +431,13 @@
   gap: 0.35rem;
 
   .field-label {
-    font-size: 0.8125rem;
+    font-size: 11px;
     font-weight: 600;
     color: #334155;
   }
 
   .helper-text {
-    font-size: 0.725rem;
+    font-size: 11px;
     color: #94a3b8;
   }
 }
@@ -446,7 +446,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.875rem;
+  font-size: 11px;
 }
 
 .interactive-preview-box {
@@ -456,7 +456,7 @@
   padding: 1rem;
 
   .preview-title {
-    font-size: 0.7rem;
+    font-size: 11px;
     font-weight: 700;
     color: #0284c7;
     letter-spacing: 0.05em;
@@ -478,7 +478,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 1rem;
-    font-size: 0.775rem;
+    font-size: 11px;
     color: #64748b;
     border-top: 1px solid #e2e8f0;
     padding-top: 0.4rem;
@@ -507,7 +507,7 @@
   .chk-label {
     display: flex;
     flex-direction: column;
-    font-size: 0.8125rem;
+    font-size: 11px;
     cursor: pointer;
 
     b {
@@ -515,7 +515,7 @@
     }
 
     span {
-      font-size: 0.75rem;
+      font-size: 11px;
       color: #64748b;
     }
   }
@@ -544,7 +544,7 @@
   gap: 0.75rem;
 
   .rule-name-sub {
-    font-size: 0.95rem;
+    font-size: 11px;
     font-weight: 600;
     color: #0f172a;
     margin: 0;
@@ -552,7 +552,7 @@
 }
 
 .rule-code-badge {
-  font-size: 0.8125rem;
+  font-size: 11px;
   font-weight: 700;
   color: #0284c7;
 }
@@ -591,7 +591,7 @@
       display: flex;
       align-items: center;
       gap: 0.4rem;
-      font-size: 0.8125rem;
+      font-size: 11px;
       color: #4ade80;
       font-weight: 600;
     }
@@ -615,11 +615,11 @@
     padding: 0.35rem 0.5rem;
     border-radius: 4px;
     background: #0f172a;
-    font-size: 0.875rem;
+    font-size: 11px;
 
     .code-idx {
       color: #94a3b8;
-      font-size: 0.75rem;
+      font-size: 11px;
       width: 32px;
     }
 
@@ -643,7 +643,7 @@
   }
 
   .seq-notice {
-    font-size: 0.75rem;
+    font-size: 11px;
     color: #94a3b8;
     margin-top: 0.65rem;
     display: flex;

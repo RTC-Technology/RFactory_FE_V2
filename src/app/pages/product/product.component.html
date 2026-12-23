@@ -233,13 +233,12 @@
 								<ng-template #body let-row>
 									<tr class="row" [class.row--selected]="selectedConversion()?.id === row.id"
 										(click)="selectConversion(row)">
-										<td class="col-unitref">{{ unitLabel(row.toUnitId) || '—' }}</td>
+										<td class="col-unitref"><span class="cell-clamp">{{ unitLabel(row.toUnitId) || '—' }}</span></td>
 										<td class="col-factor text-right">
-											{{row.multiplyValue > 0 ? (row.multiplyValue | number:'1.0-2') : ''}}
-											{{row.divideValue > 0 ? (row.divideValue | number:'1.0-2') : ''}}
+											<span class="cell-clamp">{{row.multiplyValue > 0 ? (row.multiplyValue | number:'1.0-2') : ''}} {{row.divideValue > 0 ? (row.divideValue | number:'1.0-2') : ''}}</span>
 										</td>
 										<td>
-											{{ (row.formulaType == 1 ? i18n.t('unit.multiply') : i18n.t('unit.divide')) || '—' }}
+											<span class="cell-clamp">{{ (row.formulaType == 1 ? i18n.t('unit.multiply') : i18n.t('unit.divide')) || '—' }}</span>
 										</td>
 									</tr>
 								</ng-template>
@@ -302,9 +301,9 @@
 													  [rounded]="true"
 													  [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" />
 										</td>
-										<td class="col-bomCode">{{ row.bomCode || '—' }}</td>
-										<td class="col-bomName">{{ row.bomName || '—' }}</td>
-										<td class="col-version">{{ row.version || '—' }}</td>
+										<td class="col-bomCode"><span class="cell-clamp">{{ row.bomCode || '—' }}</span></td>
+										<td class="col-bomName"><span class="cell-clamp">{{ row.bomName || '—' }}</span></td>
+										<td class="col-version"><span class="cell-clamp">{{ row.version || '—' }}</span></td>
 										<td class="col-isActive">
 											@if (row.isActive) {
 											<svg class="check-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -377,7 +376,7 @@
 													  [rounded]="true"
 													  [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" />
 										</td>
-										<td class="col-version">{{ row.version || '—' }}</td>
+										<td class="col-version"><span class="cell-clamp">{{ row.version || '—' }}</span></td>
 										<td class="col-isActive">
 											@if (row.isActive) {
 											<svg class="check-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"

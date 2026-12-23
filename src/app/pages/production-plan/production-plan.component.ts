@@ -23,6 +23,7 @@ import { I18nService } from '../../core/services/i18n.service';
 import { SplitStateService } from '../../core/services/split-state.service';
 import { FactoryApiService } from '../../core/services/master-data-api.service';
 import { ProductApiService, UnitApiService } from '../../core/services/product-api.service';
+import { nextDatedCode } from '../../shared/utils/code-generator';
 import {
 	getProductionPlanDemandSourceTypeOf,
 	getProductionPlanDetailStatusOf,
@@ -979,34 +980,7 @@ export class ProductionPlanComponent extends PermissionAwarePage implements OnIn
 
 
 	private _nextPlantNo(): string {
-		let prefix = 'PP';
-
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.productionPlanApi.items().filter(r =>
-			r.planNo.startsWith(prefixWithDate),
-		);
-
-		let stt = 1;
-
-		if (existing.length > 0) {
-			const numbers = existing
-				.map(r => {
-					const match = r.planNo.match(
-						new RegExp(`^${prefix}_${datePart}_(\\d+)$`),
-					);
-
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-
-		return `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		return nextDatedCode('PP', this.productionPlanApi.items().map(r => r.planNo));
 	}
 
 

@@ -33,6 +33,7 @@ import { PERMISSIONS } from '../../core/auth/permissions';
 import { forkJoin, Observable } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ProductionPlanComponent } from '../production-plan/production-plan.component';
+import { nextDatedCode } from '../../shared/utils/code-generator';
 
 type EntityKind = 'productionRequest' | 'productionRequestItem';
 const DATETIME_LOCAL = "yyyy-MM-dd";
@@ -624,34 +625,7 @@ export class ProductionRequestComponent extends PermissionAwarePage implements O
 
 
 	private _nextRequestNo(): string {
-		let prefix = 'PR';
-
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.productionRequests().filter(r =>
-			r.requestNo.startsWith(prefixWithDate),
-		);
-
-		let stt = 1;
-
-		if (existing.length > 0) {
-			const numbers = existing
-				.map(r => {
-					const match = r.requestNo.match(
-						new RegExp(`^${prefix}_${datePart}_(\\d+)$`),
-					);
-
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-
-		return `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		return nextDatedCode('PR', this.productionRequests().map(r => r.requestNo));
 	}
 
 

@@ -85,14 +85,15 @@
                         <ng-template #header>
                             <tr>
                                 <th class="col-issueNo">{{ i18n.t('goodsIssue.issueNo') }}</th>
-                                <th class="col-customer">{{ i18n.t('goodsIssue.customer') }}</th>
-                                <th class="col-issueType">{{ i18n.t('goodsIssue.issueType') }}</th>
                                 <th class="col-warehouseId">{{ i18n.t('goodsIssue.warehouse') }}</th>
-                                <th class="col-reference">{{ i18n.t('goodsIssue.referenceType') }}</th>
-                                <th class="col-referenceId">{{ i18n.t('goodsIssue.reference') }}</th>
+                                <th class="col-customer">{{ i18n.t('goodsIssue.customer') }}</th>
+
                                 <th class="col-issueDate">{{ i18n.t('goodsIssue.issueDate') }}</th>
                                 <th class="col-status">{{ i18n.t('goodsIssue.status') }}</th>
                                 <th class="col-remark">{{ i18n.t('goodsIssue.remark') }}</th>
+                                <th class="col-issueType">{{ i18n.t('goodsIssue.issueType') }}</th>
+                                <th class="col-reference">{{ i18n.t('goodsIssue.referenceType') }}</th>
+                                <th class="col-referenceId">{{ i18n.t('goodsIssue.reference') }}</th>
                                 <th class="col-approvedBy">{{ i18n.t('goodsIssue.approvedBy') }}</th>
                                 <th class="col-approvedDate">{{ i18n.t('goodsIssue.approvedDate') }}</th>
                                 <th class="col-postedBy">{{ i18n.t('goodsIssue.postedBy') }}</th>
@@ -115,32 +116,46 @@
                                 <td class="col-issueNo">
                                     <div>{{row.issueNo || '—' }}</div>
                                     @if(row.isExportByCustomer){
-                                    <p-tag [severity]="'success'" [value]="i18n.t('goodsIssueDetail.exportByCustomer')" [rounded]="true" />
+                                    <p-tag [severity]="'success'" [value]="i18n.t('goodsIssueDetail.exportByCustomer')" [rounded]="true"
+                                           [ngStyle]="{'margin-top':'0.25rem'}" />
                                     }
                                 </td>
-                                <td class="col-customer">{{ customerLabel(row.customerId) || '—' }}</td>
-                                <td class="col-issueType">{{ issueTypeLabel(row.issueType || '—') }}</td>
-                                <td class="col-warehouseId">{{ warehouseLabel(row.warehouseId) || '—' }}</td>
-                                <td class="col-reference">{{ row.referenceType || '—' }}</td>
-                                <td class="col-referenceId">{{ row.referenceId || '—' }}</td>
-                                <td class="col-issueDate">{{ row.issueDate ? (row.issueDate | date) :'—' }}</td>
-                                <td class="col-status">{{ statusLabel(row.status) || '—' }}</td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
-                                <td class="col-approvedBy">{{ userLabel(row.approvedBy) || '—' }}</td>
-                                <td class="col-approvedDate">{{ row.approvedDate ? (row.approvedDate | date) : '—' }}
+                                <td class="col-warehouseId"><span class="cell-clamp" [title]="warehouseLabel(row.warehouseId) || ''">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
+                                <td class="col-customer"><span class="cell-clamp" [title]="customerLabel(row.customerId) || ''">{{ customerLabel(row.customerId) || '—' }}</span></td>
+
+                                <td class="col-issueDate"><span class="cell-clamp" [title]="i18n.formatDate(row.issueDate,true) ">{{ i18n.formatDate(row.issueDate,true) }}</span></td>
+                                <td class="col-status">
+                                    @if (row.status) {
+                                    <p-tag [severity]="statusOf(row.status)?.severity" [value]="statusLabel(row.status)" [rounded]="true" />
+                                    } @else {
+                                    <span class="muted">—</span>
+                                    }
                                 </td>
-                                <td class="col-postedBy">{{ row.postedBy || '—' }}</td>
-                                <td class="col-postedDate">{{ row.postedDate ? (row.postedDate | date):'—' }}</td>
-                                <td class="col-requestDate">{{ row.requestDate ? (row.requestDate | date) : '—' }}</td>
-                                <td class="col-requiredDate">{{ row.requiredDate ? (row.requiredDate | date) : '—' }}</td>
-                                <td class="col-requestBy">{{ employeeLabel(row.requestBy) || '—' }}</td>
-                                <td class="col-factoryId">{{ factoryLabel(row.factoryId) || '—' }}</td>
-                                <td class="col-calculationGroupId">{{ calculationLabel(row.calculationGroupId) || '—' }}</td>
-                                <td class="col-productionPlanId">{{ productionPlanLabel(row.productionPlanId) || '—' }}</td>
-                                <td class="col-productionOrderId">{{ productionOrderLabel(row.productionOrderId) || '—' }}</td>
-                                <td class="col-rejectedBy">{{ userLabel(row.rejectedBy) || '—' }}</td>
-                                <td class="col-rejectedDate">{{ row.rejectedDate ? (row.rejectedDate | date) : '—' }}</td>
-                                <td class="col-rejectedReason">{{ row.rejectedReason || '—' }}</td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
+                                <td class="col-issueType">
+                                    @if (row.issueType) {
+                                    <p-tag [severity]="typeOf(row.issueType)?.severity" [value]="issueTypeLabel(row.issueType)" [rounded]="true" />
+                                    } @else {
+                                    <span class="muted">—</span>
+                                    }
+                                </td>
+                                <td class="col-reference"><span class="cell-clamp" [title]="row.referenceType || ''">{{ row.referenceType || '—' }}</span></td>
+                                <td class="col-referenceId"><span class="cell-clamp" [title]="row.referenceId || ''">{{ row.referenceId || '—' }}</span></td>
+                                <td class="col-approvedBy"><span class="cell-clamp" [title]="userLabel(row.approvedBy) || ''">{{ userLabel(row.approvedBy) || '—' }}</span></td>
+                                <td class="col-approvedDate"><span class="cell-clamp" [title]="i18n.formatDate(row.approvedDate,true) ">{{ i18n.formatDate(row.approvedDate,true) }}</span>
+                                </td>
+                                <td class="col-postedBy"><span class="cell-clamp" [title]="row.postedBy || ''">{{ row.postedBy || '—' }}</span></td>
+                                <td class="col-postedDate"><span class="cell-clamp" [title]="row.postedDate ? i18n.formatDate(row.postedDate) : ''">{{ i18n.formatDate(row.postedDate) }}</span></td>
+                                <td class="col-requestDate"><span class="cell-clamp" [title]="row.requestDate ? i18n.formatDate(row.requestDate) : ''">{{i18n.formatDate(row.requestDate) }}</span></td>
+                                <td class="col-requiredDate"><span class="cell-clamp" [title]="row.requiredDate ? i18n.formatDate(row.requiredDate) : ''">{{ i18n.formatDate(row.requiredDate)}}</span></td>
+                                <td class="col-requestBy"><span class="cell-clamp" [title]="employeeLabel(row.requestBy) || ''">{{ employeeLabel(row.requestBy) || '—' }}</span></td>
+                                <td class="col-factoryId"><span class="cell-clamp" [title]="factoryLabel(row.factoryId) || ''">{{ factoryLabel(row.factoryId) || '—' }}</span></td>
+                                <td class="col-calculationGroupId"><span class="cell-clamp" [title]="calculationLabel(row.calculationGroupId) || ''">{{ calculationLabel(row.calculationGroupId) || '—' }}</span></td>
+                                <td class="col-productionPlanId"><span class="cell-clamp" [title]="productionPlanLabel(row.productionPlanId) || ''">{{ productionPlanLabel(row.productionPlanId) || '—' }}</span></td>
+                                <td class="col-productionOrderId"><span class="cell-clamp" [title]="productionOrderLabel(row.productionOrderId) || ''">{{ productionOrderLabel(row.productionOrderId) || '—' }}</span></td>
+                                <td class="col-rejectedBy"><span class="cell-clamp" [title]="userLabel(row.rejectedBy) || ''">{{ userLabel(row.rejectedBy) || '—' }}</span></td>
+                                <td class="col-rejectedDate"><span class="cell-clamp" [title]="row.rejectedDate ? i18n.formatDate(row.rejectedDate) : ''">{{i18n.formatDate(row.rejectedDate) }}</span></td>
+                                <td class="col-rejectedReason"><span class="cell-clamp" [title]="row.rejectedReason || ''">{{ row.rejectedReason || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -219,32 +234,22 @@
                         <ng-template #expandedrow let-row>
                             <tr class="row" [class.row--selected]="selectedDetail()?.id === row.id"
                                 (click)="selectDetail(row)" (dblclick)="openEdit()">
-                                <td class="col-productId">{{ productLabel(row.productId) || '—' }}</td>
-                                <td class="col-unitId">{{ unitLabel(row.defaultUnitId) || '—' }}</td>
-                                <td class="col-quantity">
-                                    {{ row.defaultQuantity != null ? (row.defaultQuantity | number:'1.0-2') : '—'}}
-                                </td>
-                                <td class="col-unitId">{{ unitLabel(row.unitId) || '—' }}</td>
-                                <td class="col-quantity">
-                                    {{ row.defaultQuantity != null ? (row.quantity | number:'1.0-2') : '—'}}
-                                </td>
-                                <td class="col-locationId">{{ locationLabel(row.locationId) || '—' }}</td>
-                                <td class="col-lotNo">{{ row.lotNo || '—' }}</td>
-                                <td class="col-serialNo">{{ row.serialNo || '—' }}</td>
+                                <td class="col-productId"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
+                                <td class="col-unitId"><span class="cell-clamp" [title]="unitLabel(row.defaultUnitId) || ''">{{ unitLabel(row.defaultUnitId) || '—' }}</span></td>
+                                <td class="col-quantity"><span class="cell-clamp" [title]="row.defaultQuantity != null ? (row.defaultQuantity | number:'1.0-2') : ''">{{ row.defaultQuantity != null ? (row.defaultQuantity | number:'1.0-2') : '—' }}</span></td>
+                                <td class="col-unitId"><span class="cell-clamp" [title]="unitLabel(row.unitId) || ''">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                <td class="col-quantity"><span class="cell-clamp" [title]="row.defaultQuantity != null ? (row.quantity | number:'1.0-2') : ''">{{ row.defaultQuantity != null ? (row.quantity | number:'1.0-2') : '—' }}</span></td>
+                                <td class="col-locationId"><span class="cell-clamp" [title]="locationLabel(row.locationId) || ''">{{ locationLabel(row.locationId) || '—' }}</span></td>
+                                <td class="col-lotNo"><span class="cell-clamp" [title]="row.lotNo || ''">{{ row.lotNo || '—' }}</span></td>
+                                <td class="col-serialNo"><span class="cell-clamp" [title]="row.serialNo || ''">{{ row.serialNo || '—' }}</span></td>
 
-                                <td class="col-unitPrice">
-                                    {{ row.unitPrice != null ? (row.unitPrice | number:'1.0-2') :'—' }}
-                                </td>
-                                <td class="col-quantity">
-                                    {{ row.requestedQty != null ? (row.requestedQty | number:'1.0-2') : '—' }}
-                                </td>
-                                <td class="col-quantity">
-                                    {{ row.approvedQty != null ? (row.approvedQty | number:'1.0-2') : '—' }}
-                                </td>
-                                <td class="col-inventoryLotId">{{ row.inventoryLotId ?? '—' }}</td>
-                                <td class="col-inventoryReservationId">{{ row.inventoryReservationId ?? '—' }}</td>
-                                <td class="col-productionPlanMaterialId">{{ row.productionPlanMaterialId ?? '—' }}</td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-unitPrice"><span class="cell-clamp" [title]="row.unitPrice != null ? (row.unitPrice | number:'1.0-2') : ''">{{ row.unitPrice != null ? (row.unitPrice | number:'1.0-2') : '—' }}</span></td>
+                                <td class="col-quantity"><span class="cell-clamp" [title]="row.requestedQty != null ? (row.requestedQty | number:'1.0-2') : ''">{{ row.requestedQty != null ? (row.requestedQty | number:'1.0-2') : '—' }}</span></td>
+                                <td class="col-quantity"><span class="cell-clamp" [title]="row.approvedQty != null ? (row.approvedQty | number:'1.0-2') : ''">{{ row.approvedQty != null ? (row.approvedQty | number:'1.0-2') : '—' }}</span></td>
+                                <td class="col-inventoryLotId"><span class="cell-clamp" [title]="row.inventoryLotId ?? ''">{{ row.inventoryLotId ?? '—' }}</span></td>
+                                <td class="col-inventoryReservationId"><span class="cell-clamp" [title]="row.inventoryReservationId ?? ''">{{ row.inventoryReservationId ?? '—' }}</span></td>
+                                <td class="col-productionPlanMaterialId"><span class="cell-clamp" [title]="row.productionPlanMaterialId ?? ''">{{ row.productionPlanMaterialId ?? '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -281,8 +286,8 @@
             <p-tabpanels>
                 <p-tabpanel value="general">
                     <div class="form">
-                        <div class="field-row">
-                            <div class="field">
+                        <div class="field-row field-row--24">
+                            <div class="field col-24 col-md-12 col-lg-4">
                                 <label for="gi-issueNo">
                                     {{ i18n.t('goodsIssue.issueNo') }}
                                     <span class="req">*</span>
@@ -290,7 +295,7 @@
                                 <input pInputText id="gi-issueNo" name="issueNo" [(ngModel)]="form.issueNo" autocomplete="off" />
                             </div>
 
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-4">
                                 <label for="gi-warehouseId">
                                     {{ i18n.t('goodsIssue.warehouse') }}
                                     <span class="req">*</span>
@@ -300,45 +305,13 @@
                                           [placeholder]="i18n.t('goodsIssue.warehouse.unset')" appendTo="body" class="w-full" />
                             </div>
 
-                            <div class="field">
-                                <label for="gi-issueType">
-                                    {{ i18n.t('goodsIssue.issueType') }}
-                                    <span class="req">*</span>
-                                </label>
-                                <p-select inputId="gi-issueType" [options]="typeOptions()" optionLabel="label" optionValue="value"
-                                          [(ngModel)]="form.issueType" [placeholder]="i18n.t('goodsIssue.issueType.unset')" appendTo="body"
-                                          class="w-full" />
+                            <div class="field col-24 col-md-12 col-lg-12">
+                                <label for="gi-customerId">{{ i18n.t('goodsIssue.customer') }}</label>
+                                <p-select inputId="gi-customerId" [options]="customerOptions()" optionLabel="label" optionValue="value"
+                                          [(ngModel)]="form.customerId" [placeholder]="i18n.t('goodsIssue.customer.unset')" appendTo="body"
+                                          class="w-full" [showClear]="true" />
                             </div>
-                        </div>
-                        <div class="field">
-                            <label for="gi-customerId">{{ i18n.t('goodsIssue.customer') }}</label>
-                            <p-select inputId="gi-customerId" [options]="customerOptions()" optionLabel="label" optionValue="value"
-                                      [(ngModel)]="form.customerId" [placeholder]="i18n.t('goodsIssue.customer.unset')" appendTo="body"
-                                      class="w-full" [showClear]="true" />
-                        </div>
-                        <div class="field-row">
-                            <div class="field">
-                                <label for="gi-referenceType">{{ i18n.t('goodsIssue.referenceType') }}</label>
-                                <input pInputText id="gi-referenceType" name="referenceType" [(ngModel)]="form.referenceType"
-                                       autocomplete="off" />
-                            </div>
-
-                            <div class="field">
-                                <label for="gi-referenceId">{{ i18n.t('goodsIssue.reference') }}</label>
-                                <input pInputText type="number" min="0" id="gi-referenceId" name="referenceId"
-                                       [(ngModel)]="form.referenceId" />
-                            </div>
-
-                            <div class="field">
-                                <label for="gi-issueDate">
-                                    {{ i18n.t('goodsIssue.issueDate') }}
-                                    <span class="req">*</span>
-                                </label>
-                                <input pInputText id="gi-issueDate" name="issueDate" type="datetime-local"
-                                       [(ngModel)]="form.issueDate" />
-                            </div>
-
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-4">
                                 <label for="gi-status">
                                     {{ i18n.t('goodsIssue.status') }}
                                     <span class="req">*</span>
@@ -349,25 +322,38 @@
                             </div>
                         </div>
 
-                        <!-- <div class="field-row">
-                            <div class="field">
-                                <label for="gi-rejectedBy">{{ i18n.t('goodsIssue.rejectedBy') }}</label>
-                                <input pInputText type="number" min="0" id="gi-rejectedBy" name="rejectedBy"
-                                       [(ngModel)]="form.rejectedBy" />
+                        <div class="field-row field-row--24">
+                            <div class="field col-24 col-md-12 col-lg-6">
+                                <label for="gi-issueDate">
+                                    {{ i18n.t('goodsIssue.issueDate') }}
+                                    <span class="req">*</span>
+                                </label>
+                                <input pInputText id="gi-issueDate" name="issueDate" type="datetime-local"
+                                       [(ngModel)]="form.issueDate" />
                             </div>
 
-                            <div class="field">
-                                <label for="gi-rejectedDate">{{ i18n.t('goodsIssue.rejectedDate') }}</label>
-                                <input pInputText id="gi-rejectedDate" name="rejectedDate" type="datetime-local"
-                                       [(ngModel)]="form.rejectedDate" />
+                            <div class="field col-24 col-md-12 col-lg-6">
+                                <label for="gi-issueType">
+                                    {{ i18n.t('goodsIssue.issueType') }}
+                                    <span class="req">*</span>
+                                </label>
+                                <p-select inputId="gi-issueType" [options]="typeOptions()" optionLabel="label" optionValue="value"
+                                          [(ngModel)]="form.issueType" [placeholder]="i18n.t('goodsIssue.issueType.unset')" appendTo="body"
+                                          class="w-full" />
                             </div>
 
-                            <div class="field">
-                                <label for="gi-rejectedReason">{{ i18n.t('goodsIssue.rejectedReason') }}</label>
-                                <input pInputText id="gi-rejectedReason" name="rejectedReason"
-                                       [(ngModel)]="form.rejectedReason" autocomplete="off" />
+                            <div class="field col-24 col-md-12 col-lg-6">
+                                <label for="gi-referenceType">{{ i18n.t('goodsIssue.referenceType') }}</label>
+                                <input pInputText id="gi-referenceType" name="referenceType" [(ngModel)]="form.referenceType"
+                                       autocomplete="off" />
                             </div>
-                        </div> -->
+
+                            <div class="field col-24 col-md-12 col-lg-6">
+                                <label for="gi-referenceId">{{ i18n.t('goodsIssue.reference') }}</label>
+                                <input pInputText type="number" min="0" id="gi-referenceId" name="referenceId"
+                                       [(ngModel)]="form.referenceId" />
+                            </div>
+                        </div>
 
                         <div class="field">
                             <label for="gi-remark">{{ i18n.t('goodsIssue.remark') }}</label>
@@ -569,11 +555,19 @@
                                         </div>
                                     </ng-template>
                                 </p-select>
+                                @if (productName(row.productId); as pName) {
+                                <span class="cell-clamp" [title]="pName"
+                                      [ngStyle]="{'margin-top':'.25rem'}">
+                                    {{ pName }}
+                                </span>
+                                }
                             </td>
 
                             <td class="col-unit">
-                                <p-select [options]="unitOptions()" optionLabel="label" optionValue="value"
-                                          [(ngModel)]="row.defaultUnitId" (ngModelChange)="onUnitChange(row, $event)"
+                                <p-select [options]="unitOptions(form.customerId)" [group]="true"
+                                          optionGroupLabel="label" optionGroupChildren="items"
+                                          optionLabel="label" optionValue="value"
+                                          [(ngModel)]="row.defaultUnitId" (ngModelChange)="onUnitChange(row)"
                                           [filter]="true" filterBy="label" disabled=""
                                           [placeholder]="i18n.t('goodsIssueDetail.selectUnit')" appendTo="body"
                                           class="w-full" />
@@ -588,15 +582,33 @@
                                                locale="en-US" />
                             </td>
                             <td class="col-unit">
-                                <p-select [options]="unitOptions()" optionLabel="label" optionValue="value"
+                                <p-select [options]="unitOptions(form.customerId)" [group]="true"
+                                          optionGroupLabel="label" optionGroupChildren="items"
+                                          optionLabel="label" optionValue="value"
                                           [(ngModel)]="row.unitId" (ngModelChange)="onUnitChange(row, $event)"
-                                          [filter]="true" filterBy="label" [showClear]="true"
+                                          [filter]="true" filterBy="label" showClear="true"
                                           [placeholder]="i18n.t('goodsIssueDetail.selectUnit')" appendTo="body"
-                                          class="w-full" />
+                                          class="w-full">
+                                    <ng-template let-opt #item>
+                                        <div class="flex flex-wrap gap-4"
+                                             [ngStyle]="{'justify-content':'space-between','align-items':'center','width':'100%'}">
+                                            {{opt.label}}
+                                            @if(opt.isCustomer){
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"
+                                                 [ngStyle]="{'color': '#ef4444', 'flex-shrink': '0'}">
+                                                <title>{{ i18n.t('goodsIssueDetail.unit') }}</title>
+                                                <path d="M6 3a2 2 0 0 0-2 2v16l8-4 8 4V5a2 2 0 0 0-2-2H6z" />
+                                            </svg>
+                                            }
+                                        </div>
+
+                                    </ng-template>
+                                </p-select>
                             </td>
 
                             <td class="col-quantity">
                                 <p-inputnumber inputStyleClass="cell-input cell-input--num" [(ngModel)]="row.quantity"
+                                               (ngModelChange)="onConvertedQuantityChange(row, $event)"
                                                mode="decimal" [showButtons]="true" inputId="minmax-buttons" [min]="0"
                                                [minFractionDigits]="2"
                                                [maxFractionDigits]="2"

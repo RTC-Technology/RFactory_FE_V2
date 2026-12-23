@@ -53,9 +53,9 @@
         <ng-template #body let-row>
           <tr class="row" [class.row--selected]="selected()?.id === row.id"
               (click)="select(row)" (dblclick)="openEdit()">
-            <td class="col-code">{{ row.skillCode }}</td>
-            <td>{{ row.skillName }}</td>
-            <td class="col-cat">{{ row.skillCategory ?? '—' }}</td>
+            <td class="col-code"><span class="cell-clamp">{{ row.skillCode }}</span></td>
+            <td><span class="cell-clamp">{{ row.skillName }}</span></td>
+            <td class="col-cat"><span class="cell-clamp">{{ row.skillCategory ?? '—' }}</span></td>
           </tr>
         </ng-template>
         <ng-template #emptymessage>

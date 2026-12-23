@@ -18,6 +18,13 @@
 		box-sizing: border-box;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+
+	th {
+		white-space: normal;
+	}
+
+	td {
 		white-space: nowrap;
 	}
 
@@ -85,14 +92,6 @@
 		text-align: center;
 	}
 
-	.cell-clamp {
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-		white-space: pre-line;
-		word-break: break-word;
-	}
 }
 
 .grid--edit {

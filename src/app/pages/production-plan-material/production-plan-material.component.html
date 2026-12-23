@@ -231,18 +231,18 @@
                                     <ng-template #body let-row>
                                         <tr class="row" [class.row--selected]="selectedMaterialSource()?.id === row.id"
                                             (click)="selectMaterialSource(row)">
-                                            <td class="col-code">{{ calculationLabel(row.productionPlanCalculationId) || '—' }}</td>
-                                            <td class="col-product">{{ productionPlanLabel(row.productionPlanDetailId) || '—' }}</td>
-                                            <td class="col-product">{{ productionPlanDetailLabel(row.productionPlanDetailId) || '—' }}</td>
-                                            <td class="col-code">{{ bomLabel(row.bomid) || '—' }}</td>
-                                            <td class="col-code">{{ row.bomversion || '—' }}</td>
-                                            <td class="col-product">{{ productLabel(row.parentProductId) || '—' }}</td>
-                                            <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
-                                            <td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
-                                            <td class="col-qty text-right">{{ row.level }}</td>
-                                            <td class="col-qty text-right">{{ row.qtyPer | number:'1.0-4' }}</td>
-                                            <td class="col-qty text-right">{{ row.scrapRate | number:'1.0-2' }}</td>
-                                            <td class="col-qty text-right">{{ row.requiredQty | number:'1.0-2' }}</td>
+                                            <td class="col-code"><span class="cell-clamp">{{ calculationLabel(row.productionPlanCalculationId) || '—' }}</span></td>
+                                            <td class="col-product"><span class="cell-clamp">{{ productionPlanLabel(row.productionPlanDetailId) || '—' }}</span></td>
+                                            <td class="col-product"><span class="cell-clamp">{{ productionPlanDetailLabel(row.productionPlanDetailId) || '—' }}</span></td>
+                                            <td class="col-code"><span class="cell-clamp">{{ bomLabel(row.bomid) || '—' }}</span></td>
+                                            <td class="col-code"><span class="cell-clamp">{{ row.bomversion || '—' }}</span></td>
+                                            <td class="col-product"><span class="cell-clamp">{{ productLabel(row.parentProductId) || '—' }}</span></td>
+                                            <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
+                                            <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.level }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.qtyPer | number:'1.0-4' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.scrapRate | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.requiredQty | number:'1.0-2' }}</span></td>
                                         </tr>
                                     </ng-template>
                                     <ng-template #emptymessage>
@@ -293,16 +293,16 @@
                                     <ng-template #body let-row>
                                         <tr class="row" [class.row--selected]="selectedMaterialBalance()?.id === row.id"
                                             (click)="selectMaterialBalance(row)">
-                                            <!-- <td class="col-code">{{ calculationLabel(row.productionPlanCalculationId) || '—' }}</td> -->
-                                            <td class="col-warehouse">{{ warehouseLabel(row.warehouseId) || '—' }}</td>
-                                            <!-- <td class="col-product">{{ productLabel(row.productId) || '—' }}</td> -->
-                                            <td class="col-qty text-right">{{ row.onHandQty | number:'1.0-2' }}</td>
-                                            <td class="col-qty text-right">{{ row.reservedQty | number:'1.0-2' }}</td>
-                                            <td class="col-qty text-right">{{ row.blockedQty | number:'1.0-2' }}</td>
-                                            <td class="col-qty text-right">{{ row.availableQty | number:'1.0-2' }}</td>
-                                            <td class="col-qty text-right">{{ row.incomingQty | number:'1.0-2' }}</td>
-                                            <td class="col-qty text-right">{{ row.allocatedQty | number:'1.0-2' }}</td>
-                                            <td class="col-qty text-right">{{ row.shortageQty | number:'1.0-2' }}</td>
+                                            <!-- <td class="col-code"><span class="cell-clamp">{{ calculationLabel(row.productionPlanCalculationId) || '—' }}</span></td> -->
+                                            <td class="col-warehouse"><span class="cell-clamp">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
+                                            <!-- <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td> -->
+                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.onHandQty | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.reservedQty | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.blockedQty | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.availableQty | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.incomingQty | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.allocatedQty | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.shortageQty | number:'1.0-2' }}</span></td>
                                         </tr>
                                     </ng-template>
                                     <ng-template #emptymessage>

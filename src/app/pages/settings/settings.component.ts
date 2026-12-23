@@ -254,33 +254,33 @@ import { Lang } from '../../core/i18n/translations';
     .page{animation:fadeUp 0.3s ease;}
     .page__header{margin-bottom:24px;}
     .page__title{font-size:22px;font-weight:700;color:var(--text-primary);margin:0 0 4px;}
-    .page__sub{color:var(--text-muted);margin:0;font-size:13px;}
+    .page__sub{color:var(--text-muted);margin:0;font-size:11px;}
     .glass-card{background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:24px;}
     .settings-layout{display:flex;flex-direction:column;gap:16px;}
     .settings-panel h3{margin:0 0 20px;font-size:15px;font-weight:700;color:var(--text-primary);}
     .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
-    label{font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;}
-    .form-input{padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text-primary);font-size:13px;outline:none;&:focus{border-color:var(--accent);}}
-    .btn{padding:9px 20px;border-radius:8px;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:opacity 0.15s;&:hover{opacity:0.85;}}
+    label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;}
+    .form-input{padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text-primary);font-size:11px;outline:none;&:focus{border-color:var(--accent);}}
+    .btn{padding:9px 20px;border-radius:8px;border:none;font-size:11px;font-weight:600;cursor:pointer;transition:opacity 0.15s;&:hover{opacity:0.85;}}
     .btn--primary{background:var(--accent);color:#fff;}
     .btn--ghost{background:transparent;border:1px solid var(--border);color:var(--text-secondary);}
-    .btn--sm{padding:6px 14px;font-size:12px;}
+    .btn--sm{padding:6px 14px;font-size:11px;}
     .pointer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
     .pointer h3{margin:0 0 4px;}
-    .pointer__sub{margin:0;font-size:12.5px;color:var(--text-muted);}
-    .settings-panel__desc{margin:-12px 0 18px;font-size:12.5px;color:var(--text-muted);line-height:1.5;}
+    .pointer__sub{margin:0;font-size:11px;color:var(--text-muted);}
+    .settings-panel__desc{margin:-12px 0 18px;font-size:11px;color:var(--text-muted);line-height:1.5;}
     .check{display:flex;align-items:flex-start;gap:9px;margin-bottom:14px;cursor:pointer;font-weight:400;text-transform:none;letter-spacing:normal;}
     .check input{margin-top:2px;width:15px;height:15px;accent-color:var(--accent);cursor:pointer;}
-    .check span{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--text-primary);}
+    .check span{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--text-primary);}
     .check strong{font-weight:600;color:var(--text-primary);}
-    .check em{font-style:normal;font-size:12px;color:var(--text-muted);line-height:1.45;}
+    .check em{font-style:normal;font-size:11px;color:var(--text-muted);line-height:1.45;}
     .check--tight{margin-bottom:6px;}
-    .check--tight span{font-size:12.5px;color:var(--text-secondary);}
+    .check--tight span{font-size:11px;color:var(--text-secondary);}
     .settings-qualities{margin-top:4px;}
-    .settings-error{padding:8px 12px;margin-bottom:14px;border-radius:8px;font-size:12.5px;color:var(--text-danger);background:color-mix(in srgb, #dc3545 12%, transparent);}
-    .settings-ok{padding:8px 12px;margin-bottom:14px;border-radius:8px;font-size:12.5px;color:#15803d;background:color-mix(in srgb, #22c55e 14%, transparent);}
+    .settings-error{padding:8px 12px;margin-bottom:14px;border-radius:8px;font-size:11px;color:var(--text-danger);background:color-mix(in srgb, #dc3545 12%, transparent);}
+    .settings-ok{padding:8px 12px;margin-bottom:14px;border-radius:8px;font-size:11px;color:#15803d;background:color-mix(in srgb, #22c55e 14%, transparent);}
     .settings-actions{display:flex;align-items:center;gap:10px;}
-    .hint{font-size:11.5px;color:var(--text-muted);line-height:1.45;}
+    .hint{font-size:11px;color:var(--text-muted);line-height:1.45;}
     .btn:disabled{opacity:0.55;cursor:not-allowed;}
     @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
   `]

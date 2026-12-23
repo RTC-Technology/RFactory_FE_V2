@@ -43,6 +43,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { PERMISSIONS } from '../../core/auth/permissions';
 import { ProductionPlanMaterialDto } from '../../domain/models/production.model';
 import { PurchaseOrderComponent } from '../purchase-order/purchase-order.component';
+import { nextDatedCode } from '../../shared/utils/code-generator';
 
 type EntityKind = 'purchaseRequest' | 'purchaseRequestDetail';
 const DATETIME_LOCAL = "yyyy-MM-dd";
@@ -734,36 +735,10 @@ export class PurchaseRequestComponent extends PermissionAwarePage implements OnI
 
 	_requestNos: string[] = [];
 	private _nextRequestNo(): string {
-		const prefix = 'PR';
-
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.purchaseRequestApi.items()
-			.filter(r => r.requestNo.startsWith(prefixWithDate))
-			.map(r => r.requestNo);
-
-		const allNos = [...existing, ...this._requestNos];
-
-		let stt = 1;
-
-		if (allNos.length > 0) {
-			const numbers = allNos
-				.map(r => {
-					const match = r.match(
-						new RegExp(`^${prefix}_${datePart}_(\\d+)$`),
-					);
-
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-
-		const requestNo = `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		const requestNo = nextDatedCode('PR', [
+			...this.purchaseRequestApi.items().map(r => r.requestNo),
+			...this._requestNos,
+		]);
 		this._requestNos.push(requestNo);
 		return requestNo;
 	}

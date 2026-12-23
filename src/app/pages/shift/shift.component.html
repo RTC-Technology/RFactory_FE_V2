@@ -74,15 +74,15 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedShift()?.id === row.id"
                 (click)="selectShift(row)" (dblclick)="openEdit('shift')">
-              <td class="col-code">{{ row.shiftCode }}</td>
+              <td class="col-code"><span class="cell-clamp">{{ row.shiftCode }}</span></td>
               <td>
                 {{ row.shiftName }}
                 @if (row.crossDay) {
                   <p-tag severity="info" [value]="i18n.t('shift.crossDayTag')" [rounded]="true" />
                 }
               </td>
-              <td class="col-time">{{ toTime(row.startTime) || '—' }}</td>
-              <td class="col-time">{{ toTime(row.endTime) || '—' }}</td>
+              <td class="col-time"><span class="cell-clamp">{{ toTime(row.startTime) || '—' }}</span></td>
+              <td class="col-time"><span class="cell-clamp">{{ toTime(row.endTime) || '—' }}</span></td>
               <td class="col-mins">
                 @if (row.workingMinute != null) {
                   {{ i18n.t('shift.duration', { minutes: row.workingMinute }) }}
@@ -144,10 +144,10 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedBreak()?.id === row.id"
                 (click)="selectBreak(row)" (dblclick)="openEdit('break')">
-              <td class="col-order">{{ row.sortOrder ?? '—' }}</td>
-              <td>{{ row.breakName }}</td>
-              <td class="col-time">{{ toTime(row.startTime) || '—' }}</td>
-              <td class="col-time">{{ toTime(row.endTime) || '—' }}</td>
+              <td class="col-order"><span class="cell-clamp">{{ row.sortOrder ?? '—' }}</span></td>
+              <td><span class="cell-clamp">{{ row.breakName }}</span></td>
+              <td class="col-time"><span class="cell-clamp">{{ toTime(row.startTime) || '—' }}</span></td>
+              <td class="col-time"><span class="cell-clamp">{{ toTime(row.endTime) || '—' }}</span></td>
               <td class="col-mins">
                 @if (breakSpan(row); as span) {
                   {{ i18n.t('shift.duration', { minutes: span }) }}

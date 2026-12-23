@@ -36,6 +36,7 @@ import { productStatusOf } from '../../domain/models/product.model';
 import { PickingPlanApiService, PickingPlanItemApiService, PickingPlanItemSourceApiService, PickingPlanSourceApiService, PickingTicketApiService, PickingTicketItemApiService } from '../../core/services/picking-plan-api.service';
 import { PERMISSIONS } from '../../core/auth/permissions';
 import { EmployeeApiService } from '../../core/services/employee-api.service';
+import { nextDatedCode } from '../../shared/utils/code-generator';
 
 type EntityKind = 'pickingPlan' | 'planSources' | 'pickingPlanItem' | 'pickingTicket';
 
@@ -868,66 +869,15 @@ export class PickingPlanComponent extends PermissionAwarePage implements OnInit 
 
 
 	private _nextPlanNo(): string {
-		const prefix = 'PP';
-
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.plans().filter(r => r.planNo.startsWith(prefixWithDate));
-
-		let stt = 1;
-
-		if (existing.length > 0) {
-			const numbers = existing
-				.map(r => {
-					const match = r.planNo.match(
-						new RegExp(`^${prefix}_${datePart}_(\\d+)$`),
-					);
-
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-
-		return `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		return nextDatedCode('PP', this.plans().map(r => r.planNo));
 	}
 
 	_ticketNo: string[] = [];
 	private _nextTicketNo(): string {
-		const prefix = 'PT';
-
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.tickets().filter(r =>
-			r.ticketNo.startsWith(prefixWithDate),
-		);
-
-		this._ticketNo.push(...existing.map(r => r.ticketNo));
-
-		let stt = 1;
-
-		if (this._ticketNo.length > 0) {
-			const numbers = this._ticketNo
-				.map(r => {
-					const match = r.match(
-						new RegExp(`^${prefix}_${datePart}_(\\d+)$`),
-					);
-
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-
-		let ticketNo = `${prefixWithDate}${String(stt).padStart(3, '0')}`
+		const ticketNo = nextDatedCode('PT', [
+			...this.tickets().map(r => r.ticketNo),
+			...this._ticketNo,
+		]);
 		this._ticketNo.push(ticketNo);
 		return ticketNo;
 	}

@@ -170,18 +170,18 @@
                             {{ companyLabel(rowData.companyId) || '—' }}
                         </td>
 
-                        <td class="col-factory">{{ factoryLabel(rowData.factoryId) || '—' }}</td>
-                        <td class="col-workshop">{{ workshopLabel(rowData.workshopId) || '—' }}</td>
-                        <td class="col-sortOrder">{{ rowData.sortOrder || '—' }}</td>
-                        <td class="col-departmentCode">{{ rowData.departmentCode || '—' }}</td>
-                        <td class="col-departmentName">{{ rowData.departmentName || '—' }}</td>
-                        <td class="col-shortName">{{ rowData.shortName || '—' }}</td>
-                        <td class="col-englishName">{{ rowData.englishName || '—' }}</td>
-                        <td class="col-manager">{{ userLabel(rowData.managerId) || '—' }}</td>
-                        <td class="col-phone">{{ rowData.phone || '—' }}</td>
-                        <td class="col-email">{{ rowData.email || '—' }}</td>
-                        <td class="col-location">{{ rowData.location || '—' }}</td>
-                        <td class="col-description">{{ rowData.description || '—' }}</td>
+                        <td class="col-factory"><span class="cell-clamp">{{ factoryLabel(rowData.factoryId) || '—' }}</span></td>
+                        <td class="col-workshop"><span class="cell-clamp">{{ workshopLabel(rowData.workshopId) || '—' }}</span></td>
+                        <td class="col-sortOrder"><span class="cell-clamp">{{ rowData.sortOrder || '—' }}</span></td>
+                        <td class="col-departmentCode"><span class="cell-clamp">{{ rowData.departmentCode || '—' }}</span></td>
+                        <td class="col-departmentName"><span class="cell-clamp">{{ rowData.departmentName || '—' }}</span></td>
+                        <td class="col-shortName"><span class="cell-clamp">{{ rowData.shortName || '—' }}</span></td>
+                        <td class="col-englishName"><span class="cell-clamp">{{ rowData.englishName || '—' }}</span></td>
+                        <td class="col-manager"><span class="cell-clamp">{{ userLabel(rowData.managerId) || '—' }}</span></td>
+                        <td class="col-phone"><span class="cell-clamp">{{ rowData.phone || '—' }}</span></td>
+                        <td class="col-email"><span class="cell-clamp">{{ rowData.email || '—' }}</span></td>
+                        <td class="col-location"><span class="cell-clamp">{{ rowData.location || '—' }}</span></td>
+                        <td class="col-description"><span class="cell-clamp">{{ rowData.description || '—' }}</span></td>
                         <td class="col-isActive">
                             @if (rowData.isActive) {
                             <p-tag severity="success" [value]="i18n.t('department.active')" [rounded]="true" />
