@@ -18,6 +18,13 @@
 		box-sizing: border-box;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+
+	th {
+		white-space: normal;
+	}
+
+	td {
 		white-space: nowrap;
 	}
 

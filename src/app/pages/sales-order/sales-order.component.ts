@@ -31,6 +31,7 @@ import { PERMISSIONS } from '../../core/auth/permissions';
 import { forkJoin, Observable } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ProductionRequestComponent } from '../production-request/production-request.component';
+import { CODE_SEPARATOR, nextDatedCode } from '../../shared/utils/code-generator';
 
 type EntityKind = 'salesOrder' | 'salesOrderItem' | 'salesOrderPaymentSchedule';
 const DATETIME_LOCAL = "yyyy-MM-dd";
@@ -755,38 +756,9 @@ export class SalesOrderComponent extends PermissionAwarePage implements OnInit {
 
 
 	private _nextOrderNo(customerId: number | null): string {
-
 		const customer = this.customerApi.items().find(x => x.id === customerId);
-
-		let prefix = 'SO';
-		if (customer) prefix = `SO_${customer.customerCode}`;
-
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.saleOrders().filter(r =>
-			r.orderNo.startsWith(prefixWithDate),
-		);
-
-		let stt = 1;
-
-		if (existing.length > 0) {
-			const numbers = existing
-				.map(r => {
-					const match = r.orderNo.match(
-						new RegExp(`^${prefix}_${datePart}_(\\d+)$`),
-					);
-
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-
-		return `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		const prefix = customer ? `SO${CODE_SEPARATOR}${customer.customerCode}` : 'SO';
+		return nextDatedCode(prefix, this.saleOrders().map(r => r.orderNo));
 	}
 
 

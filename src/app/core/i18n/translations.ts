@@ -1438,7 +1438,7 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'goodsIssueDetail.scopeOf': { vi: 'của {name}', en: 'of {name}' },
 	'goodsIssueDetail.goodsIssueId': { vi: 'Phiếu xuất', en: 'Goods Issue' },
 	'goodsIssueDetail.product': { vi: 'Sản phẩm', en: 'Product' },
-	'goodsIssueDetail.unit': { vi: 'Đơn vị tính', en: 'Unit' },
+	'goodsIssueDetail.unit': { vi: 'Đvt theo khách', en: 'Unit customer' },
 	'goodsIssueDetail.location': { vi: 'Vị trí kho', en: 'Location' },
 	'goodsIssueDetail.lotNo': { vi: 'Số lô', en: 'Lot No' },
 	'goodsIssueDetail.serialNo': { vi: 'Số serial', en: 'Serial No' },

@@ -2,7 +2,7 @@
 
 .grid {
     th {
-        white-space: nowrap;
+        white-space: normal;
     }
 
     .col-check {
@@ -308,15 +308,11 @@
             min-width: 0;
             max-width: 10rem;
             padding: 4px 7px 4px 7px;
-            padding-right: 3rem;
+            padding-right: calc(1.5rem + 7px);
             // font-size: 12.5px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-        }
-
-        .p-inputnumber .p-inputnumber-button {
-            flex: 0 0 auto;
         }
 
         .p-inputnumber .p-inputnumber-spinner {

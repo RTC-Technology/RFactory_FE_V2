@@ -653,6 +653,12 @@
                                                         </div>
                                                     </ng-template>
                                                 </p-select>
+                                                @if (productName(row.productId); as pName) {
+                                                <span class="cell-clamp" [title]="pName"
+                                                      [ngStyle]="{'margin-top':'.25rem'}">
+                                                    {{ pName }}
+                                                </span>
+                                                }
                                             </td>
 
                                             <td class="col-unitfrom">

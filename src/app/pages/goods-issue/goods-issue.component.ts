@@ -19,7 +19,7 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
 import { ConfirmationService, MessageService, SelectItem, SelectItemGroup } from 'primeng/api';
 import { PermissionAwarePage } from '../../core/auth/permission-aware-page';
-import { ProductApiService, UnitApiService, UnitConversionApiService } from '../../core/services/product-api.service';
+import { ProductApiService, UnitApiService, UnitCategoryApiService, UnitConversionApiService, UnitConversionPartnerApiService } from '../../core/services/product-api.service';
 import { WarehouseApiService, WarehouseLocationApiService } from '../../core/services/warehouse-api.service';
 import { CustomerApiService, FactoryApiService, SupplierApiService } from '../../core/services/master-data-api.service';
 import { EmployeeApiService } from '../../core/services/employee-api.service';
@@ -28,17 +28,18 @@ import { ProductionOrderApiService } from '../../core/services/production-order-
 import { GoodsIssueApiService, GoodsIssueDetailApiService } from '../../core/services/goods-issue-api.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { SplitStateService } from '../../core/services/split-state.service';
-import { GOODS_ISSUE_STATUS_ENUM, GOODS_ISSUE_STATUSES, GOODS_ISSUE_TYPE_ENUM, GOODS_ISSUE_TYPES, GoodsIssueDetailDto, GoodsIssueDto, GoodsIssueRequest } from '../../domain/models/goods-issue.model';
+import { getGoodsIssueIssueTypeOf, getGoodsIssueStatusOf, GOODS_ISSUE_STATUS_ENUM, GOODS_ISSUE_STATUSES, GOODS_ISSUE_TYPE_ENUM, GOODS_ISSUE_TYPES, GoodsIssueDetailDto, GoodsIssueDto, GoodsIssueRequest } from '../../domain/models/goods-issue.model';
 import { ProductionPlanMaterialDto } from '../../domain/models/production.model';
 import { PERMISSIONS } from '../../core/auth/permissions';
 import { finalize, forkJoin, Observable } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { GoodsReceiptDetailApiService } from '../../core/services/goods-receipt-api.service';
 import { AutoCompleteCompleteEvent, AutoCompleteModule } from 'primeng/autocomplete';
-import { productStatusOf } from '../../domain/models/product.model';
+import { CONVERSION_PARTNER_TYPE_ENUM, FORMULA_TYPE_ENUM, productStatusOf, UnitConversionDto, UnitConversionPartnerDto } from '../../domain/models/product.model';
 import { InventoryApiService, InventoryReservationApiService } from '../../core/services/inventory-api.service';
 import { Checkbox } from 'primeng/checkbox';
 import { ProductionPlanMaterialReservationDetailApiService } from '../../core/services/production-api.service';
+import { nextDatedCode } from '../../shared/utils/code-generator';
 
 type EntityKind = 'goodsIssue' | 'goodsIssueDetail';
 
@@ -96,12 +97,14 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
 
     private readonly productApi = inject(ProductApiService);
     private readonly unitApi = inject(UnitApiService);
+    private readonly unitCategoryApi = inject(UnitCategoryApiService);
     private readonly warehouseApi = inject(WarehouseApiService);
     private readonly locationApi = inject(WarehouseLocationApiService);
     // private readonly supplierApi = inject(SupplierApiService);
     private readonly inventoryApi = inject(InventoryApiService);
     private readonly materialReservationApi = inject(ProductionPlanMaterialReservationDetailApiService);
     private readonly unitConversionApi = inject(UnitConversionApiService);
+    private readonly unitConversionPartnerApi = inject(UnitConversionPartnerApiService);
     private readonly customerApi = inject(CustomerApiService);
     private readonly employeeApi = inject(EmployeeApiService);
     private readonly factoryApi = inject(FactoryApiService);
@@ -121,6 +124,9 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
 
     readonly loading = computed(() => this.goodsIssueApi.loading() || this.goodsIssueDetailApi.loading());
 
+    statusOf = getGoodsIssueStatusOf;
+    typeOf = getGoodsIssueIssueTypeOf;
+
     protected readonly Math = Math;
 
     /** Ordered the way the product screen's type picker will show them. */
@@ -138,22 +144,22 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
 
     productLabel(id?: number | null): string {
         const product = this.productApi.items().find(p => p.id === id);
-        return product ? `${product.productCode} · ${product.productName}` : '';
+        return product ? `${product.productCode}\n${product.productName}` : '';
     }
 
     warehouseLabel(id?: number | null): string {
         const warehouse = this.warehouseApi.items().find(w => w.id === id);
-        return warehouse ? `${warehouse.warehouseCode} · ${warehouse.warehouseName}` : '';
+        return warehouse ? `${warehouse.warehouseName}` : '';
     }
 
     locationLabel(id?: number | null): string {
         const location = this.locationApi.items().find(l => l.id === id);
-        return location ? `${location.warehouseLocationCode} · ${location.warehouseLocationName}` : '';
+        return location ? `${location.warehouseLocationName}` : '';
     }
 
     customerLabel(id?: number | null): string {
         const customer = this.customerApi.items().find(l => l.id === id);
-        return customer ? `${customer.customerCode} · ${customer.customerName}` : '';
+        return customer ? `${customer.customerCode} . ${customer.customerName}` : '';
     }
 
     employeeLabel(id?: number | null): string {
@@ -165,7 +171,7 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
     factoryLabel(id?: number | null): string {
         if (id == null) return '';
         const factory = this.factoryApi.items().find(f => f.id === id);
-        return factory ? `${factory.factoryCode} · ${factory.factoryName}` : '';
+        return factory ? `${factory.factoryName}` : '';
     }
 
     private readonly calculationLabelMap = computed(
@@ -180,13 +186,13 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
     productionPlanLabel(id?: number | null): string {
         if (id == null) return '';
         const plan = this.productionPlanApi.items().find(p => p.id === id);
-        return plan ? `${plan.planNo} · ${plan.planName}` : '';
+        return plan ? `${plan.planNo}` : '';
     }
 
     productionOrderLabel(id?: number | null): string {
         if (id == null) return '';
         const order = this.productionOrderApi.items().find(o => o.id === id);
-        return order ? (order.productName ? `${order.orderNo} · ${order.productName}` : order.orderNo) : '';
+        return order ? (order.productName ? `${order.orderNo}` : order.orderNo) : '';
     }
 
     // supplierLabel(id?: number | null): string {
@@ -204,16 +210,42 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
         return type ? this.i18n.t(type.labelKey) : '';
     }
 
-    readonly unitOptions = computed(() =>
-        this.unitApi.items()
-            .filter(u => u.isActive)
-            .map(u => ({ label: `${u.unitCode} · ${u.unitName}`, value: u.id })));
+    productName(id?: number | null): string {
+        if (id == null) return '';
+        return this.productApi.items().find(p => p.id === id)?.productName ?? '';
+    }
 
-    /** Feeds the per-row picker in the detail grid — `filterBy` searches both code and name,
-     *  so the label carries the two fields an operator types. */
-    // readonly productOptions = computed(() =>
-    //   this.productApi.items()
-    //     .map(p => ({ label: `${p.productCode} · ${p.productName}`, value: p.id })));
+    // readonly unitOptions = computed(() =>
+    //     this.unitApi.items()
+    //         .filter(u => u.isActive)
+    //         .map(u => ({ label: `${u.unitCode}`, value: u.id })));
+    readonly unitOptions = (customerId: number | null | undefined) => {
+        const categories = new Map(
+            this.unitCategoryApi.items().map(c => [c.id, `${c.unitCategoryCode} · ${c.unitCategoryName}`]),
+        );
+        const groups = new Map<number | string, { label: string; items: { label: string; value: number, isCustomer: boolean }[] }>();
+
+        const unitConversions = this.unitConversionPartnerApi.items()
+            .filter(x => x.partnerType === CONVERSION_PARTNER_TYPE_ENUM.CUSTOMER && x.partnerId == customerId && x.isActive);
+
+        for (const unit of this.unitApi.items()) {
+            if (!unit.isActive) continue;
+            const catId = unit.unitCategoryId ?? 'uncategorized';
+            if (!groups.has(catId)) {
+                const catLabel = unit.unitCategoryId != null
+                    ? (categories.get(unit.unitCategoryId) ?? `#${unit.unitCategoryId}`)
+                    : '—';
+                groups.set(catId, { label: catLabel, items: [] });
+            }
+            groups.get(catId)!.items.push({
+                label: `${unit.unitCode}`,
+                value: unit.id,
+                isCustomer: unitConversions.some(x => x.toUnitId == unit.id)
+            });
+        }
+
+        return Array.from(groups.values());
+    };
 
     readonly productOptions = computed<ProductOption[]>(() => {
         const units = new Map(this.unitApi.items().map(u => [u.id, u.symbol || u.unitCode]));
@@ -222,7 +254,7 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
             const status = productStatusOf(p.status);
             return {
                 value: p.id,
-                label: `${p.productCode} · ${p.productName}`,
+                label: `${p.productCode}`,
                 code: p.productCode,
                 name: p.productName,
                 unit: (p.defaultUnitId != null ? units.get(p.defaultUnitId) : '') ?? '',
@@ -384,18 +416,18 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
     readonly warehouseOptions = computed(() =>
         this.warehouseApi.items()
             .filter(w => w.isActive)
-            .map(w => ({ label: `${w.warehouseCode} · ${w.warehouseName}`, value: w.id })));
+            .map(w => ({ label: `${w.warehouseName}`, value: w.id })));
 
     readonly customerOptions = computed(() =>
         this.customerApi.items()
             .filter(w => w.isActive)
-            .map(w => ({ label: `${w.customerCode} · ${w.customerName}`, value: w.id })));
+            .map(w => ({ label: `${w.customerCode} . ${w.customerName}`, value: w.id })));
 
     readonly employeeOptions = computed(() =>
         this.employeeApi.items().map(e => ({ label: `${e.employeeCode} · ${e.fullName}`, value: e.id })));
 
     readonly factoryOptions = computed(() =>
-        this.factoryApi.items().map(f => ({ label: `${f.factoryCode} · ${f.factoryName}`, value: f.id })));
+        this.factoryApi.items().map(f => ({ label: `${f.factoryName}`, value: f.id })));
 
     readonly calculationOptions = computed(() => {
         const groups = new Map<number, Set<string>>();
@@ -423,11 +455,11 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
     });
 
     readonly productionPlanOptions = computed(() =>
-        this.productionPlanApi.items().map(p => ({ label: `${p.planNo} · ${p.planName}`, value: p.id })));
+        this.productionPlanApi.items().map(p => ({ label: `${p.planNo}`, value: p.id })));
 
     readonly productionOrderOptions = computed(() =>
         this.productionOrderApi.items().map(o => ({
-            label: o.productName ? `${o.orderNo} · ${o.productName}` : o.orderNo,
+            label: o.productName ? `${o.orderNo}` : o.orderNo,
             value: o.id,
         })));
 
@@ -483,7 +515,7 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
             .filter(x => x.productId === productId)
             .map(p => ({
                 value: p.locationId ?? 0,
-                label: `${p.warehouseLocationCode} · ${p.warehouseLocationName}`,
+                label: `${p.warehouseLocationName}`,
                 code: p.warehouseLocationCode ?? '',
                 name: p.warehouseLocationName ?? '',
                 availableQuantity: p.availableQuantity ?? 0,
@@ -566,6 +598,8 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
             productionPlans: this.productionPlanApi.load(),
             productionOrders: this.productionOrderApi.load(),
             materialReservations: this.materialReservationApi.load(),
+            unitCategories: this.unitCategoryApi.load(),
+            unitConversionPartners: this.unitConversionPartnerApi.load(),
         }).subscribe({
             error: (err: HttpErrorResponse) => this._fail(this.i18n.t('goodsIssue.err.load'), err),
         });
@@ -737,6 +771,7 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
         row.productId = productId ?? 0;
         const product = this.productApi.items().find(p => p.id === productId);
         // const receipDetail = this.goodsReceiptDetailApi.items().find(p => p.productId === productId);
+
         row.defaultUnitId = product?.defaultUnitId ?? row.defaultUnitId;
         this.onUnitChange(row);
     }
@@ -751,43 +786,129 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
         this.onUnitChange(row);
     }
 
+    /** Quy đổi ngược khi nhập trực tiếp `quantity` (theo `unitId` -> `defaultUnitId`). */
+    onConvertedQuantityChange(row: GoodsIssueDetailDto, quantity: number | null): void {
+        const nextQty = quantity ?? 0;
+        row.quantity = nextQty;
+        row.defaultQuantity = this._resolveConvertedQuantity(
+            row,
+            row.unitId ?? 0,
+            row.defaultUnitId ?? 0,
+            nextQty,
+        ) ?? 0;
+    }
+
     onUnitChange(row: GoodsIssueDetailDto, unitId?: number | null): void {
+        // defaultUnitId = ĐVT gốc (fromUnit), unitId = ĐVT sau quy đổi của khách hàng (toUnit)
+        if (unitId !== undefined) row.unitId = unitId ?? 0;
 
-        if (unitId) row.unitId = unitId;
+        const defaultQty = row.defaultQuantity ?? 0;
+        const converted = this._resolveConvertedQuantity(
+            row,
+            row.defaultUnitId ?? 0,
+            row.unitId ?? 0,
+            defaultQty,
+        );
+        row.quantity = converted ?? 0;
+    }
 
-
-        if (!row.unitId || !row.defaultUnitId) {
-            row.quantity = row.defaultQuantity;
-            return;
+    private _resolveConvertedQuantity(
+        row: GoodsIssueDetailDto,
+        fromUnitId: number,
+        toUnitId: number,
+        quantity: number,
+    ): number | null {
+        if (!fromUnitId || !toUnitId || fromUnitId == toUnitId) {
+            return quantity;
         }
 
-        if (row.unitId == row.defaultUnitId) {
-            row.quantity = row.defaultQuantity;
-            return;
+        // 1. Ưu tiên bảng quy đổi theo khách hàng (UnitConversionPartnerDto):
+        //    lọc theo customerId, isActive, effectiveFrom/effectiveTo (theo ngày so với issueDate),
+        //    ưu tiên isDefault, khớp đúng productId trước rồi mới tới quy đổi chung (productId == null).
+        const customerId = this.form.customerId;
+        if (customerId) {
+            const parsedRef = this.form.issueDate ? new Date(this.form.issueDate) : new Date();
+            const refDate = isNaN(parsedRef.getTime()) ? new Date() : parsedRef;
+
+            const partnerRules = this.unitConversionPartnerApi.items()
+                .filter(x =>
+                    x.partnerType === CONVERSION_PARTNER_TYPE_ENUM.CUSTOMER
+                    && x.partnerId == customerId
+                    && this._isPartnerRuleEffective(x, refDate),
+                )
+                .sort((a, b) => Number(!!b.isDefault) - Number(!!a.isDefault));
+
+            if (row.productId) {
+                const productQty = this._convertQuantity(
+                    partnerRules.filter(x => x.productId == row.productId),
+                    fromUnitId,
+                    toUnitId,
+                    quantity,
+                );
+                if (productQty !== null) return productQty;
+            }
+
+            const generalPartnerQty = this._convertQuantity(
+                partnerRules.filter(x => x.productId == null),
+                fromUnitId,
+                toUnitId,
+                quantity,
+            );
+            if (generalPartnerQty !== null) return generalPartnerQty;
         }
 
-        // 1. Tìm chiều thuận: defaultUnit -> unit
-        const unitConversion = this.unitConversionApi.items().find(x => x.fromUnitId == row.defaultUnitId && x.toUnitId == row.unitId);
-        if (unitConversion) {
-            if (unitConversion.formulaType == 1) row.quantity = (row.defaultQuantity ?? 0) * (unitConversion.multiplyValue ?? 0);
-            else if (unitConversion.divideValue && unitConversion.divideValue != 0) row.quantity = (row.defaultQuantity ?? 0) / unitConversion.divideValue;
-            else row.quantity = 0;
-            return;
+        // 2. Fallback sang bảng quy đổi chung (UnitConversionDto, chỉ lấy bản ghi isActive).
+        const activeConversions = this.unitConversionApi.items().filter(x => x.isActive);
+        return this._convertQuantity(activeConversions, fromUnitId, toUnitId, quantity);
+    }
+
+    private _convertQuantity(
+        conversions: ReadonlyArray<Pick<UnitConversionDto, 'fromUnitId' | 'toUnitId' | 'formulaType' | 'multiplyValue' | 'divideValue' | 'factor'>>,
+        fromUnitId: number,
+        toUnitId: number,
+        quantity: number,
+    ): number | null {
+        // Chiều thuận: fromUnit (ĐVT gốc) -> toUnit (ĐVT khách hàng)
+        const forward = conversions.find(x => x.fromUnitId == fromUnitId && x.toUnitId == toUnitId);
+        if (forward) {
+            const value = forward.formulaType === FORMULA_TYPE_ENUM.DIVIDE
+                ? (forward.divideValue ?? forward.factor ?? 0)
+                : (forward.multiplyValue ?? forward.factor ?? 0);
+            if (forward.formulaType === FORMULA_TYPE_ENUM.MULTIPLY) return quantity * value;
+            return value ? quantity / value : 0;
         }
 
-        // 2. Tìm chiều nghịch: unit -> defaultUnit (đảo ngược phép tính)
-        const reverseConversion = this.unitConversionApi.items().find(x => x.fromUnitId == row.unitId && x.toUnitId == row.defaultUnitId);
-        if (reverseConversion) {
-            if (reverseConversion.formulaType == 1 && reverseConversion.multiplyValue) {
-                row.quantity = (row.defaultQuantity ?? 0) / reverseConversion.multiplyValue;
-            } else if (reverseConversion.divideValue && reverseConversion.divideValue != 0) {
-                row.quantity = (row.defaultQuantity ?? 0) * reverseConversion.divideValue;
-            } else row.quantity = 0;
-
-            return;
+        // Chiều nghịch: toUnit -> fromUnit (đảo ngược phép tính)
+        const reverse = conversions.find(x => x.fromUnitId == toUnitId && x.toUnitId == fromUnitId);
+        if (reverse) {
+            const value = reverse.formulaType === FORMULA_TYPE_ENUM.DIVIDE
+                ? (reverse.divideValue ?? reverse.factor ?? 0)
+                : (reverse.multiplyValue ?? reverse.factor ?? 0);
+            if (reverse.formulaType === FORMULA_TYPE_ENUM.MULTIPLY) return value ? quantity / value : 0;
+            return quantity * value;
         }
 
-        row.quantity = 0;
+        return null;
+    }
+
+    private _isPartnerRuleEffective(rule: UnitConversionPartnerDto, refDate: Date): boolean {
+        if (!rule.isActive) return false;
+        const refDay = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()).getTime();
+        if (rule.effectiveFrom) {
+            const from = new Date(rule.effectiveFrom);
+            if (!isNaN(from.getTime())) {
+                const fromDay = new Date(from.getFullYear(), from.getMonth(), from.getDate()).getTime();
+                if (refDay < fromDay) return false;
+            }
+        }
+        if (rule.effectiveTo) {
+            const to = new Date(rule.effectiveTo);
+            if (!isNaN(to.getTime())) {
+                const toDay = new Date(to.getFullYear(), to.getMonth(), to.getDate()).getTime();
+                if (refDay > toDay) return false;
+            }
+        }
+        return true;
     }
 
 
@@ -990,34 +1111,7 @@ export class GoodsIssueComponent extends PermissionAwarePage implements OnInit {
     }
 
     private _nextIssueNo(): string {
-        const prefix = 'GI';
-
-        const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-        const prefixWithDate = `${prefix}_${datePart}_`;
-
-        const existing = this.issue().filter(r =>
-            r.issueNo.startsWith(prefixWithDate),
-        );
-
-        let stt = 1;
-
-        if (existing.length > 0) {
-            const numbers = existing
-                .map(r => {
-                    const match = r.issueNo.match(
-                        new RegExp(`^${prefix}_${datePart}_(\\d+)$`),
-                    );
-
-                    return match ? Number(match[1]) : 0;
-                })
-                .filter(n => n > 0);
-
-            if (numbers.length > 0) {
-                stt = Math.max(...numbers) + 1;
-            }
-        }
-
-        return `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+        return nextDatedCode('GI', this.issue().map(r => r.issueNo));
     }
 
 

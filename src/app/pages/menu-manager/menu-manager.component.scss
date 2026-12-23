@@ -241,7 +241,8 @@
       letter-spacing: 0.6px;
       padding: 10px 14px;
       text-align: center;
-      white-space: nowrap;
+      white-space: normal;
+      word-break: break-word;
 
       /* No vertical rule past the last column — the panel border closes it off. */
       &:last-child { box-shadow: inset 0 -1px 0 var(--tt-header-line); }

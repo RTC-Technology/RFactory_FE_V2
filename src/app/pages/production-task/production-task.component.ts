@@ -38,6 +38,7 @@ import {
 } from 'src/app/core/services/production-api.service';
 import { ProductionOrderApiService } from 'src/app/core/services/production-order-api.service';
 import { SplitStateService } from 'src/app/core/services/split-state.service';
+import { nextDatedCode } from 'src/app/shared/utils/code-generator';
 import { ProductionOrderOperationDto } from 'src/app/domain/models/production-order.model';
 import {
 	PRODUCTION_TASK_ASSIGNMENT_ROLE_TYPES,
@@ -1142,36 +1143,10 @@ export class ProductionTaskComponent extends PermissionAwarePage implements OnIn
 
 	private _taskNos: string[] = [];
 	private _nextTaskNo(): string {
-		const prefix = 'PT';
-
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.productionTaskApi.items()
-			.filter(r => r.taskNo.startsWith(prefixWithDate))
-			.map(r => r.taskNo);
-
-		const allNos = [...existing, ...this._taskNos];
-
-		let stt = 1;
-
-		if (allNos.length > 0) {
-			const numbers = allNos
-				.map(r => {
-					const match = r.match(
-						new RegExp(`^${prefix}_${datePart}_(\\d+)$`),
-					);
-
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-
-		const taskNo = `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		const taskNo = nextDatedCode('PT', [
+			...this.productionTaskApi.items().map(r => r.taskNo),
+			...this._taskNos,
+		]);
 		this._taskNos.push(taskNo);
 		return taskNo;
 	}

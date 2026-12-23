@@ -129,13 +129,13 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 	productLabel(id?: number | null): string {
 		if (id == null) return '';
 		const product = this.productApi.items().find(p => p.id === id);
-		return product ? `${product.productCode} · ${product.productName}` : '';
+		return product ? `${product.productCode}\n${product.productName}` : '';
 	}
 
 	unitLabel(id?: number | null): string {
 		if (id == null) return '';
 		const unit = this.unitApi.items().find(u => u.id === id);
-		return unit ? (unit.unitName ? `${unit.unitCode} · ${unit.unitName}` : unit.unitCode) : '';
+		return unit ? (unit.unitName ? `${unit.unitCode}` : unit.unitCode) : '';
 	}
 
 	formulaTypeLabel(value?: number | null): string {
@@ -147,6 +147,11 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 		return row.formulaType === FORMULA_TYPE_ENUM.DIVIDE
 			? (row.divideValue ?? row.factor ?? 0)
 			: (row.multiplyValue ?? row.factor ?? 0);
+	}
+
+	productName(id?: number | null): string {
+		if (id == null) return '';
+		return this.productApi.items().find(p => p.id === id)?.productName ?? '';
 	}
 
 	readonly customerTypeOptions = computed(() =>
@@ -206,7 +211,7 @@ export class CustomerComponent extends PermissionAwarePage implements OnInit {
 			const status = productStatusOf(p.status);
 			return {
 				value: p.id,
-				label: `${p.productCode} · ${p.productName}`,
+				label: `${p.productCode}`,
 				code: p.productCode,
 				name: p.productName,
 				unit: (p.defaultUnitId != null ? units.get(p.defaultUnitId) : '') ?? '',

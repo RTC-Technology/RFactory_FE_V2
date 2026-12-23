@@ -32,6 +32,7 @@ import {
 import { WorkCenterApiService, WorkshopApiService } from '../../core/services/organization-api.service';
 import { ShiftApiService } from '../../core/services/shift-api.service';
 import { SplitStateService } from '../../core/services/split-state.service';
+import { nextDatedCode } from '../../shared/utils/code-generator';
 import {
 	WORK_CALENDAR_DAY_OF_WEEK,
 	WORK_CALENDAR_DAY_OF_WEEK_ENUM,
@@ -621,27 +622,7 @@ export class WorkCalendarComponent extends PermissionAwarePage implements OnInit
 	}
 
 	private _nextCalendarCode(): string {
-		const prefix = 'WC';
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.workCalendars().filter(r => r.calendarCode.startsWith(prefixWithDate));
-
-		let stt = 1;
-		if (existing.length > 0) {
-			const numbers = existing
-				.map(r => {
-					const match = r.calendarCode.match(new RegExp(`^${prefix}_${datePart}_(\\d+)$`));
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-
-		return `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		return nextDatedCode('WC', this.workCalendars().map(r => r.calendarCode));
 	}
 
 	private _toLocalInput(value: string | null | undefined): string | null {

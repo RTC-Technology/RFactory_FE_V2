@@ -35,6 +35,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { productStatusOf } from '../../domain/models/product.model';
 import { PickingTicketItemDto } from '../../domain/models/picking-plan.model';
 import { EmployeeApiService } from '../../core/services/employee-api.service';
+import { nextDatedCode } from '../../shared/utils/code-generator';
 
 type EntityKind = 'packingCheck' | 'packingCheckItem' | 'packingPackage' | 'packingPackageItem';
 const DATETIME_LOCAL = "yyyy-MM-dd'T'HH:mm";
@@ -721,66 +722,15 @@ export class PackingComponent extends PermissionAwarePage implements OnInit {
 
 
 	private _nextCheckNo(): string {
-		const prefix = 'PC';
-
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.checks().filter(r => r.checkNo.startsWith(prefixWithDate));
-
-		let stt = 1;
-
-		if (existing.length > 0) {
-			const numbers = existing
-				.map(r => {
-					const match = r.checkNo.match(
-						new RegExp(`^${prefix}_${datePart}_(\\d+)$`),
-					);
-
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-
-		return `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		return nextDatedCode('PC', this.checks().map(r => r.checkNo));
 	}
 
 	_packNos: string[] = [];
 	private _nextPackageNo(): string {
-		const prefix = 'PK';
-
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.packages().filter(r =>
-			r.packageNo.startsWith(prefixWithDate),
-		);
-
-		this._packNos.push(...existing.map(r => r.packageNo));
-
-		let stt = 1;
-
-		if (this._packNos.length > 0) {
-			const numbers = this._packNos
-				.map(r => {
-					const match = r.match(
-						new RegExp(`^${prefix}_${datePart}_(\\d+)$`),
-					);
-
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-
-		let packageNo = `${prefixWithDate}${String(stt).padStart(3, '0')}`
+		const packageNo = nextDatedCode('PK', [
+			...this.packages().map(r => r.packageNo),
+			...this._packNos,
+		]);
 		this._packNos.push(packageNo);
 		return packageNo;
 	}

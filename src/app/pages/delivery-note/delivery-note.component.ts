@@ -35,6 +35,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { PermissionAwarePage } from '../../core/auth/permission-aware-page';
 import { PERMISSIONS } from '../../core/auth/permissions';
 import { EmployeeApiService } from '../../core/services/employee-api.service';
+import { nextDatedCode } from '../../shared/utils/code-generator';
 
 type EntityKind = 'deliveryNote' | 'deliveryNoteSources' | 'deliveryNoteItem';
 
@@ -729,32 +730,7 @@ export class DeliveryNoteComponent extends PermissionAwarePage implements OnInit
 
 
 	private _nextDeliveryNo(): string {
-		const prefix = 'DE';
-
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.deliveries().filter(r => r.deliveryNo.startsWith(prefixWithDate));
-
-		let stt = 1;
-
-		if (existing.length > 0) {
-			const numbers = existing
-				.map(r => {
-					const match = r.deliveryNo.match(
-						new RegExp(`^${prefix}_${datePart}_(\\d+)$`),
-					);
-
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-
-		return `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		return nextDatedCode('DE', this.deliveries().map(r => r.deliveryNo));
 	}
 
 	private _reconcile<T extends { id: number }>(current: T | null, rows: T[]): T | null {

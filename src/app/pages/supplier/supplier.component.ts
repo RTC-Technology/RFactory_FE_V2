@@ -80,19 +80,19 @@ export class SupplierComponent extends PermissionAwarePage implements OnInit {
 	currencyLabel(value?: string | null): string {
 		if (value == null) return '';
 		const currency = this.currencyApi.items().find(u => u.currencyCode === value);
-		return currency ? `${currency.currencyCode} · ${currency.currencyName}` : '';
+		return currency ? `${currency.currencyCode}` : '';
 	}
 
 	readonly statusOptions = computed(() =>
 		SUPPLIER_STATUS.map(s => ({ label: this.i18n.t(s.labelKey), value: s.value })));
 
 	readonly currencyOptions = computed(() =>
-		this.currencyApi.items().map(u => ({ label: `${u.currencyCode} · ${u.currencyName}`, value: u.currencyCode })));
+		this.currencyApi.items().map(u => ({ label: `${u.currencyCode}`, value: u.currencyCode })));
 
 	productLabel(id?: number | null): string {
 		if (id == null) return '';
 		const product = this.productApi.items().find(p => p.id === id);
-		return product ? `${product.productCode} · ${product.productName}` : '';
+		return product ? `${product.productCode}\n${product.productName}` : '';
 	}
 
 	productName(id?: number | null): string {
@@ -103,7 +103,7 @@ export class SupplierComponent extends PermissionAwarePage implements OnInit {
 	unitLabel(id?: number | null): string {
 		if (id == null) return '';
 		const unit = this.unitApi.items().find(u => u.id === id);
-		return unit ? (unit.unitName ? `${unit.unitCode} · ${unit.unitName}` : unit.unitCode) : '';
+		return unit ? (unit.unitName ? `${unit.unitCode}` : unit.unitCode) : '';
 	}
 
 	formulaTypeLabel(value?: number | null): string {

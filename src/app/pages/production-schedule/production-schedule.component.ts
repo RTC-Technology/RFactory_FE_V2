@@ -29,6 +29,7 @@ import { ProductionOrderOperationDto } from 'src/app/domain/models/production-or
 import { ProductionScheduleApiService, ProductionScheduleDetailApiService } from 'src/app/core/services/production-api.service';
 import { ProductionOrderApiService } from 'src/app/core/services/production-order-api.service';
 import { SplitStateService } from 'src/app/core/services/split-state.service';
+import { nextDatedCode } from 'src/app/shared/utils/code-generator';
 import {
 	PRODUCTION_SCHEDULE_DETAIL_PRIORITY_ENUM,
 	PRODUCTION_SCHEDULE_DETAIL_STATUS_ENUM,
@@ -849,27 +850,7 @@ export class ProductionScheduleComponent extends PermissionAwarePage implements 
 	}
 
 	private _nextScheduleCode(): string {
-		const prefix = 'PS';
-		const datePart = formatDate(new Date(), 'yyyyMMdd', 'en-US');
-		const prefixWithDate = `${prefix}_${datePart}_`;
-
-		const existing = this.productionSchedules().filter(r => r.code.startsWith(prefixWithDate));
-
-		let stt = 1;
-		if (existing.length > 0) {
-			const numbers = existing
-				.map(r => {
-					const match = r.code.match(new RegExp(`^${prefix}_${datePart}_(\\d+)$`));
-					return match ? Number(match[1]) : 0;
-				})
-				.filter(n => n > 0);
-
-			if (numbers.length > 0) {
-				stt = Math.max(...numbers) + 1;
-			}
-		}
-
-		return `${prefixWithDate}${String(stt).padStart(3, '0')}`;
+		return nextDatedCode('PS', this.productionSchedules().map(r => r.code));
 	}
 
 	private _toLocalInput(value: string | null | undefined): string | null {
