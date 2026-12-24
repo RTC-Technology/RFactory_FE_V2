@@ -41,19 +41,69 @@
 		</button>
 		}
 
+		<label class="tool-check">
+			<p-checkbox [binary]="true"
+						[ngModel]="showAllWarehouses()"
+						(ngModelChange)="toggleAllWarehouses($event)" />
+			<span>{{ i18n.t('product.allWarehouses') }}</span>
+		</label>
+
 		<input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
 			   [attr.aria-label]="i18n.t('common.search')" (input)="applyFilter(kind, $any($event.target).value)" />
 	</div>
 </ng-template>
 
 <div class="page">
-	<p-splitter class="workspace__right" layout="vertical" [panelSizes]="split.sizes('product:split-y', [42,58])"
-				[minSizes]="[20, 20]" [gutterSize]="6" (onResizeEnd)="split.save('product:split-y', $event.sizes)">
+	<p-splitter class="workspace__right" layout="horizontal" [panelSizes]="split.sizes('product:split-x', [22, 78])"
+				[minSizes]="[15, 40]" [gutterSize]="6" (onResizeEnd)="split.save('product:split-x', $event.sizes)">
+		<ng-template #panel>
+			<section class="panel">
+				<div class="panel__head">
+					<h2 class="panel__title">{{ i18n.t('wh.warehouse') }}</h2>
+					<span class="panel__count">{{ warehouses().length }}</span>
+				</div>
+				<div class="table-scroll">
+					<p-table #warehouseTable [value]="warehouses()" [showGridlines]="true" class="grid"
+							 [scrollable]="true" scrollHeight="flex">
+						<ng-template #header>
+							<tr>
+								<th class="col-warehouseCode">{{ i18n.t('wh.warehouseCode') }}</th>
+								<th class="col-warehouseName">{{ i18n.t('wh.warehouseName') }}</th>
+								<th class="col-status">{{ i18n.t('common.status') }}</th>
+							</tr>
+						</ng-template>
+						<ng-template #body let-row>
+							<tr class="row" [class.row--selected]="!showAllWarehouses() && selectedWarehouse()?.id === row.id"
+								(click)="selectWarehouse(row)">
+								<td class="col-warehouseCode"><span class="cell-clamp" [title]="row.warehouseCode || ''">{{ row.warehouseCode || '—' }}</span></td>
+								<td class="col-warehouseName"><span class="cell-clamp" [title]="row.warehouseName || ''">{{ row.warehouseName || '—' }}</span></td>
+								<td class="col-status">
+									@if (row.isActive != null) {
+									<p-tag [severity]="row.isActive ? 'success' : 'danger'"
+										   [value]="i18n.t(row.isActive ? 'wh.active' : 'wh.inactive')"
+										   [rounded]="true" />
+									} @else {
+									<span class="muted">—</span>
+									}
+								</td>
+							</tr>
+						</ng-template>
+						<ng-template #emptymessage>
+							<tr>
+								<td colspan="3">
+									<p class="empty">{{ i18n.t('wh.empty.warehouse') }}</p>
+								</td>
+							</tr>
+						</ng-template>
+					</p-table>
+				</div>
+			</section>
+		</ng-template>
 
 		<ng-template #panel>
-			<p-splitter class="workspace__right" layout="horizontal"
-						[panelSizes]="split.sizes('product:split-y', [80,20])" [minSizes]="[20, 20]" [gutterSize]="6"
-						(onResizeEnd)="split.save('product:split-y', $event.sizes)">
+			<p-splitter class="workspace__right" layout="vertical"
+						[panelSizes]="split.sizes('product:right-split-y', [65, 35])" [minSizes]="[30, 20]" [gutterSize]="6"
+						(onResizeEnd)="split.save('product:right-split-y', $event.sizes)">
 
 				<ng-template #panel>
 					<section class="panel">
@@ -138,15 +188,17 @@
 									<tr class="row" [class.row--selected]="selectedProduct()?.id === row.id"
 										(click)="selectProduct(row)" (dblclick)="openEdit('product')">
 										<td class="col-productCode">
-											<!-- <span [ngStyle]="{ 'background-color':row.productionColor || 'transparent','padding':'.5em'}"></span> -->
-											<p-colorpicker [(ngModel)]="row.productionColor" disabled="" defaultColor="#dee2e6" />
-											{{ row.productCode || '—' }}
+											<div class="cell-code">
+												<!-- <span [ngStyle]="{ 'background-color':row.productionColor || 'transparent','padding':'.5em'}"></span> -->
+												<p-colorpicker [(ngModel)]="row.productionColor" disabled="" defaultColor="#dee2e6" />
+												<span class="cell-clamp" [title]="row.productCode || ''">{{ row.productCode || '—' }}</span>
+											</div>
 										</td>
-										<td class="col-productName">{{ row.productName || '—' }}</td>
-										<td class="col-productType">{{ productTypeLabel(row.productTypeId) || '—' }}</td>
-										<td class="col-defaultUnit">{{ unitLabel(row.defaultUnitId) || '—' }}</td>
-										<td class="col-drawingNo">{{ row.drawingNo || '—' }}</td>
-										<td class="col-drawingPath">{{ row.drawingPath || '—' }}</td>
+										<td class="col-productName"><span class="cell-clamp" [title]="row.productName || ''">{{ row.productName || '—' }}</span></td>
+										<td class="col-productType"><span class="cell-clamp" [title]="productTypeLabel(row.productTypeId) || ''">{{ productTypeLabel(row.productTypeId) || '—' }}</span></td>
+										<td class="col-defaultUnit"><span class="cell-clamp" [title]="unitLabel(row.defaultUnitId) || ''">{{ unitLabel(row.defaultUnitId) || '—' }}</span></td>
+										<td class="col-drawingNo"><span class="cell-clamp" [title]="row.drawingNo || ''">{{ row.drawingNo || '—' }}</span></td>
+										<td class="col-drawingPath"><span class="cell-clamp" [title]="row.drawingPath || ''">{{ row.drawingPath || '—' }}</span></td>
 										<td class="col-status">
 											@if (statusOf(row.status); as status) {
 											<p-tag [severity]="status.severity" [value]="i18n.t(status.labelKey)" [rounded]="true" />
@@ -154,37 +206,45 @@
 											<span class="muted">—</span>
 											}
 										</td>
-										<td class="col-productNature">{{ productNatureLabel(row.productNature) || '—' }}</td>
+										<td class="col-productNature"><span class="cell-clamp" [title]="productNatureLabel(row.productNature) || ''">{{ productNatureLabel(row.productNature) || '—' }}</span></td>
 										<!-- <td class="col-productGroup">{{ productGroupLabel(row.productGroupId) || '—' }}</td> -->
-										<td class="col-productionUnit">{{ unitLabel(row.productionUnitId) || '—' }}</td>
-										<td class="col-defaultWarehouse">{{ warehouseLabel(row.defaultWarehouseId) || '—'}}</td>
+										<td class="col-productionUnit"><span class="cell-clamp" [title]="unitLabel(row.productionUnitId) || ''">{{ unitLabel(row.productionUnitId) || '—' }}</span></td>
+										<td class="col-defaultWarehouse"><span class="cell-clamp" [title]="warehouseLabel(row.defaultWarehouseId) || ''">{{ warehouseLabel(row.defaultWarehouseId) || '—'}}</span></td>
 										<td class="col-minStock text-right">
-											{{ row.minStock != null ? (row.minStock | number:'1.0-2') : 0 }}
+											<span class="cell-clamp" [title]="row.minStock != null ? (row.minStock | number:'1.0-2') : '0'">{{ row.minStock != null ? (row.minStock | number:'1.0-2') : 0 }}</span>
 										</td>
 										<td class="col-maxStock text-right">
-											{{ row.maxStock != null ? (row.maxStock | number:'1.0-2') : 0 }}
+											<span class="cell-clamp" [title]="row.maxStock != null ? (row.maxStock | number:'1.0-2') : '0'">{{ row.maxStock != null ? (row.maxStock | number:'1.0-2') : 0 }}</span>
 										</td>
 										<td class="col-fixedPurchasePrice text-right">
-											{{ row.fixedPurchasePrice != null ? (row.fixedPurchasePrice | number:'1.0-2') : 0 }}
-											{{i18n.t('product.fixedPurchasePrice.unit')}}
+											<span class="cell-clamp" [title]="(row.fixedPurchasePrice != null ? (row.fixedPurchasePrice | number:'1.0-2') : '0') + ' ' + i18n.t('product.fixedPurchasePrice.unit')">
+												{{ row.fixedPurchasePrice != null ? (row.fixedPurchasePrice | number:'1.0-2') : 0 }}
+												{{i18n.t('product.fixedPurchasePrice.unit')}}
+											</span>
 										</td>
 										<td class="col-wastageRate text-right">
-											{{ row.wastageRate != null ? (row.wastageRate | number:'1.0-2') : 0 }}
+											<span class="cell-clamp" [title]="row.wastageRate != null ? (row.wastageRate | number:'1.0-2') : '0'">{{ row.wastageRate != null ? (row.wastageRate | number:'1.0-2') : 0 }}</span>
 										</td>
 										<td class="col-preparationTime text-right">
-											{{ row.preparationTime != null ? (row.preparationTime | number:'1.0-2') : 0 }}
-											{{i18n.t('product.preparationTime.unit')}}
+											<span class="cell-clamp" [title]="(row.preparationTime != null ? (row.preparationTime | number:'1.0-2') : '0') + ' ' + i18n.t('product.preparationTime.unit')">
+												{{ row.preparationTime != null ? (row.preparationTime | number:'1.0-2') : 0 }}
+												{{i18n.t('product.preparationTime.unit')}}
+											</span>
 										</td>
 										<td class="col-warrantyPeriod text-right">
-											{{ row.warrantyPeriod != null ? (row.warrantyPeriod | number:'1.0-2') : 0 }}
-											{{ warrantyPeriodUnitLabel(row.warrantyPeriodUnit || '—') }}
+											<span class="cell-clamp" [title]="(row.warrantyPeriod != null ? (row.warrantyPeriod | number:'1.0-2') : '0') + ' ' + warrantyPeriodUnitLabel(row.warrantyPeriodUnit || '')">
+												{{ row.warrantyPeriod != null ? (row.warrantyPeriod | number:'1.0-2') : 0 }}
+												{{ warrantyPeriodUnitLabel(row.warrantyPeriodUnit || '—') }}
+											</span>
 										</td>
 										<td class="col-vatRate text-right">
-											{{ row.vatRate != null ? (row.vatRate | number:'1.0-2') : 0 }}
+											<span class="cell-clamp" [title]="row.vatRate != null ? (row.vatRate | number:'1.0-2') : '0'">{{ row.vatRate != null ? (row.vatRate | number:'1.0-2') : 0 }}</span>
 										</td>
 										<td class="col-standardProductionTime text-right">
-											{{ row.standardProductionTime != null ? (row.standardProductionTime | number:'1.0-2') : 0 }}
-											{{i18n.t('product.standardProductionTime.unit')}}
+											<span class="cell-clamp" [title]="(row.standardProductionTime != null ? (row.standardProductionTime | number:'1.0-2') : '0') + ' ' + i18n.t('product.standardProductionTime.unit')">
+												{{ row.standardProductionTime != null ? (row.standardProductionTime | number:'1.0-2') : 0 }}
+												{{i18n.t('product.standardProductionTime.unit')}}
+											</span>
 										</td>
 										<td class="col-isOutsourced">
 											@if (row.isOutsourced) {
@@ -194,7 +254,7 @@
 											</svg>
 											}
 										</td>
-										<td class="col-description">{{ row.description || '—' }}</td>
+										<td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
 									</tr>
 								</ng-template>
 								<ng-template #emptymessage>
@@ -208,63 +268,6 @@
 						</div>
 					</section>
 				</ng-template>
-
-				<ng-template #panel>
-					<section class="panel">
-						<div class="panel__head">
-							<h2 class="panel__title">{{ i18n.t('unit.conversion') }}</h2>
-							@if (selectedProduct(); as product) {
-							<span class="panel__scope">{{ i18n.t('unit.scopeOf', { name: unitLabel(product.defaultUnitId) }) }}</span>
-							<span class="panel__count">{{ conversions().length }}</span>
-							}
-						</div>
-						<div class="table-scroll">
-							<p-table [value]="conversions()" [showGridlines]="true" class="grid"
-									 [globalFilterFields]="filterFields.conversion"
-									 (onFilter)="onFiltered('conversion', $event.filteredValue)"
-									 [scrollable]="true" scrollHeight="flex">
-								<ng-template #header>
-									<tr>
-										<th class="col-unitref">{{ i18n.t('unit.to') }}</th>
-										<th>{{ i18n.t('unit.factor') }}</th>
-										<th>{{ i18n.t('unit.formula') }}</th>
-									</tr>
-								</ng-template>
-								<ng-template #body let-row>
-									<tr class="row" [class.row--selected]="selectedConversion()?.id === row.id"
-										(click)="selectConversion(row)">
-										<td class="col-unitref"><span class="cell-clamp">{{ unitLabel(row.toUnitId) || '—' }}</span></td>
-										<td class="col-factor text-right">
-											<span class="cell-clamp">{{row.multiplyValue > 0 ? (row.multiplyValue | number:'1.0-2') : ''}} {{row.divideValue > 0 ? (row.divideValue | number:'1.0-2') : ''}}</span>
-										</td>
-										<td>
-											<span class="cell-clamp">{{ (row.formulaType == 1 ? i18n.t('unit.multiply') : i18n.t('unit.divide')) || '—' }}</span>
-										</td>
-									</tr>
-								</ng-template>
-								<ng-template #emptymessage>
-									<tr>
-										<td colspan="5">
-											<p class="empty">
-												{{ selectedProduct() ? i18n.t('unit.empty.conversion') : i18n.t('unit.empty.conversionHint') }}
-											</p>
-										</td>
-									</tr>
-								</ng-template>
-							</p-table>
-						</div>
-					</section>
-				</ng-template>
-			</p-splitter>
-
-
-		</ng-template>
-
-		<ng-template #panel>
-			<p-splitter class="workspace__right" layout="horizontal"
-						[panelSizes]="split.sizes('product:split-y', [50,50])" [minSizes]="[20, 20]" [gutterSize]="6"
-						(onResizeEnd)="split.save('product:split-y', $event.sizes)">
-
 				<ng-template #panel>
 					<section class="panel">
 						<div class="panel__head">
@@ -278,62 +281,46 @@
 						</div>
 
 						<div class="table-scroll">
-							<p-table #bomTable [value]="boms()" dataKey="id" [showGridlines]="true" class="grid"
+
+							<p-table #bomTable [value]="bomDetails()" [showGridlines]="true" class="grid"
 									 [globalFilterFields]="filterFields.bom"
 									 (onFilter)="onFiltered('bom', $event.filteredValue)"
 									 [scrollable]="true" scrollHeight="flex">
 								<ng-template #header>
 									<tr>
-										<th style="width: 3rem"></th>
+										<th class="col-status">{{ i18n.t('bom.version') }}</th>
 										<th class="col-bomCode">{{ i18n.t('bom.code') }}</th>
-										<th class="col-bomName">{{ i18n.t('bom.name') }}</th>
-										<th class="col-version">{{ i18n.t('bom.version') }}</th>
-										<th class="col-isActive">{{ i18n.t('bom.isActive') }}</th>
+										<th class="col-status">{{ i18n.t('bom.isActive') }}</th>
+										<th class="col-quantity">{{ i18n.t('bomDetail.quantity') }}</th>
+										<th class="col-unit">{{ i18n.t('bomDetail.unit') }}</th>
+										<th class="col-scrapRate">{{ i18n.t('bomDetail.scrapRate') }}</th>
+										<th class="col-fixedScrapQty">{{ i18n.t('bomDetail.fixedScrapQty') }}</th>
 									</tr>
 								</ng-template>
-
-								<ng-template #body let-row let-expanded="expanded">
-									<tr class="row" [class.row--selected]="selectedBom()?.id === row.id"
-										(click)="selectBom(row)" (dblclick)="openEdit('bom')">
-										<td>
-											<p-button type="button" pRipple [pRowToggler]="row" [text]="true"
-													  severity="secondary"
-													  [rounded]="true"
-													  [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" />
-										</td>
-										<td class="col-bomCode"><span class="cell-clamp">{{ row.bomCode || '—' }}</span></td>
-										<td class="col-bomName"><span class="cell-clamp">{{ row.bomName || '—' }}</span></td>
-										<td class="col-version"><span class="cell-clamp">{{ row.version || '—' }}</span></td>
-										<td class="col-isActive">
+								<ng-template #body let-row>
+									<tr class="row" [class.row--selected]="selectedBomDetail()?.id === row.id"
+										(click)="selectBomDetail(row)" (dblclick)="openEdit('bom')">
+										<td class="col-status"><span class="cell-clamp" [title]="row.version || '—'">{{ row.version || '—'}}</span></td>
+										<td class="col-bomCode"><span class="cell-clamp" [title]="row.bomCode || '—' ">{{ row.bomCode|| '—' }}</span></td>
+										<td class="col-status">
 											@if (row.isActive) {
-											<svg class="check-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-												 stroke-linecap="round" stroke-linejoin="round">
-												<polyline points="20 6 9 17 4 12" />
-											</svg>
+											<p-tag severity="success" [value]="i18n.t('bom.active')" [rounded]="true" />
 											} @else {
-											<svg class="cancel-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-												<line x1="6" y1="6" x2="18" y2="18" />
-												<line x1="18" y1="6" x2="6" y2="18" />
-											</svg>
+											<p-tag severity="danger" [value]="i18n.t('bom.inActive')" [rounded]="true" />
 											}
 										</td>
+										<td class="col-quantity text-right"><span class="cell-clamp" [title]="(row.quantity ?? 0) | number: '1.0-2'">{{ row.quantity ?? 0 | number: '1.0-2' }}</span></td>
+										<td class="col-unit"><span class="cell-clamp" [title]="unitLabel(row.unitId) || ''">{{ unitLabel(row.unitId) || '—' }}</span></td>
+										<td class="col-scrapRate text-right"><span class="cell-clamp" [title]="((row.scrapRate ?? 0) | number: '1.0-2') + ' %'">{{ (row.scrapRate ?? 0) | number: '1.0-2' }} %</span></td>
+										<td class="col-fixedScrapQty text-right"><span class="cell-clamp" [title]="(row.fixedScrapQty ?? 0) | number: '1.0-2'">{{ (row.fixedScrapQty ?? 0) | number: '1.0-2' }}</span></td>
 									</tr>
 								</ng-template>
-
-								<ng-template #expandedrow let-row>
-									<tr>
-										<td colspan="5">
-											<ng-container *ngTemplateOutlet="tableBomDetail; context: { row: row }"></ng-container>
-										</td>
-									</tr>
-								</ng-template>
-
 								<ng-template #emptymessage>
 									<tr>
-										<td colspan="10">
+										<td colspan="7">
 											<p class="empty">
-												{{ selectedProduct() ? i18n.t('bom.empty') :
-												i18n.t('bom.emptyHint') }}
+												{{ selectedBom() ? i18n.t('bomDetail.emptyLine') :
+												i18n.t('bomDetail.emptyHint') }}
 											</p>
 										</td>
 									</tr>
@@ -342,6 +329,18 @@
 						</div>
 					</section>
 				</ng-template>
+
+			</p-splitter>
+
+
+		</ng-template>
+
+		<!-- <ng-template #panel>
+			<p-splitter class="workspace__right" layout="horizontal"
+						[panelSizes]="split.sizes('product:split-y', [50,50])" [minSizes]="[20, 20]" [gutterSize]="6"
+						(onResizeEnd)="split.save('product:split-y', $event.sizes)">
+
+
 
 				<ng-template #panel>
 					<section class="panel">
@@ -376,7 +375,7 @@
 													  [rounded]="true"
 													  [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" />
 										</td>
-										<td class="col-version"><span class="cell-clamp">{{ row.version || '—' }}</span></td>
+										<td class="col-version"><span class="cell-clamp" [title]="row.version || ''">{{ row.version || '—' }}</span></td>
 										<td class="col-isActive">
 											@if (row.isActive) {
 											<svg class="check-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -416,13 +415,13 @@
 					</section>
 				</ng-template>
 			</p-splitter>
-		</ng-template>
+		</ng-template> -->
 
 	</p-splitter>
 </div>
 
 <p-dialog [header]="dialogTitle()" [visible]="dialogOpen()" (visibleChange)="dialogOpen.set($event)" [modal]="true"
-		  [draggable]="false" [resizable]="false" [style]="{ width: '90vw', maxWidth: '1280px',height:'90vh' }">
+		  [draggable]="false" [resizable]="false" [style]="{ width: '90vw',height:'90vh' }">
 
 	<p-tabs [(value)]="activeTab" [ngStyle]="{height:'76vh'}">
 		<p-tablist>
@@ -873,13 +872,13 @@
 												<tr class="lines__total">
 													<td colspan="5">{{ i18n.t('bomDetail.total') }}</td>
 													<td class="col-total">{{ bomDetailTotal(bom) | number: '1.0-2' }}</td>
-													<td colspan="8"></td>
+													<td></td>
 												</tr>
 											</ng-template>
 
 											<ng-template #emptymessage>
 												<tr>
-													<td colspan="14">
+													<td colspan="7">
 														<p class="empty">{{ i18n.t('bomDetail.emptyLine') }}</p>
 													</td>
 												</tr>
@@ -976,10 +975,10 @@
 											<ng-template #header>
 												<tr>
 													<th class="col-idx">#</th>
-													<th class="col-sequence">
+													<!-- <th class="col-sequence">
 														{{ i18n.t('routingOperation.sequence') }}
 														<span class="req">*</span>
-													</th>
+													</th> -->
 													<th class="col-operationCode">
 														{{ i18n.t('routingOperation.operationCode') }}
 														<span class="req">*</span>
@@ -998,14 +997,14 @@
 											<ng-template #body let-row let-i="rowIndex">
 												<tr class="row row--edit">
 													<td class="col-idx">{{ i + 1 }}</td>
-													<td class="col-sequence">
+													<!-- <td class="col-sequence">
 														<p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
 																	   [(ngModel)]="row.sequence"
 																	   mode="decimal"
 																	   [showButtons]="true"
 																	   [min]="0"
 																	   locale="en-US" />
-													</td>
+													</td> -->
 
 													<td class="col-routingOperationCode">
 														<input pInputText id="r-routingOperationCode" name="routingOperationCode"
@@ -1071,13 +1070,13 @@
 												<tr class="lines__total">
 													<td colspan="5">{{ i18n.t('routingOperation.total') }}</td>
 													<!-- <td class="col-total">{{ bomDetailTotal(bom) | number: '1.0-2' }}</td> -->
-													<td colspan="8"></td>
+													<td colspan="2"></td>
 												</tr>
 											</ng-template>
 
 											<ng-template #emptymessage>
 												<tr>
-													<td colspan="14">
+													<td colspan="7">
 														<p class="empty">{{ i18n.t('routingOperation.emptyLine') }}</p>
 													</td>
 												</tr>
@@ -1134,7 +1133,7 @@
 
 <ng-template #tableBomDetail let-row="row">
 	<div>
-		<p-table #routingTable [value]="bomDetails(row)" [showGridlines]="true"
+		<p-table #routingTable [value]="bomDetails()" [showGridlines]="true"
 				 [globalFilterFields]="filterFields.routing"
 				 [scrollable]="true" scrollHeight="flex"
 				 [ngStyle]="{maxHeight:'150px'}">
@@ -1150,11 +1149,11 @@
 			<ng-template #body let-row>
 				<tr class="row" [class.row--selected]="selectedBomDetail()?.id === row.id"
 					(click)="selectBomDetail(row)" (dblclick)="openEdit('bom')">
-					<td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
-					<td class="col-quantity text-right">{{ row.quantity ?? 0 | number: '1.0-2' }}</td>
-					<td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
-					<td class="col-scrapRate text-right">{{ (row.scrapRate ?? 0) | number: '1.0-2' }} %</td>
-					<td class="col-fixedScrapQty text-right">{{ (row.fixedScrapQty ?? 0) | number: '1.0-2' }}</td>
+					<td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
+					<td class="col-quantity text-right"><span class="cell-clamp" [title]="(row.quantity ?? 0) | number: '1.0-2'">{{ row.quantity ?? 0 | number: '1.0-2' }}</span></td>
+					<td class="col-unit"><span class="cell-clamp" [title]="unitLabel(row.unitId) || ''">{{ unitLabel(row.unitId) || '—' }}</span></td>
+					<td class="col-scrapRate text-right"><span class="cell-clamp" [title]="((row.scrapRate ?? 0) | number: '1.0-2') + ' %'">{{ (row.scrapRate ?? 0) | number: '1.0-2' }} %</span></td>
+					<td class="col-fixedScrapQty text-right"><span class="cell-clamp" [title]="(row.fixedScrapQty ?? 0) | number: '1.0-2'">{{ (row.fixedScrapQty ?? 0) | number: '1.0-2' }}</span></td>
 				</tr>
 			</ng-template>
 			<ng-template #emptymessage>
@@ -1189,10 +1188,10 @@
 			<ng-template #body let-row>
 				<tr class="row" [class.row--selected]="selectedRoutingOp()?.id === row.id"
 					(click)="selectRoutingOp(row)" (dblclick)="openEdit('routing')">
-					<td class="col-sequence">{{ row.sequence || '—' }}</td>
-					<td class="col-routingOperationCode">{{ row.routingOperationCode || '—' }}</td>
-					<td class="col-routingOperationName">{{ row.routingOperationName || '—' }}</td>
-					<td class="col-description">{{ row.description || '—' }}</td>
+					<td class="col-sequence"><span class="cell-clamp" [title]="row.sequence || ''">{{ row.sequence || '—' }}</span></td>
+					<td class="col-routingOperationCode"><span class="cell-clamp" [title]="row.routingOperationCode || ''">{{ row.routingOperationCode || '—' }}</span></td>
+					<td class="col-routingOperationName"><span class="cell-clamp" [title]="row.routingOperationName || ''">{{ row.routingOperationName || '—' }}</span></td>
+					<td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
 					<td class="col-isFinishOperation">
 						@if (row.isFinishOperation) {
 						<svg class="check-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"

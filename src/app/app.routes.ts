@@ -100,6 +100,19 @@ export const routes: Routes = [
 				},
 			},
 			{
+				path: 'boms',
+				loadComponent: () =>
+					import('./pages/bom/bom.component').then(m => m.BomComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.bom.view,
+						PERMISSIONS.bomDetail.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+			{
 				path: 'shifts',
 				loadComponent: () =>
 					import('./pages/shift/shift.component').then(m => m.ShiftComponent),

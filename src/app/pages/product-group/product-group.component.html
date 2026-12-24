@@ -105,13 +105,16 @@
                 </ng-template>
 
                 <ng-template pTemplate="body" let-rowNode let-rowData="rowData">
-                    <tr [ttRow]="rowNode">
-                        <td>
-                            <p-treeTableToggler [rowNode]="rowNode"></p-treeTableToggler>
-                            {{ rowData.id }}
+                    <tr [ttRow]="rowNode" class="row"
+                        [class.row--selected]="selectedGroup()?.id === rowData.id"
+                        (click)="selectGroup(rowData)"
+                        (dblclick)="openEdit()">
+                        <td class="col-groupNo">
+                            <div class="cell-tree">
+                                <p-treeTableToggler [rowNode]="rowNode" />
+                                <span class="cell-clamp">{{ rowData.groupNo || '—' }}</span>
+                            </div>
                         </td>
-
-                        <td class="col-groupNo"><span class="cell-clamp">{{ rowData.groupNo || '—' }}</span></td>
                         <td class="col-groupName"><span class="cell-clamp">{{ rowData.groupName || '—' }}</span></td>
                         <td class="col-parent"><span class="cell-clamp">{{ rowData.parentId || '—' }}</span></td>
                     </tr>

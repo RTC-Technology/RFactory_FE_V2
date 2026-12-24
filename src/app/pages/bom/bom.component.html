@@ -1,0 +1,432 @@
+<!-- Toolbar shared by every CRUD list: the product list and the detail modal tabs. -->
+<ng-template #toolbar let-kind="kind" let-perms="perms" let-canAdd="canAdd" let-hasSelection="hasSelection"
+             let-showReload="showReload">
+    <div class="toolbar">
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!canAdd"
+                (click)="openCreate()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="12" height="14" rx="1.5" />
+                <line x1="19" y1="9" x2="19" y2="17" />
+                <line x1="15" y1="13" x2="23" y2="13" />
+            </svg>
+            <span>{{ i18n.t('common.add') }}</span>
+        </button>
+        <button *appHasPermission="perms.edit" type="button" class="tool" [disabled]="!hasSelection"
+                (click)="openEdit()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 3h9l4 4v3" />
+                <path d="M4 3v18h13v-6" />
+                <path d="M20.5 12.5a1.6 1.6 0 0 1 2.3 2.3L18 19.5l-3 .8.8-3z" />
+            </svg>
+            <span>{{ i18n.t('common.edit') }}</span>
+        </button>
+        <button *appHasPermission="perms.delete" type="button" class="tool tool--danger" [disabled]="!hasSelection"
+                (click)="askDelete()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="6" y1="6" x2="18" y2="18" />
+                <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+            <span>{{ i18n.t('common.delete') }}</span>
+        </button>
+
+        @if (showReload) {
+        <span class="tool__sep"></span>
+        <button type="button" class="tool" [disabled]="loading()" (click)="reload()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="23 4 23 10 17 10" />
+                <polyline points="1 20 1 14 7 14" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>{{ i18n.t('common.reload') }}</span>
+        </button>
+        }
+
+        <input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
+               [attr.aria-label]="i18n.t('common.search')" (input)="applyFilter(kind, $any($event.target).value)" />
+    </div>
+</ng-template>
+
+<div class="page">
+    <p-splitter class="workspace__right" layout="vertical" [panelSizes]="split.sizes('bom:split-y', [42,58])"
+                [minSizes]="[20, 20]" [gutterSize]="6" (onResizeEnd)="split.save('bom:split-y', $event.sizes)">
+
+        <ng-template #panel>
+            <section class="panel">
+                <div class="panel__head">
+                    <h2 class="panel__title">{{ i18n.t('bom.title') }}</h2>
+                    <span class="panel__count">{{ boms().length }}</span>
+                </div>
+                <ng-container
+                              *ngTemplateOutlet="toolbar; context: { kind: 'bom', perms: perms.bom, canAdd: true, hasSelection: !!selectedBom(), showReload: true }" />
+
+                <div class="table-scroll">
+                    <p-table #bomTable [value]="boms()" [showGridlines]="true" class="grid"
+                             [globalFilterFields]="filterFields.bom"
+                             (onFilter)="onFiltered('bom', $event.filteredValue)"
+                             [scrollable]="true" scrollHeight="flex">
+                        <ng-template #header>
+                            <tr>
+                                <th class="col-version">{{ i18n.t('bom.version') }}</th>
+                                <th class="col-bomCode">{{ i18n.t('bom.code') }}</th>
+                                <th class="col-bomName">{{ i18n.t('bom.name') }}</th>
+                                <th class="col-status">{{ i18n.t('bom.isActive') }}</th>
+                                <th class="col-product">{{ i18n.t('bom.product') }}</th>
+                            </tr>
+                        </ng-template>
+
+                        <ng-template #body let-row>
+                            <tr class="row" [class.row--selected]="selectedBom()?.id === row.id"
+                                (click)="selectBom(row)" (dblclick)="openEdit()">
+
+                                <td class="col-version"><span class="cell-clamp" [title]="row.version || ''">{{ row.version || '—' }}</span></td>
+                                <td class="col-bomCode"><span class="cell-clamp" [title]="row.bomCode || ''">{{ row.bomCode || '—' }}</span></td>
+                                <td class="col-bomName"><span class="cell-clamp" [title]="row.bomName || ''">{{ row.bomName || '—' }}</span></td>
+
+                                <td class="col-status">
+                                    @if (row.isActive) {
+                                    <p-tag severity="success" [value]="i18n.t('bom.active')" [rounded]="true" />
+                                    } @else {
+                                    <p-tag severity="danger" [value]="i18n.t('bom.inActive')" [rounded]="true" />
+                                    }
+                                </td>
+                                <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
+                            </tr>
+                        </ng-template>
+                        <ng-template #emptymessage>
+                            <tr>
+                                <td colspan="5">
+                                    <p class="empty">{{ i18n.t('bom.emptyList') }}</p>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </section>
+        </ng-template>
+
+        <ng-template #panel>
+            <section class="panel">
+                <div class="panel__head">
+                    <h2 class="panel__title">{{ i18n.t('bomDetail.title') }}</h2>
+                    @if (selectedBom(); as b) {
+                    <span class="panel__scope">{{ i18n.t('bomDetail.scopeOf', { name: b.bomCode }) }}</span>
+                    <span class="panel__count">{{ bomDetails().length }}</span>
+                    }
+                </div>
+                <div class="table-scroll">
+                    <p-table #bomDetailTable [value]="bomDetails()" [showGridlines]="true" class="grid"
+                             [globalFilterFields]="filterFields.bomDetail"
+                             (onFilter)="onFiltered('bomDetail', $event.filteredValue)"
+                             [scrollable]="true" scrollHeight="flex">
+                        <ng-template #header>
+                            <tr>
+                                <th class="col-product">{{ i18n.t('bomDetail.product') }}</th>
+                                <th class="col-quantity">{{ i18n.t('bomDetail.quantity') }}</th>
+                                <th class="col-unit">{{ i18n.t('bomDetail.unit') }}</th>
+                                <th class="col-scrapRate">{{ i18n.t('bomDetail.scrapRate') }}</th>
+                                <th class="col-fixedScrapQty">{{ i18n.t('bomDetail.fixedScrapQty') }}</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-row>
+                            <tr class="row" [class.row--selected]="selectedBomDetail()?.id === row.id"
+                                (click)="selectBomDetail(row)" (dblclick)="openEdit()">
+                                <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
+                                <td class="col-quantity text-right"><span class="cell-clamp" [title]="(row.quantity ?? 0) | number: '1.0-2'">{{ row.quantity ?? 0 | number: '1.0-2' }}</span></td>
+                                <td class="col-unit"><span class="cell-clamp" [title]="unitLabel(row.unitId) || ''">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                <td class="col-scrapRate text-right"><span class="cell-clamp" [title]="((row.scrapRate ?? 0) | number: '1.0-2') + ' %'">{{ (row.scrapRate ?? 0) | number: '1.0-2' }} %</span></td>
+                                <td class="col-fixedScrapQty text-right"><span class="cell-clamp" [title]="(row.fixedScrapQty ?? 0) | number: '1.0-2'">{{ (row.fixedScrapQty ?? 0) | number: '1.0-2' }}</span></td>
+                            </tr>
+                        </ng-template>
+                        <ng-template #emptymessage>
+                            <tr>
+                                <td colspan="5">
+                                    <p class="empty">
+                                        {{ selectedBom() ? i18n.t('bomDetail.emptyLine') :
+                                        i18n.t('bomDetail.emptyHint') }}
+                                    </p>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </section>
+        </ng-template>
+
+    </p-splitter>
+</div>
+
+<p-dialog [header]="dialogTitle()" [visible]="dialogOpen()" (visibleChange)="dialogOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false" [style]="{ width: '70vw',height:'70vh' }">
+
+
+    <div class="form">
+        @if (formError()) {
+        <div class="form__error">{{ formError() }}</div>
+        }
+
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-6 col-lg-3">
+                <label for="b-version">{{ i18n.t('bom.version') }} <span class="req">*</span></label>
+                <input pInputText id="b-version" name="version" [(ngModel)]="form.version" autocomplete="off" />
+            </div>
+            <div class="field col-24 col-md-6 col-lg-3">
+                <label for="b-bomCode">
+                    {{ i18n.t('bom.code') }}
+                    <span class="req">*</span>
+                </label>
+                <input pInputText id="b-bomCode" name="bomCode" [(ngModel)]="form.bomCode" autocomplete="off" />
+            </div>
+
+            <div class="field col-24 col-md-12 col-lg-6">
+                <label for="b-bomName">
+                    {{ i18n.t('bom.name') }}
+                    <span class="req">*</span>
+                </label>
+                <input pInputText id="b-bomName" name="bomName" [(ngModel)]="form.bomName" autocomplete="off" />
+            </div>
+
+
+            <div class="field col-24 col-md-24 col-lg-12">
+                <label for="b-product">{{ i18n.t('bom.product') }} </label>
+                <p-select [options]="productOptions(2)"
+                          optionLabel="label"
+                          optionValue="value"
+                          [(ngModel)]="form.productId"
+                          [filter]="true"
+                          filterBy="label"
+                          [resetFilterOnHide]="true"
+                          [filterPlaceholder]="i18n.t('common.search')"
+                          [placeholder]="i18n.t('bomDetail.selectProduct')"
+                          [emptyFilterMessage]="i18n.t('bomDetail.noProduct')"
+                          appendTo="body"
+                          class="w-full"
+                          panelStyleClass="grid-picker"
+                          scrollHeight="18rem">
+
+                    <ng-template #header>
+                        <div class="picker-row picker-row--head">
+                            <span class="picker-cell">{{ i18n.t('product.code') }}</span>
+                            <span class="picker-cell">{{ i18n.t('product.name') }}</span>
+                            <span class="picker-cell picker-cell--center">{{i18n.t('product.unit')}}</span>
+                            <span class="picker-cell">{{i18n.t('product.drawingNo')}}</span>
+                            <span class="picker-cell picker-cell--center">{{i18n.t('common.status')}}</span>
+                        </div>
+                    </ng-template>
+
+                    <ng-template #item let-opt>
+                        <div class="picker-row">
+                            <span class="picker-cell picker-cell--code">{{ opt.code}}</span>
+                            <span class="picker-cell" [title]="opt.name">{{ opt.name}}</span>
+                            <span class="picker-cell picker-cell--center">{{ opt.unit || '—' }}</span>
+                            <span class="picker-cell picker-cell--muted" [title]="opt.drawingNo">
+                                {{ opt.drawingNo || '—' }}
+                            </span>
+                            <span class="picker-cell picker-cell--center">
+                                @if (opt.statusLabel) {
+                                <p-tag [severity]="opt.statusSeverity" [value]="opt.statusLabel" [rounded]="true" />
+                                } @else {
+                                <span class="picker-cell--muted">—</span>
+                                }
+                            </span>
+                        </div>
+                    </ng-template>
+                </p-select>
+            </div>
+        </div>
+
+        <div class="field field--inline">
+            <p-toggleswitch inputId="b-isActive" [(ngModel)]="form.isActive" />
+            <label for="b-isActive">{{ i18n.t('bom.active') }}</label>
+        </div>
+
+        <section class="panel lines">
+            <div class="panel__head">
+                <h2 class="panel__title">{{ i18n.t('bomDetail.title') }}</h2>
+                <span class="panel__scope">
+                    {{ i18n.t('bomDetail.lineCount', { count: detailRows().length }) }}
+                </span>
+                <button type="button" class="lines__add" (click)="addDetailRow()">
+                    <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    <span>{{ i18n.t('bomDetail.addLine') }}</span>
+                </button>
+            </div>
+
+            <div class="lines__scroll">
+                <p-table [value]="detailRows()"
+                         dataKey="id"
+                         [showGridlines]="true"
+                         class="grid grid--edit"
+                         scrollable="true"
+                         scrollHeight="flex">
+                    <ng-template #header>
+                        <tr>
+                            <th class="col-idx">#</th>
+                            <th class="col-product">
+                                {{ i18n.t('bomDetail.product') }}
+                                <span class="req">*</span>
+                            </th>
+                            <th class="col-unit">
+                                {{ i18n.t('bomDetail.unit') }}
+                                <span class="req">*</span>
+                            </th>
+                            <th class="col-quantity">
+                                {{ i18n.t('bomDetail.quantity') }}
+                                <span class="req">*</span>
+                            </th>
+                            <th class="col-scrapRate">{{ i18n.t('bomDetail.scrapRate') }}</th>
+                            <th class="col-fixedScrapQty">{{ i18n.t('bomDetail.fixedScrapQty') }}</th>
+                            <th class="col-act">{{ i18n.t('common.actions') }}</th>
+                        </tr>
+                    </ng-template>
+
+                    <ng-template #body let-row let-i="rowIndex">
+                        <tr class="row row--edit">
+                            <td class="col-idx">{{ i + 1 }}</td>
+                            <td class="col-product">
+                                <p-select [options]="productOptions(1)"
+                                          optionLabel="label"
+                                          optionValue="value"
+                                          [(ngModel)]="row.productId"
+                                          (ngModelChange)="onDetailProductChange(row, $event)"
+                                          [filter]="true"
+                                          filterBy="label"
+                                          [resetFilterOnHide]="true"
+                                          [filterPlaceholder]="i18n.t('common.search')"
+                                          [placeholder]="i18n.t('bomDetail.selectProduct')"
+                                          [emptyFilterMessage]="i18n.t('bomDetail.noProduct')"
+                                          appendTo="body"
+                                          class="w-full"
+                                          panelStyleClass="grid-picker"
+                                          scrollHeight="18rem">
+
+                                    <ng-template #header>
+                                        <div class="picker-row picker-row--head">
+                                            <span class="picker-cell">{{ i18n.t('product.code') }}</span>
+                                            <span class="picker-cell">{{ i18n.t('product.name') }}</span>
+                                            <span class="picker-cell picker-cell--center">{{i18n.t('product.unit')}}</span>
+                                            <span class="picker-cell">{{i18n.t('product.drawingNo')}}</span>
+                                            <span class="picker-cell picker-cell--center">{{i18n.t('common.status')}}</span>
+                                        </div>
+                                    </ng-template>
+
+                                    <ng-template #item let-opt>
+                                        <div class="picker-row">
+                                            <span class="picker-cell picker-cell--code">{{ opt.code}}</span>
+                                            <span class="picker-cell" [title]="opt.name">{{ opt.name}}</span>
+                                            <span class="picker-cell picker-cell--center">{{ opt.unit || '—' }}</span>
+                                            <span class="picker-cell picker-cell--muted" [title]="opt.drawingNo">
+                                                {{ opt.drawingNo || '—' }}
+                                            </span>
+                                            <span class="picker-cell picker-cell--center">
+                                                @if (opt.statusLabel) {
+                                                <p-tag [severity]="opt.statusSeverity" [value]="opt.statusLabel" [rounded]="true" />
+                                                } @else {
+                                                <span class="picker-cell--muted">—</span>
+                                                }
+                                            </span>
+                                        </div>
+                                    </ng-template>
+                                </p-select>
+                                <!-- @if (productName(row.productId); as pName) {
+                                <span class="cell-clamp" [title]="pName"
+                                      [ngStyle]="{'margin-top':'.25rem'}">
+                                    {{ pName }}
+                                </span>
+                                } -->
+                            </td>
+
+                            <td class="col-unit">
+                                <p-select [options]="unitOptions()"
+                                          optionLabel="label"
+                                          optionValue="value"
+                                          [(ngModel)]="row.unitId" disabled=""
+                                          [filter]="true"
+                                          filterBy="label"
+                                          [placeholder]="i18n.t('bomDetail.selectUnit')"
+                                          appendTo="body"
+                                          class="w-full" />
+                            </td>
+
+                            <td class="col-quantity">
+                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                               [(ngModel)]="row.quantity"
+                                               mode="decimal"
+                                               [showButtons]="true"
+                                               [min]="0"
+                                               [minFractionDigits]="2"
+                                               [maxFractionDigits]="2"
+                                               locale="en-US" />
+                            </td>
+
+                            <td class="col-scrapRate">
+                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                               [(ngModel)]="row.scrapRate"
+                                               mode="decimal"
+                                               [showButtons]="true"
+                                               [min]="0" [max]="100"
+                                               [minFractionDigits]="2"
+                                               [maxFractionDigits]="2"
+                                               locale="en-US" />
+                            </td>
+
+                            <td class="col-fixedScrapQty">
+                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                               [(ngModel)]="row.fixedScrapQty"
+                                               mode="decimal"
+                                               [showButtons]="true"
+                                               [min]="0"
+                                               [minFractionDigits]="2"
+                                               [maxFractionDigits]="2"
+                                               locale="en-US" />
+                            </td>
+
+                            <td class="col-act">
+                                <button type="button"
+                                        class="row-del"
+                                        [title]="i18n.t('bomDetail.removeLine')"
+                                        [attr.aria-label]="i18n.t('bomDetail.removeLine')"
+                                        (click)="removeDetailRow(row)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                    </svg>
+                                </button>
+                            </td>
+                        </tr>
+                    </ng-template>
+
+                    <ng-template #footer>
+                        <tr class="lines__total">
+                            <td colspan="3">{{ i18n.t('bomDetail.total') }}</td>
+                            <td class="col-total">{{ bomDetailTotal() | number: '1.0-2' }}</td>
+                            <td colspan="3"></td>
+                        </tr>
+                    </ng-template>
+
+                    <ng-template #emptymessage>
+                        <tr>
+                            <td colspan="7">
+                                <p class="empty">{{ i18n.t('bomDetail.emptyLine') }}</p>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </section>
+    </div>
+    <ng-template #footer>
+        <button pButton type="button" severity="secondary" text [disabled]="saving()" (click)="dialogOpen.set(false)">
+            <span pButtonLabel>{{ i18n.t('common.cancel') }}</span>
+        </button>
+        <button pButton type="button" [disabled]="saving()" (click)="save()">
+            <span pButtonLabel>{{ saving() ? i18n.t('common.saving') : i18n.t('common.save') }}</span>
+        </button>
+    </ng-template>
+</p-dialog>
+
+<p-confirmDialog />
+<p-toast position="top-right" />

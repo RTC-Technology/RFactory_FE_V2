@@ -1,54 +1,230 @@
-﻿/* Product declaration screen. The main view is a single-product list; Thêm/Sửa open a modal
+/* Product declaration screen. The main view is a single-product list; Thêm/Sửa open a modal
    with three tabs — the first (Thông tin) doubles as the product create/edit form, the others
    (BOM List / Công đoạn) manage the product's sub-entities. */
 
 @use '../../shared/styles/master-detail';
 
+@mixin col-width($w) {
+	width: $w;
+	min-width: $w;
+	max-width: $w;
+}
+
+/* ─── Read-only tables (main list, conversions, BOM, routing, expanded rows) ─── */
+.col-productCode {
+	width: 170px;
+	min-width: 150px;
+	white-space: nowrap;
+}
+
+.col-productName {
+	width: 240px;
+	min-width: 200px;
+}
+
+.col-productType,
 .col-type {
 	width: 150px;
+	min-width: 130px;
 }
 
+.col-defaultUnit,
 .col-unit {
-	width: 80px;
+	width: 100px;
+	min-width: 85px;
 	text-align: center;
 }
 
-.col-state {
-	width: 110px;
+.col-productionUnit {
+	width: 120px;
+	min-width: 100px;
 	text-align: center;
+}
+
+.col-drawingNo {
+	width: 140px;
+	min-width: 120px;
+}
+
+.col-drawingPath {
+	width: 200px;
+	min-width: 160px;
+}
+
+.col-status,
+.col-state {
+	width: 120px;
+	min-width: 105px;
+	text-align: center;
+}
+
+.col-productNature {
+	width: 145px;
+	min-width: 125px;
+}
+
+.col-defaultWarehouse {
+	width: 170px;
+	min-width: 140px;
+}
+
+.col-warehouseCode {
+	width: 110px;
+	min-width: 95px;
+}
+
+.col-warehouseName {
+	min-width: 150px;
+}
+
+.col-minStock,
+.col-maxStock {
+	width: 115px;
+	min-width: 100px;
+}
+
+.col-fixedPurchasePrice {
+	width: 150px;
+	min-width: 130px;
+}
+
+.col-wastageRate,
+.col-rate {
+	width: 105px;
+	min-width: 90px;
+	text-align: center;
+}
+
+.col-preparationTime,
+.col-warrantyPeriod {
+	width: 135px;
+	min-width: 115px;
+}
+
+.col-vatRate {
+	width: 90px;
+	min-width: 80px;
+}
+
+.col-standardProductionTime {
+	width: 155px;
+	min-width: 130px;
+}
+
+.col-isOutsourced,
+.col-isActive {
+	width: 95px;
+	min-width: 85px;
+	text-align: center;
+}
+
+.col-description {
+	width: 240px;
+	min-width: 180px;
+}
+
+/* Unit conversion */
+.col-unitref {
+	width: 140px;
+	min-width: 120px;
+}
+
+.col-factor {
+	width: 110px;
+	min-width: 90px;
+}
+
+.col-formula {
+	min-width: 120px;
+}
+
+/* BOM & Routing */
+.col-bomCode {
+	width: 140px;
+	min-width: 120px;
+}
+
+.col-bomName {
+	width: 220px;
+	min-width: 160px;
 }
 
 .col-version {
 	width: 100px;
+	min-width: 85px;
 	text-align: center;
 }
 
-.col-seq {
-	width: 70px;
-	text-align: center;
+.col-product {
+	width: 220px;
+	min-width: 180px;
 }
 
+.col-quantity,
 .col-qty {
-	width: 100px;
-	text-align: center;
-}
-
-.col-rate {
-	width: 90px;
-	text-align: center;
-}
-
-.col-fixed {
 	width: 110px;
+	min-width: 95px;
+}
+
+.col-scrapRate {
+	width: 110px;
+	min-width: 95px;
+}
+
+.col-fixedScrapQty,
+.col-fixed {
+	width: 125px;
+	min-width: 105px;
+}
+
+.col-sequence,
+.col-seq {
+	width: 85px;
+	min-width: 75px;
 	text-align: center;
 }
 
-.col-isActive,
+.col-operationCode,
+.col-routingOperationCode {
+	width: 150px;
+	min-width: 130px;
+}
+
+.col-operationName,
+.col-routingOperationName {
+	width: 200px;
+	min-width: 160px;
+}
+
 .col-isFinishOperation,
-.col-isOutputOperation,
-.col-isOutsourced {
+.col-isOutputOperation {
+	width: 115px;
+	min-width: 95px;
 	text-align: center;
-	width: 50px;
+}
+
+.cell-code {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+
+	p-colorpicker {
+		flex-shrink: 0;
+	}
+
+	.cell-clamp {
+		flex: 1;
+		min-width: 0;
+	}
+}
+
+:host ::ng-deep {
+	.grid .p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
 }
 
 .check-ico {
@@ -82,6 +258,22 @@
 	border: 1px solid var(--border);
 	color: var(--text-secondary);
 	font-size: 11px;
+}
+
+.tool-check {
+	margin-left: auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+	color: var(--text-secondary);
+	cursor: pointer;
+	white-space: nowrap;
+	user-select: none;
+}
+
+.tool-check + .tool-search {
+	margin-left: 8px;
 }
 
 /* Text alignment */
@@ -284,42 +476,81 @@
    narrower widths that suit plain text. */
 .grid--edit {
 	.col-idx {
-		width: 42px;
+		@include col-width(42px);
 		text-align: center;
 	}
 
 	.col-product {
-		width: 260px;
+		min-width: 260px;
 	}
 
 	.col-unit {
-		width: 150px;
+		@include col-width(150px);
 		text-align: left;
 	}
 
 	.col-location {
-		width: 96px;
+		@include col-width(96px);
 	}
 
 	.col-lotNo,
 	.col-serialNo {
-		width: 130px;
+		@include col-width(130px);
 	}
 
 	.col-quantity,
 	.col-receivedQty,
 	.col-unitPrice,
 	.col-totalPrice {
-		width: 108px;
+		@include col-width(120px);
+	}
+
+	.col-scrapRate {
+		@include col-width(120px);
+	}
+
+	.col-fixedScrapQty {
+		@include col-width(130px);
+	}
+
+	.col-sequence {
+		@include col-width(100px);
+	}
+
+	.col-operationCode,
+	.col-routingOperationCode {
+		@include col-width(160px);
+	}
+
+	.col-operationName,
+	.col-routingOperationName {
+		@include col-width(200px);
+	}
+
+	.col-description {
+		width: 240px;
+		min-width: 200px;
+	}
+
+	.col-isFinishOperation {
+		width: 170px;
+		min-width: 150px;
+		text-align: left;
 	}
 
 	.col-remark {
 		min-width: 150px;
 	}
 
-	.col-act {
-		width: 50px;
-		text-align: center;
+	// .col-act {
+	// 	@include col-width(50px);
+	// 	text-align: center;
+	// }
+
+	.col-routingOperationCode input,
+	.col-routingOperationName input {
+		width: 100%;
+		min-width: 0;
 	}
 }
 
