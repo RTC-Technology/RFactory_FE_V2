@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -34,6 +34,7 @@ import {
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
 import { Textarea } from "primeng/textarea";
 import { WarehouseApiService } from '../../core/services/warehouse-api.service';
+import { WarehouseDto } from '../../domain/models/warehouse.model';
 import { InputGroupModule } from 'primeng/inputgroup';
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 import { ColorPickerModule } from 'primeng/colorpicker';
@@ -185,9 +186,11 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 	readonly selectedRouting = signal<RoutingDto | null>(null);
 	readonly selectedRoutingOp = signal<RoutingOperationDto | null>(null);
 	readonly selectedConversion = signal<UnitConversionDto | null>(null);
+	readonly selectedWarehouse = signal<WarehouseDto | null>(null);
 
 	/** Type filter above the product list — the first thing an operator reaches for. */
 	readonly typeFilter = signal<number | null>(null);
+	readonly showAllWarehouses = signal(true);
 
 	readonly typeFilterOptions = computed(() => [
 		{ label: this.i18n.t('product.allTypes'), value: null },
@@ -198,7 +201,12 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 
 	readonly products = computed(() => {
 		const typeId = this.typeFilter();
-		const all = this.productApi.items();
+		const showAll = this.showAllWarehouses();
+		const whId = this.selectedWarehouse()?.id ?? null;
+		let all = this.productApi.items();
+		if (!showAll) {
+			all = whId === null ? [] : all.filter(p => p.defaultWarehouseId === whId);
+		}
 		return typeId === null ? all : all.filter(p => p.productTypeId === typeId);
 	});
 
@@ -226,6 +234,10 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 		return this.conversionApi.items().filter(c => c.fromUnitId === unitId);
 	});
 
+	readonly warehouses = computed(() => {
+		return this.warehouseApi.items();
+	});
+
 
 	readonly boms = computed(() => {
 		const productId = this.selectedProduct()?.id;
@@ -239,11 +251,21 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 		return this.routingApi.items().filter(r => r.productId === productId);
 	});
 
-	bomDetails(row: BomDto | null) {
-		if (!row) return [];
-		return this.bomDetailApi.items().filter(
-			x => x.bomId === row.id
-		);
+	bomDetails() {
+		const productId = this.selectedProduct()?.id;
+		if (productId == null) return [];
+		const bomMap = new Map(this.bomApi.items().map(b => [b.id, b]));
+		return this.bomDetailApi.items()
+			.filter(x => x.productId === productId)
+			.map(x => {
+				const bom = x.bomId != null ? bomMap.get(x.bomId) : undefined;
+				return {
+					...x,
+					version: bom?.version ?? null,
+					bomCode: bom?.bomCode ?? null,
+					isActive: bom?.isActive ?? null,
+				};
+			});
 	}
 	routingOps(row: RoutingDto | null) {
 		if (!row) return [];
@@ -277,7 +299,7 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 			untracked(() => this.selectedBom.set(this._reconcile(this.selectedBom(), boms)));
 		});
 		effect(() => {
-			const details = this.bomDetails(this.selectedBom());
+			const details = this.bomDetails();
 			untracked(() => this.selectedBomDetail.set(this._reconcile(this.selectedBomDetail(), details)));
 		});
 		effect(() => {
@@ -393,6 +415,21 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 		this.selectedConversion.set(row);
 	}
 
+	selectWarehouse(row: WarehouseDto): void {
+		this.selectedWarehouse.set(row);
+		if (this.showAllWarehouses()) {
+			this.showAllWarehouses.set(false);
+		}
+	}
+
+	toggleAllWarehouses(checked: boolean): void {
+		this.showAllWarehouses.set(checked);
+		if (!checked && !this.selectedWarehouse()) {
+			const first = this.warehouses()[0] ?? null;
+			if (first) this.selectedWarehouse.set(first);
+		}
+	}
+
 	// ─── Detail modal ───────────────────────────────────────────────────────────
 
 	readonly detailOpen = signal(false);
@@ -434,7 +471,7 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 
 		this.editingId.set(null);
 		this.formError.set('');
-		this.form = { ...this._emptyForm() };
+		this.form = { ...this._emptyForm(), defaultWarehouseId: this.selectedWarehouse()?.id ?? 0 };
 		// A receipt with no line is meaningless, so start the operator on one.
 		this.bomRows.set([this._emptyBom()]);
 		this.routingRows.set([this._emptyRouting()]);
@@ -821,7 +858,7 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 					const detail = row.routingOperations[j];
 					const line = j + 1;
 
-					if (!detail.sequence) return this.i18n.t('routingOperation.err.sequenceRequired', { line });
+					// if (!detail.sequence) return this.i18n.t('routingOperation.err.sequenceRequired', { line });
 					if (!detail.routingOperationCode) return this.i18n.t('routingOperation.err.codeRequired', { line });
 					if (!detail.routingOperationName) return this.i18n.t('routingOperation.err.nameRequired', { line });
 
@@ -875,15 +912,15 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 					fixedScrapQty: op.fixedScrapQty,
 				})),
 			})),
-			routings: this.routingRows().map(row => ({
+			routings: this.routingRows().map((row, i) => ({
 				id: row.id > 0 ? row.id : 0,
 				productId: row.productId,
 				version: row.version?.trim() || '',
 				isActive: row.isActive,
-				routingOperations: row.routingOperations.map((op: RoutingOperationDto) => ({
+				routingOperations: row.routingOperations.map((op: RoutingOperationDto, i) => ({
 					id: op.id > 0 ? op.id : 0,
 					routingId: op.routingId,
-					sequence: op.sequence,
+					sequence: i + 1,
 					routingOperationCode: op.routingOperationCode?.trim() || '',
 					routingOperationName: op.routingOperationName?.trim() || '',
 					description: op.description?.trim() || null,

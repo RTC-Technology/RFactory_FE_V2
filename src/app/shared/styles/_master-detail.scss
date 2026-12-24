@@ -392,20 +392,23 @@
        leading edge is what makes it unmistakable at a glance. Text keeps its normal
        colour, so status tags and muted cells stay legible instead of fighting a
        saturated background. */
-		.p-datatable-tbody>tr.row--selected>td {
+		.p-datatable-tbody>tr.row--selected>td,
+		.p-treetable-tbody>tr.row--selected>td {
 			background: color-mix(in srgb, var(--accent) 14%, transparent);
 			color: var(--text-primary);
 			font-weight: 500;
 		}
 
-		.p-datatable-tbody>tr.row--selected>td:first-child {
+		.p-datatable-tbody>tr.row--selected>td:first-child,
+		.p-treetable-tbody>tr.row--selected>td:first-child {
 			/* Inset rather than a border: it must not shift the cell's own padding, which the
          function screen already drives per row for tree indentation. */
 			box-shadow: inset 3px 0 0 var(--accent);
 		}
 
 		/* Hovering the selected row still needs to answer, so lift the tint a little. */
-		.p-datatable-tbody>tr.row--selected:hover>td {
+		.p-datatable-tbody>tr.row--selected:hover>td,
+		.p-treetable-tbody>tr.row--selected:hover>td {
 			background: color-mix(in srgb, var(--accent) 22%, transparent);
 		}
 	}
@@ -625,19 +628,8 @@
 	color: var(--text-danger);
 }
 
-/* Edit-grid columns. Scoped to `.grid--edit` so the read-only grids above keep the
-   narrower widths that suit plain text. */
-.grid--edit {
-	.col-idx {
-		width: 100px;
-		text-align: center;
-	}
-
-	.col-act {
-		width: 90px;
-		text-align: center;
-	}
-}
+/* Edit-grid columns. Scoped to `.grid--edit` inside `:host ::ng-deep` below so the
+   rules apply reliably across all edit grids regardless of encapsulation. */
 
 .cell-input {
 	width: 100%;
@@ -708,6 +700,18 @@
 			table-layout: auto;
 			width: max-content;
 			min-width: 100%;
+		}
+
+		.col-idx {
+			width: 100px;
+			text-align: center;
+		}
+
+		.col-act {
+			width: 90px;
+			min-width: 90px;
+			max-width: 90px;
+			text-align: center;
 		}
 
 		th,

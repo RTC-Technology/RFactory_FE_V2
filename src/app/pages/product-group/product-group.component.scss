@@ -1,1 +1,38 @@
 @use '../../shared/styles/master-detail';
+
+.col-groupNo {
+	width: 240px;
+}
+
+.col-groupName {
+	min-width: 260px;
+}
+
+.col-parent {
+	width: 220px;
+	text-align: center;
+}
+
+.cell-tree {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+
+	p-treeTableToggler {
+		flex-shrink: 0;
+	}
+
+	.cell-clamp {
+		flex: 1;
+		min-width: 0;
+	}
+}
+
+:host ::ng-deep {
+	.grid .p-treetable-table {
+		width: 100%;
+		min-width: 720px;
+		table-layout: fixed;
+	}
+}

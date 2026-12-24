@@ -1,0 +1,97 @@
+@use '../../shared/styles/master-detail';
+
+@mixin col-width($w) {
+	width: $w;
+	min-width: $w;
+	max-width: $w;
+}
+
+/* ─── Read-only tables in .page (BOM list & BOM detail list) ─────────────── */
+.page .grid {
+	.col-version {
+		@include col-width(100px);
+		text-align: center;
+	}
+
+	.col-bomCode {
+		@include col-width(160px);
+	}
+
+	.col-bomName {
+		width: 260px;
+		min-width: 200px;
+	}
+
+	.col-status {
+		@include col-width(140px);
+		text-align: center;
+	}
+
+	.col-product {
+		min-width: 260px;
+	}
+
+	.col-quantity {
+		@include col-width(120px);
+	}
+
+	.col-unit {
+		@include col-width(100px);
+		text-align: center;
+	}
+
+	.col-scrapRate {
+		@include col-width(110px);
+	}
+
+	.col-fixedScrapQty {
+		@include col-width(130px);
+	}
+}
+
+/* ─── Edit grid in dialog ─────────────────────────────────────────────────── */
+.grid--edit {
+	.col-idx {
+		@include col-width(48px);
+		text-align: center;
+	}
+
+	// .col-product {
+	// 	min-width: 260px;
+	// }
+
+	.col-unit {
+		@include col-width(110px);
+	}
+
+	.col-quantity {
+		@include col-width(150px);
+	}
+
+	.col-scrapRate {
+		@include col-width(110px);
+	}
+
+	.col-fixedScrapQty {
+		@include col-width(170px);
+	}
+}
+
+:host ::ng-deep {
+	.page .grid .p-datatable-table {
+		table-layout: fixed;
+		width: 100%;
+		min-width: 920px;
+	}
+
+	.grid--edit .p-datatable-table {
+		table-layout: auto;
+		width: 100%;
+		// min-width: 880px;
+	}
+
+	.grid--edit .p-inputnumber {
+		width: 100%;
+		min-width: 0;
+	}
+}
