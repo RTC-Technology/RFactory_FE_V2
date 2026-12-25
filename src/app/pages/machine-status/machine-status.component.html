@@ -343,8 +343,8 @@
               {{ getStatusConfig(h.status).label }}
             </span>
           </td>
-          <td>{{ h.startTime | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
-          <td>{{ h.endTime ? (h.endTime | date: 'dd/MM/yyyy HH:mm:ss') : 'Active Now' }}</td>
+          <td><span class="cell-clamp" [title]="(h.startTime | date: 'dd/MM/yyyy HH:mm:ss') || ''">{{ h.startTime | date: 'dd/MM/yyyy HH:mm:ss' }}</span></td>
+          <td><span class="cell-clamp" [title]="h.endTime ? (h.endTime | date: 'dd/MM/yyyy HH:mm:ss') : 'Active Now'">{{ h.endTime ? (h.endTime | date: 'dd/MM/yyyy HH:mm:ss') : 'Active Now' }}</span></td>
           <td class="font-mono"><b>{{ formatDuration(h.durationSeconds) }}</b></td>
           <td>
             <div *ngIf="h.reasonName; else noReason">
@@ -431,22 +431,22 @@
 
       <ng-template pTemplate="body" let-d>
         <tr>
-          <td>{{ d.loggedTime | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td><span class="cell-clamp" [title]="(d.loggedTime | date: 'dd/MM/yyyy HH:mm') || ''">{{ d.loggedTime | date: 'dd/MM/yyyy HH:mm' }}</span></td>
           <td class="font-mono"><b>{{ d.machineCode }}</b></td>
           <td>
             <span class="defect-badge" [class.scrap]="d.defectType === 'SCRAP'" [class.rework]="d.defectType === 'REWORK'">
               {{ d.defectType }}
             </span>
           </td>
-          <td style="text-align: right" class="font-mono text-bold">{{ d.quantity }}</td>
+          <td style="text-align: right" class="font-mono text-bold"><span class="cell-clamp" [title]="d.quantity">{{ d.quantity }}</span></td>
           <td>
             <span class="reason-tag font-mono" *ngIf="d.reasonCode">{{ d.reasonCode }}</span>
             <span>{{ d.reasonName || '—' }}</span>
           </td>
-          <td class="font-mono">{{ d.productCode || '—' }}</td>
-          <td class="font-mono">{{ d.workOrderCode || '—' }}</td>
-          <td>{{ d.operatorName || '—' }}</td>
-          <td>{{ d.remarks || '—' }}</td>
+          <td class="font-mono"><span class="cell-clamp" [title]="d.productCode || ''">{{ d.productCode || '—' }}</span></td>
+          <td class="font-mono"><span class="cell-clamp" [title]="d.workOrderCode || ''">{{ d.workOrderCode || '—' }}</span></td>
+          <td><span class="cell-clamp" [title]="d.operatorName || ''">{{ d.operatorName || '—' }}</span></td>
+          <td><span class="cell-clamp" [title]="d.remarks || ''">{{ d.remarks || '—' }}</span></td>
         </tr>
       </ng-template>
 
@@ -499,7 +499,7 @@
 
       <ng-template pTemplate="body" let-r>
         <tr>
-          <td class="font-mono font-bold">{{ r.reasonCode }}</td>
+          <td class="font-mono font-bold"><span class="cell-clamp" [title]="r.reasonCode">{{ r.reasonCode }}</span></td>
           <td>
             <div class="reason-col">
               <span class="reason-title">{{ r.reasonName }}</span>

@@ -134,25 +134,17 @@
 
                             <tr class="row" [class.row--selected]="selectedInventory()?.id === row.id"
                                 (click)="selectInventory(row)">
-                                <td class="col-product">{{ productLabel(row.productId || '—')}}</td>
+                                <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId || '—')">{{ productLabel(row.productId || '—')}}</span></td>
                                 <!-- <td class="col-warehouse">{{ warehouseLabel(row.warehouseId || '—') }}</td> -->
-                                <td class="col-location">{{ locationLabel(row.locationId || '—') }}</td>
+                                <td class="col-location"><span class="cell-clamp" [title]="locationLabel(row.locationId || '—')">{{ locationLabel(row.locationId || '—') }}</span></td>
                                 <!-- <td class="col-lotNo">{{ row.lotNo || '—' }}</td>
                                 <td class="col-serialNo">{{ row.serialNo || '—' }}</td>-->
-                                <td class="col-totalReceipt text-right">
-                                    {{ row.totalReceipt != null ? (row.totalReceipt | number:'1.0-2') :'—'}}
-                                </td>
-                                <td class="col-totalIssue text-right">
-                                    {{ row.totalIssue != null ? (row.totalIssue | number:'1.0-2') :'—'}}
-                                </td>
-                                <td class="col-availableQuantity text-right">
-                                    {{ row.availableQuantity != null ? (row.availableQuantity | number:'1.0-2') :'—'}}
-                                </td>
+                                <td class="col-totalReceipt text-right"><span class="cell-clamp" [title]="row.totalReceipt != null ? (row.totalReceipt | number:'1.0-2') :''">{{ row.totalReceipt != null ? (row.totalReceipt | number:'1.0-2') :'—'}}</span></td>
+                                <td class="col-totalIssue text-right"><span class="cell-clamp" [title]="row.totalIssue != null ? (row.totalIssue | number:'1.0-2') :''">{{ row.totalIssue != null ? (row.totalIssue | number:'1.0-2') :'—'}}</span></td>
+                                <td class="col-availableQuantity text-right"><span class="cell-clamp" [title]="row.availableQuantity != null ? (row.availableQuantity | number:'1.0-2') :''">{{ row.availableQuantity != null ? (row.availableQuantity | number:'1.0-2') :'—'}}</span></td>
                                 <!-- <td class="col-unit">{{ unitLabel(row.DefaultUnitId) || '—' }}</td> -->
-                                <td class="col-unit">{{ row.unitCode || '—'}} . {{row.unitName || '—'}}</td>
-                                <td class="col-lastTransactionDate">
-                                    {{ row.lastTransactionDate ? (row.lastTransactionDate | date) :'—' }}
-                                </td>
+                                <td class="col-unit"><span class="cell-clamp" [title]="(row.unitCode || '') + ' . ' + (row.unitName || '')">{{ row.unitCode || '—'}} . {{row.unitName || '—'}}</span></td>
+                                <td class="col-lastTransactionDate"><span class="cell-clamp" [title]="row.lastTransactionDate ? (row.lastTransactionDate | date) :''">{{ row.lastTransactionDate ? (row.lastTransactionDate | date) :'—' }}</span></td>
 
                             </tr>
                         </ng-template>
@@ -206,21 +198,21 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedTransaction()?.id === row.id"
                                 (click)="selectTransaction(row)">
-                                <td class="col-transactionNo"><span class="cell-clamp">{{ row.transactionNo||'—' }}</span></td>
-                                <td class="col-transactionType"><span class="cell-clamp">{{ transactionTypeLabel(row.transactionType ||'—') }}</span>
+                                <td class="col-transactionNo"><span class="cell-clamp" [title]="row.transactionNo||''">{{ row.transactionNo||'—' }}</span></td>
+                                <td class="col-transactionType"><span class="cell-clamp" [title]="transactionTypeLabel(row.transactionType ||'—')">{{ transactionTypeLabel(row.transactionType ||'—') }}</span>
                                 </td>
-                                <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId || '—') }}</span></td>
-                                <td class="col-warehouse"><span class="cell-clamp">{{ warehouseLabel(row.warehouseId ||'—')}}</span></td>
-                                <td class="col-warehouseLocation"><span class="cell-clamp">{{ warehouseLabel(row.warehouseLocationId ||'—' )}}</span>
+                                <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId || '—')">{{ productLabel(row.productId || '—') }}</span></td>
+                                <td class="col-warehouse"><span class="cell-clamp" [title]="warehouseLabel(row.warehouseId ||'—')">{{ warehouseLabel(row.warehouseId ||'—')}}</span></td>
+                                <td class="col-warehouseLocation"><span class="cell-clamp" [title]="warehouseLabel(row.warehouseLocationId ||'—' )">{{ warehouseLabel(row.warehouseLocationId ||'—' )}}</span>
                                 </td>
                                 <td class="col-quantity text-right">
-                                    <span class="cell-clamp">{{ row.quantity != null ? (row.quantity | number:'1.0-2') :'—'}}</span>
+                                    <span class="cell-clamp" [title]="row.quantity != null ? (row.quantity | number:'1.0-2') :''">{{ row.quantity != null ? (row.quantity | number:'1.0-2') :'—'}}</span>
                                 </td>
-                                <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId ||'—') }}</span></td>
-                                <td class="col-referenceType"><span class="cell-clamp">{{ referenceTypeLabel(row.referenceType||'—') }}</span></td>
-                                <td class="col-reference"><span class="cell-clamp">{{ row.referenceId ||'—'}}</span></td>
+                                <td class="col-unit"><span class="cell-clamp" [title]="unitLabel(row.unitId ||'—')">{{ unitLabel(row.unitId ||'—') }}</span></td>
+                                <td class="col-referenceType"><span class="cell-clamp" [title]="referenceTypeLabel(row.referenceType||'—')">{{ referenceTypeLabel(row.referenceType||'—') }}</span></td>
+                                <td class="col-reference"><span class="cell-clamp" [title]="row.referenceId ||''">{{ row.referenceId ||'—'}}</span></td>
                                 <td class="col-transactionDate">
-                                    <span class="cell-clamp">{{ row.transactionDate ? (row.transactionDate | date) :'—' }}</span>
+                                    <span class="cell-clamp" [title]="row.transactionDate ? (row.transactionDate | date) :''">{{ row.transactionDate ? (row.transactionDate | date) :'—' }}</span>
                                 </td>
                                 <td class="col-actionType">
 

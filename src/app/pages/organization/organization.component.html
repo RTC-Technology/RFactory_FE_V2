@@ -78,7 +78,7 @@
       <div class="table-scroll">
         <p-table
           #orgTable [value]="tree.visibleRows()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields.org" (onFilter)="onFiltered('org', $event.filteredValue)">
+          [globalFilterFields]="filterFields.org" (onFilter)="onFiltered('org', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-code">{{ i18n.t('org.orgCode') }}</th>
@@ -113,7 +113,7 @@
                   {{ row.organizationCode }}
                 </span>
               </td>
-              <td><span class="cell-clamp">{{ row.organizationName }}</span></td>
+              <td><span class="cell-clamp" [title]="row.organizationName">{{ row.organizationName }}</span></td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -145,7 +145,7 @@
       <div class="table-scroll">
         <p-table
           #userTable [value]="users()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields.user" (onFilter)="onFiltered('user', $event.filteredValue)">
+          [globalFilterFields]="filterFields.user" (onFilter)="onFiltered('user', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-code">{{ i18n.t('org.userCode') }}</th>
@@ -158,9 +158,9 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedUser()?.id === row.id"
                 (click)="selectUser(row)" (dblclick)="openEdit('user')">
-              <td class="col-code"><span class="cell-clamp">{{ row.code }}</span></td>
-              <td class="col-login"><span class="cell-clamp">{{ row.loginName }}</span></td>
-              <td><span class="cell-clamp">{{ row.fullName }}</span></td>
+              <td class="col-code"><span class="cell-clamp" [title]="row.code">{{ row.code }}</span></td>
+              <td class="col-login"><span class="cell-clamp" [title]="row.loginName">{{ row.loginName }}</span></td>
+              <td><span class="cell-clamp" [title]="row.fullName">{{ row.fullName }}</span></td>
               <td class="col-email">
                 @if (row.email) {
                   {{ row.email }}

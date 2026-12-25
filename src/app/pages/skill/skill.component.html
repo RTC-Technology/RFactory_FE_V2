@@ -42,7 +42,7 @@
 
     <div class="table-scroll">
       <p-table #skillTable [value]="skills()" [showGridlines]="true" class="grid"
-               [globalFilterFields]="filterFields" (onFilter)="onFiltered($event.filteredValue)">
+               [globalFilterFields]="filterFields" (onFilter)="onFiltered($event.filteredValue)" [scrollable]="true" scrollHeight="flex">
         <ng-template #header>
           <tr>
             <th class="col-code">{{ i18n.t('skill.code') }}</th>
@@ -53,9 +53,9 @@
         <ng-template #body let-row>
           <tr class="row" [class.row--selected]="selected()?.id === row.id"
               (click)="select(row)" (dblclick)="openEdit()">
-            <td class="col-code"><span class="cell-clamp">{{ row.skillCode }}</span></td>
-            <td><span class="cell-clamp">{{ row.skillName }}</span></td>
-            <td class="col-cat"><span class="cell-clamp">{{ row.skillCategory ?? '—' }}</span></td>
+            <td class="col-code"><span class="cell-clamp" [title]="row.skillCode">{{ row.skillCode }}</span></td>
+            <td><span class="cell-clamp" [title]="row.skillName">{{ row.skillName }}</span></td>
+            <td class="col-cat"><span class="cell-clamp" [title]="row.skillCategory ?? ''">{{ row.skillCategory ?? '—' }}</span></td>
           </tr>
         </ng-template>
         <ng-template #emptymessage>
@@ -75,12 +75,12 @@
       <div class="form__error">{{ formError() }}</div>
     }
 
-    <div class="field-row">
-      <div class="field">
+    <div class="field-row field-row--24">
+        <div class="field col-24 col-md-12 col-lg-12">
         <label for="sk-code">{{ i18n.t('skill.code') }} <span class="req">*</span></label>
         <input pInputText id="sk-code" name="skillCode" [(ngModel)]="form.skillCode" autocomplete="off" />
       </div>
-      <div class="field">
+        <div class="field col-24 col-md-12 col-lg-12">
         <label for="sk-name">{{ i18n.t('skill.name') }} <span class="req">*</span></label>
         <input pInputText id="sk-name" name="skillName" [(ngModel)]="form.skillName" autocomplete="off" />
       </div>

@@ -680,3 +680,20 @@
 	}
 
 }
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+.grid--edit {
+	.col-total {
+		width: 130px;
+		min-width: 110px;
+		max-width: 150px;
+	}
+}
+
+:host ::ng-deep {
+	.grid--edit .p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
+}

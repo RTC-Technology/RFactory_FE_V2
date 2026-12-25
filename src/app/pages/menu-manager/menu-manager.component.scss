@@ -204,11 +204,38 @@
 
 /* ─── PrimeNG surface alignment ────────────────────────────────────────── */
 :host ::ng-deep {
+  .table-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+
+    >.p-treetable {
+      flex: 1;
+      min-height: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    >.p-treetable>.p-treetable-wrapper,
+    >.p-treetable>.p-treetable-scrollable-wrapper>.p-treetable-scrollable-view>.p-treetable-scrollable-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+    }
+
+    >.p-treetable>.p-treetable-scrollable-wrapper,
+    >.p-treetable>.p-treetable-scrollable-wrapper>.p-treetable-scrollable-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
   .menu-tree {
-    /* .table-scroll must stay the only scrollport in here: a nested one would
-       become the anchor for the sticky header and scroll it out of view. */
-    .p-treetable-table-container,
-    .p-treetable-wrapper { overflow: visible; }
 
     table {
       font-size: 11px;

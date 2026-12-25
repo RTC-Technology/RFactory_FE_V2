@@ -44,7 +44,7 @@
 
     <div class="table-scroll">
       <p-table #positionTable [value]="positions()" [showGridlines]="true" class="grid"
-               [globalFilterFields]="filterFields" (onFilter)="onFiltered($event.filteredValue)">
+               [globalFilterFields]="filterFields" (onFilter)="onFiltered($event.filteredValue)" [scrollable]="true" scrollHeight="flex">
         <ng-template #header>
           <tr>
             <th class="col-code">{{ i18n.t('position.code') }}</th>
@@ -56,9 +56,9 @@
         <ng-template #body let-row>
           <tr class="row" [class.row--selected]="selected()?.id === row.id"
               (click)="select(row)" (dblclick)="openEdit()">
-            <td class="col-code"><span class="cell-clamp">{{ row.positionCode }}</span></td>
-            <td><span class="cell-clamp">{{ row.positionName }}</span></td>
-            <td class="col-dept"><span class="cell-clamp">{{ row.department ?? '—' }}</span></td>
+            <td class="col-code"><span class="cell-clamp" [title]="row.positionCode">{{ row.positionCode }}</span></td>
+            <td><span class="cell-clamp" [title]="row.positionName">{{ row.positionName }}</span></td>
+            <td class="col-dept"><span class="cell-clamp" [title]="row.department ?? ''">{{ row.department ?? '—' }}</span></td>
             <td class="col-active">
               @if (row.isActive != null) {
                 <p-tag [severity]="row.isActive ? 'success' : 'danger'"
@@ -86,12 +86,12 @@
       <div class="form__error">{{ formError() }}</div>
     }
 
-    <div class="field-row">
-      <div class="field">
+    <div class="field-row field-row--24">
+        <div class="field col-24 col-md-12 col-lg-12">
         <label for="pos-code">{{ i18n.t('position.code') }} <span class="req">*</span></label>
         <input pInputText id="pos-code" name="positionCode" [(ngModel)]="form.positionCode" autocomplete="off" />
       </div>
-      <div class="field">
+        <div class="field col-24 col-md-12 col-lg-12">
         <label for="pos-name">{{ i18n.t('position.name') }} <span class="req">*</span></label>
         <input pInputText id="pos-name" name="positionName" [(ngModel)]="form.positionName" autocomplete="off" />
       </div>

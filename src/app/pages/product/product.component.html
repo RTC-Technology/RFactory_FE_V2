@@ -436,34 +436,28 @@
 					<div class="form__error">{{ formError() }}</div>
 					}
 
-					<div class="field-row">
-						<div class="field">
+					<div class="field-row field-row--24">
+						<div class="field col-24 col-md-12 col-lg-8">
 							<label for="p-code">
 								{{ i18n.t('product.code') }}
 								<span class="req">*</span>
 							</label>
 							<input pInputText id="p-code" name="code" [(ngModel)]="form.productCode" autocomplete="off" />
 						</div>
-
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-8">
 							<label for="p-name">
 								{{ i18n.t('product.name') }}
 								<span class="req">*</span>
 							</label>
 							<input pInputText id="p-name" name="name" [(ngModel)]="form.productName" autocomplete="off" />
 						</div>
-
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-8">
 							<label for="p-productNature">{{ i18n.t('product.productNature') }} <span class="req">*</span></label>
 							<p-select inputId="p-productNature" [options]="productNatureOptions()" optionLabel="label" optionValue="value"
 									  [(ngModel)]="form.productNature" [filter]="true" filterBy="label" appendTo="body" class="w-full"
 									  [placeholder]="i18n.t('product.productNature.unset')" />
 						</div>
-
-					</div>
-
-					<div class="field-row">
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-6">
 							<label for="p-productGroup">
 								{{ i18n.t('product.productGroup') }}
 								<span class="req">*</span>
@@ -473,7 +467,7 @@
 									  appendTo="body" class="w-full"
 									  [placeholder]="i18n.t('product.productGroup.unset')" />
 						</div>
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-6">
 							<label for="p-productType">
 								{{ i18n.t('product.type') }}
 								<span class="req">*</span>
@@ -482,10 +476,7 @@
 									  [(ngModel)]="form.productTypeId" [filter]="true" filterBy="label" appendTo="body" class="w-full"
 									  [placeholder]="i18n.t('product.noType')" />
 						</div>
-					</div>
-
-					<div class="field-row">
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-6">
 							<label for="p-unit">
 								{{ i18n.t('product.unit') }}
 								<!-- <span class="req">*</span> -->
@@ -494,7 +485,7 @@
 									  [(ngModel)]="form.defaultUnitId" [filter]="true" filterBy="label" appendTo="body" class="w-full"
 									  [placeholder]="i18n.t('product.unit.unset')" />
 						</div>
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-6">
 							<label for="p-productionUnit">
 								{{ i18n.t('product.productionUnit') }}
 								<span class="req">*</span>
@@ -503,17 +494,14 @@
 									  [(ngModel)]="form.productionUnitId" [filter]="true" filterBy="label" appendTo="body" class="w-full"
 									  [placeholder]="i18n.t('product.productionUnit.unset')" />
 						</div>
-					</div>
-
-					<div class="field-row">
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-12">
 							<label for="p-drawingNo">
 								{{ i18n.t('product.drawingNo') }}
 								<!-- <span class="req">*</span> -->
 							</label>
 							<input pInputText id="p-drawingNo" name="drawingNo" [(ngModel)]="form.drawingNo" autocomplete="off" />
 						</div>
-						<div class="field">
+						<div class="field col-24 col-lg-12">
 							<label for="p-drawingPath">
 								{{ i18n.t('product.drawingPath') }}
 							</label>
@@ -526,8 +514,8 @@
 						<label for="p-status">{{ i18n.t('product.status') }}</label>
 					</div>
 
-					<div class="field-row">
-						<div class="field">
+					<div class="field-row field-row--24">
+						<div class="field col-24 col-md-12 col-lg-6">
 							<label for="p-defaultWarehouse">
 								{{ i18n.t('product.defaultWarehouse') }}
 								<!-- <span class="req">*</span> -->
@@ -537,19 +525,19 @@
 									  appendTo="body" class="w-full"
 									  [placeholder]="i18n.t('product.defaultWarehouse.unset')" />
 						</div>
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-6">
 							<label for="p-minStock">{{ i18n.t('product.minStock') }} <span class="req">*</span></label>
 							<p-inputNumber inputId="p-minStock" [(ngModel)]="form.minStock" mode="decimal" [min]="0" class="w-full"
 										   showButtons="true"
 										   [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
 						</div>
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-6">
 							<label for="p-maxStock">{{ i18n.t('product.maxStock') }} <span class="req">*</span></label>
 							<p-inputNumber inputId="p-maxStock" [(ngModel)]="form.maxStock" mode="decimal" [min]="0" class="w-full"
 										   showButtons="true"
 										   [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
 						</div>
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-6">
 							<label for="p-fixedPurchasePrice">{{ i18n.t('product.fixedPurchasePrice') }} <span
 									  class="req">*</span></label>
 
@@ -563,7 +551,7 @@
 								</p-inputgroup-addon>
 							</p-inputgroup>
 						</div>
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-6">
 							<label for="p-vatRate">{{ i18n.t('product.vatRate') }} <span class="req">*</span></label>
 							<p-inputgroup>
 								<p-inputNumber inputId="p-vatRate" [(ngModel)]="form.vatRate" mode="decimal" [min]="0" [max]="100"
@@ -573,10 +561,7 @@
 								<p-inputgroup-addon>%</p-inputgroup-addon>
 							</p-inputgroup>
 						</div>
-					</div>
-
-					<div class="field-row">
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-6">
 							<label for="p-preparationTime">{{ i18n.t('product.preparationTime') }} <span class="req">*</span></label>
 							<p-inputgroup>
 								<p-inputNumber inputId="p-preparationTime" [(ngModel)]="form.preparationTime" mode="decimal" [min]="0"
@@ -587,7 +572,7 @@
 								</p-inputgroup-addon>
 							</p-inputgroup>
 						</div>
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-6">
 							<label for="p-standardProductionTime">{{ i18n.t('product.standardProductionTime') }} </label>
 							<p-inputgroup>
 								<p-inputNumber inputId="p-standardProductionTime" [(ngModel)]="form.standardProductionTime"
@@ -599,8 +584,7 @@
 								</p-inputgroup-addon>
 							</p-inputgroup>
 						</div>
-
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-6">
 							<label for="p-wastageRate">{{ i18n.t('product.wastageRate') }} <span class="req">*</span></label>
 							<p-inputgroup>
 								<p-inputNumber inputId="p-wastageRate" [(ngModel)]="form.wastageRate" mode="decimal" [min]="0" [max]="100"
@@ -617,8 +601,8 @@
 						<label for="p-isOutsourced">{{ i18n.t('product.isOutsourced') }}</label>
 					</div>
 
-					<div class="field-row">
-						<div class="field">
+					<div class="field-row field-row--24">
+						<div class="field col-24 col-md-12 col-lg-12">
 							<label for="p-warrantyPeriod">{{ i18n.t('product.warrantyPeriod') }} <span class="req">*</span></label>
 							<!-- <p-inputNumber inputId="p-warrantyPeriod" [(ngModel)]="form.warrantyPeriod" mode="decimal" [min]="0"
 											   class="w-full" showButtons="true" /> -->
@@ -635,13 +619,7 @@
 
 							</p-inputgroup>
 						</div>
-						<!-- <div class="field">
-								<label for="p-warrantyPeriodUnit">{{ i18n.t('product.warrantyPeriodUnit') }} <span class="req">*</span></label>
-								<p-select inputId="p-warrantyPeriodUnit" [options]="warrantyPeriodUnitOptions()" optionLabel="label" optionValue="value"
-										  [(ngModel)]="form.warrantyPeriodUnit" [filter]="true" filterBy="label" appendTo="body" class="w-full" />
-							</div> -->
-
-						<div class="field">
+						<div class="field col-24 col-md-12 col-lg-12">
 							<label for="p-productionColor">{{ i18n.t('product.productionColor') }} </label>
 
 							<p-inputgroup>
@@ -683,33 +661,25 @@
 								<div class="form__error">{{ formError() }}</div>
 								}
 
-								<div class="field-row">
-									<div class="field">
+								<div class="field-row field-row--24">
+									<div class="field col-24 col-md-12 col-lg-8">
 										<label for="b-bomCode">
 											{{ i18n.t('bom.code') }}
 											<span class="req">*</span>
 										</label>
 										<input pInputText id="b-bomCode" name="bomCode" [(ngModel)]="bom.bomCode" autocomplete="off" />
 									</div>
-
-									<div class="field">
+									<div class="field col-24 col-md-12 col-lg-10">
 										<label for="b-bomName">
 											{{ i18n.t('bom.name') }}
 											<span class="req">*</span>
 										</label>
 										<input pInputText id="b-bomName" name="bomName" [(ngModel)]="bom.bomName" autocomplete="off" />
 									</div>
-
-									<div class="field">
+									<div class="field col-24 col-lg-6">
 										<label for="b-version">{{ i18n.t('bom.version') }} <span class="req">*</span></label>
 										<input pInputText id="b-version" name="version" [(ngModel)]="bom.version" autocomplete="off" />
 									</div>
-									<!-- <div class="field">
-										<label for="b-status">{{ i18n.t('bom.status') }} <span class="req">*</span></label>
-										<input pInputText id="b-status" name="status" [(ngModel)]="bom.status" autocomplete="off" />
-									</div> -->
-
-
 								</div>
 
 								<section class="panel lines">
@@ -938,8 +908,8 @@
 								<div class="form__error">{{ formError() }}</div>
 								}
 
-								<div class="field-row">
-									<div class="field">
+								<div class="field-row field-row--24">
+									<div class="field col-24">
 										<label for="r-version">
 											{{ i18n.t('routing.version') }}
 											<span class="req">*</span>

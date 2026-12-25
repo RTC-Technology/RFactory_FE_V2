@@ -77,10 +77,10 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedGroup()?.id === row.id"
                                 (click)="selectGroup(row)" (dblclick)="openEdit('failureGroup')">
-                                <td class="col-code"><span class="cell-clamp">{{ row.sortOrder || '—' }}</span></td>
-                                <td class="col-code"><span class="cell-clamp">{{ row.groupCode || '—' }}</span></td>
-                                <td class="col-name"><span class="cell-clamp">{{ row.groupName || '—' }}</span></td>
-                                <td class="col-shortname"><span class="cell-clamp">{{ row.shortName || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.sortOrder || ''">{{ row.sortOrder || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.groupCode || ''">{{ row.groupCode || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp" [title]="row.groupName || ''">{{ row.groupName || '—' }}</span></td>
+                                <td class="col-shortname"><span class="cell-clamp" [title]="row.shortName || ''">{{ row.shortName || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.isActive) {
                                     <p-tag severity="success" [value]="i18n.t('failureGroup.active')" [rounded]="true" />
@@ -88,7 +88,7 @@
                                     <span class="muted">{{ i18n.t('failureGroup.inactive') }}</span>
                                     }
                                 </td>
-                                <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
+                                <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -138,9 +138,9 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedCode()?.id === row.id"
                                 (click)="selectCode(row)" (dblclick)="openEdit('failureCode')">
-                                <td class="col-code"><span class="cell-clamp">{{ row.code || '—' }}</span></td>
-                                <td class="col-name"><span class="cell-clamp">{{ row.name || '—' }}</span></td>
-                                <td class="col-shortname"><span class="cell-clamp">{{ row.shortName || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.code || ''">{{ row.code || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp" [title]="row.name || ''">{{ row.name || '—' }}</span></td>
+                                <td class="col-shortname"><span class="cell-clamp" [title]="row.shortName || ''">{{ row.shortName || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (severityOf(row.severity); as s) {
                                     <p-tag [severity]="s.severity" [value]="i18n.t(s.labelKey)" [rounded]="true" />
@@ -155,7 +155,7 @@
                                     <p-tag severity="secondary" [value]="i18n.t('failureCode.inactive')" [rounded]="true" />
                                     }
                                 </td>
-                                <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
+                                <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -209,8 +209,8 @@
 
         }
         @if (dialogKind() === 'failureCode'){
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="f-failureGroup">
                     {{ i18n.t('failureCode.failureGroup') }}
                     <span class="req">*</span>
@@ -220,15 +220,14 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('failureCode.failureGroup.unset')" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="f-code">
                     {{ i18n.t('failureCode.code') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="f-code" name="code" [(ngModel)]="form.code" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-lg-8">
                 <label for="f-severity">
                     {{ i18n.t('failureCode.severity') }}
                     <span class="req">*</span>

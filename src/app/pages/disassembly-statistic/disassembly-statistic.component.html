@@ -40,13 +40,13 @@
       <ng-template pTemplate="body" let-t>
         <tr [pSelectableRow]="t">
           <td><strong>{{ t.ticketNo }}</strong></td>
-          <td>{{ t.ticketDate | date:'dd/MM/yyyy' }}</td>
-          <td>{{ t.disassemblyOrderNo }}</td>
-          <td>{{ t.shiftName || '-' }}</td>
-          <td>{{ t.recorderEmployeeName || '-' }}</td>
-          <td>{{ t.startTime | date:'dd/MM HH:mm' }} → {{ t.endTime | date:'dd/MM HH:mm' }}</td>
-          <td class="text-right font-mono">{{ t.actualDurationMinutes }}</td>
-          <td class="text-right font-mono">{{ t.downtimeMinutes }}</td>
+          <td><span class="cell-clamp" [title]="(t.ticketDate | date:'dd/MM/yyyy') || ''">{{ t.ticketDate | date:'dd/MM/yyyy' }}</span></td>
+          <td><span class="cell-clamp" [title]="t.disassemblyOrderNo">{{ t.disassemblyOrderNo }}</span></td>
+          <td><span class="cell-clamp" [title]="t.shiftName || '-'">{{ t.shiftName || '-' }}</span></td>
+          <td><span class="cell-clamp" [title]="t.recorderEmployeeName || '-'">{{ t.recorderEmployeeName || '-' }}</span></td>
+          <td><span class="cell-clamp" [title]="((t.startTime | date:'dd/MM HH:mm') || '') + ' → ' + ((t.endTime | date:'dd/MM HH:mm') || '')">{{ t.startTime | date:'dd/MM HH:mm' }} → {{ t.endTime | date:'dd/MM HH:mm' }}</span></td>
+          <td class="text-right font-mono"><span class="cell-clamp" [title]="t.actualDurationMinutes">{{ t.actualDurationMinutes }}</span></td>
+          <td class="text-right font-mono"><span class="cell-clamp" [title]="t.downtimeMinutes">{{ t.downtimeMinutes }}</span></td>
           <td class="text-center">
             <div class="action-row">
               <button *ngIf="canEdit()" pButton icon="pi pi-pencil" class="p-button-text p-button-sm" (click)="openEdit(t); $event.stopPropagation()"></button>
@@ -69,12 +69,12 @@
         <ng-template pTemplate="body" let-l>
           <tr>
             <td><p-tag [value]="l.lineType === 2 ? 'TP thu hồi' : 'SP tháo dỡ'" [severity]="l.lineType === 2 ? 'success' : 'info'"></p-tag></td>
-            <td>{{ l.productCode }} - {{ l.productName }}</td>
-            <td>{{ l.unitName }}</td>
-            <td class="text-right font-mono">{{ l.quantity }}</td>
+            <td><span class="cell-clamp" [title]="(l.productCode) + ' - ' + (l.productName)">{{ l.productCode }} - {{ l.productName }}</span></td>
+            <td><span class="cell-clamp" [title]="l.unitName">{{ l.unitName }}</span></td>
+            <td class="text-right font-mono"><span class="cell-clamp" [title]="l.quantity">{{ l.quantity }}</span></td>
             <td class="text-right font-mono"><strong>{{ l.passedQty }}</strong></td>
-            <td>{{ l.employeeName || '-' }}</td>
-            <td>{{ l.machineName || '-' }}</td>
+            <td><span class="cell-clamp" [title]="l.employeeName || '-'">{{ l.employeeName || '-' }}</span></td>
+            <td><span class="cell-clamp" [title]="l.machineName || '-'">{{ l.machineName || '-' }}</span></td>
           </tr>
         </ng-template>
       </p-table>

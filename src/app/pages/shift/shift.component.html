@@ -60,7 +60,7 @@
       <div class="table-scroll">
         <p-table
           #shiftTable [value]="shifts()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields.shift" (onFilter)="onFiltered('shift', $event.filteredValue)">
+          [globalFilterFields]="filterFields.shift" (onFilter)="onFiltered('shift', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-code">{{ i18n.t('shift.code') }}</th>
@@ -74,15 +74,15 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedShift()?.id === row.id"
                 (click)="selectShift(row)" (dblclick)="openEdit('shift')">
-              <td class="col-code"><span class="cell-clamp">{{ row.shiftCode }}</span></td>
+              <td class="col-code"><span class="cell-clamp" [title]="row.shiftCode">{{ row.shiftCode }}</span></td>
               <td>
                 {{ row.shiftName }}
                 @if (row.crossDay) {
                   <p-tag severity="info" [value]="i18n.t('shift.crossDayTag')" [rounded]="true" />
                 }
               </td>
-              <td class="col-time"><span class="cell-clamp">{{ toTime(row.startTime) || '—' }}</span></td>
-              <td class="col-time"><span class="cell-clamp">{{ toTime(row.endTime) || '—' }}</span></td>
+              <td class="col-time"><span class="cell-clamp" [title]="toTime(row.startTime) || ''">{{ toTime(row.startTime) || '—' }}</span></td>
+              <td class="col-time"><span class="cell-clamp" [title]="toTime(row.endTime) || ''">{{ toTime(row.endTime) || '—' }}</span></td>
               <td class="col-mins">
                 @if (row.workingMinute != null) {
                   {{ i18n.t('shift.duration', { minutes: row.workingMinute }) }}
@@ -131,7 +131,7 @@
       <div class="table-scroll">
         <p-table
           #breakTable [value]="breaks()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields.break" (onFilter)="onFiltered('break', $event.filteredValue)">
+          [globalFilterFields]="filterFields.break" (onFilter)="onFiltered('break', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-order">{{ i18n.t('shift.sortOrder') }}</th>
@@ -144,10 +144,10 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedBreak()?.id === row.id"
                 (click)="selectBreak(row)" (dblclick)="openEdit('break')">
-              <td class="col-order"><span class="cell-clamp">{{ row.sortOrder ?? '—' }}</span></td>
-              <td><span class="cell-clamp">{{ row.breakName }}</span></td>
-              <td class="col-time"><span class="cell-clamp">{{ toTime(row.startTime) || '—' }}</span></td>
-              <td class="col-time"><span class="cell-clamp">{{ toTime(row.endTime) || '—' }}</span></td>
+              <td class="col-order"><span class="cell-clamp" [title]="row.sortOrder ?? ''">{{ row.sortOrder ?? '—' }}</span></td>
+              <td><span class="cell-clamp" [title]="row.breakName">{{ row.breakName }}</span></td>
+              <td class="col-time"><span class="cell-clamp" [title]="toTime(row.startTime) || ''">{{ toTime(row.startTime) || '—' }}</span></td>
+              <td class="col-time"><span class="cell-clamp" [title]="toTime(row.endTime) || ''">{{ toTime(row.endTime) || '—' }}</span></td>
               <td class="col-mins">
                 @if (breakSpan(row); as span) {
                   {{ i18n.t('shift.duration', { minutes: span }) }}
@@ -199,13 +199,13 @@
       <input pInputText id="shift-name" name="name" [(ngModel)]="form.name" autocomplete="off" />
     </div>
 
-    <div class="field-row">
-      <div class="field">
+    <div class="field-row field-row--24">
+        <div class="field col-24 col-md-12 col-lg-12">
         <label for="shift-start">{{ i18n.t('shift.start') }} <span class="req">*</span></label>
         <input pInputText type="time" id="shift-start" name="start"
                [(ngModel)]="form.start" (ngModelChange)="onTimeChange()" />
       </div>
-      <div class="field">
+        <div class="field col-24 col-md-12 col-lg-12">
         <label for="shift-end">{{ i18n.t('shift.end') }} <span class="req">*</span></label>
         <input pInputText type="time" id="shift-end" name="end"
                [(ngModel)]="form.end" (ngModelChange)="onTimeChange()" />

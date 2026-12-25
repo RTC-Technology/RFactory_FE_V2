@@ -1,1 +1,66 @@
 @use '../../shared/styles/master-detail';
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+.grid {
+	.col-countryName {
+		width: 190px;
+		min-width: 160px;
+	}
+
+	.col-englishName {
+		width: 220px;
+		min-width: 180px;
+	}
+
+	.col-phoneCode {
+		width: 95px;
+		min-width: 85px;
+		max-width: 105px;
+		text-align: center;
+	}
+
+	.col-provinceName {
+		width: 190px;
+		min-width: 160px;
+	}
+
+	.col-provinceType {
+		width: 150px;
+		min-width: 130px;
+	}
+
+	.col-postalCode {
+		width: 110px;
+		min-width: 100px;
+		max-width: 120px;
+		text-align: center;
+	}
+
+	.col-districtName {
+		width: 190px;
+		min-width: 160px;
+	}
+
+	.col-districtType {
+		width: 150px;
+		min-width: 130px;
+	}
+
+	.col-wardName {
+		width: 190px;
+		min-width: 160px;
+	}
+
+	.col-wardType {
+		width: 150px;
+		min-width: 130px;
+	}
+}
+
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
+}

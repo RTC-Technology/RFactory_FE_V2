@@ -130,3 +130,72 @@
 		// }
 	}
 }
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+.grid {
+	.col-orderDate {
+		width: 140px;
+		min-width: 130px;
+		max-width: 155px;
+		text-align: center;
+	}
+
+	.col-orderType {
+		width: 150px;
+		min-width: 130px;
+	}
+
+	.col-executionStatus {
+		width: 130px;
+		min-width: 115px;
+		max-width: 145px;
+		text-align: center;
+	}
+
+	.col-revenueStatus {
+		width: 130px;
+		min-width: 115px;
+		max-width: 145px;
+		text-align: center;
+	}
+
+	.col-currency {
+		width: 110px;
+		min-width: 95px;
+		max-width: 125px;
+		text-align: center;
+	}
+
+	.col-exchangeRate {
+		width: 125px;
+		min-width: 110px;
+		max-width: 145px;
+	}
+
+	.col-outstandingAmount {
+		width: 125px;
+		min-width: 110px;
+		max-width: 145px;
+	}
+
+	.col-paymentTermDays {
+		width: 125px;
+		min-width: 110px;
+		max-width: 145px;
+	}
+
+	.col-paymentDueDate {
+		width: 140px;
+		min-width: 130px;
+		max-width: 155px;
+		text-align: center;
+	}
+}
+
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
+}

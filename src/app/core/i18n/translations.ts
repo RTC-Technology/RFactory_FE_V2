@@ -3934,7 +3934,7 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'traceabilityRule.product.unset': { vi: '— Chọn sản phẩm —', en: '— Select Product —' },
 	'traceabilityRule.traceDirection': { vi: 'Chiều truy xuất', en: 'Trace Direction' },
 	'traceabilityRule.traceDirection.unset': { vi: '— Chọn chiều truy xuất —', en: '— Select Trace Direction —' },
-	'traceabilityRule.isActive': { vi: 'Hoạt động', en: 'Active' },
+	'traceabilityRule.isActive': { vi: 'Trạng thái', en: 'Status' },
 	'traceabilityRule.active': { vi: 'Hoạt động', en: 'Active' },
 	'traceabilityRule.inactive': { vi: 'Ngừng hoạt động', en: 'Inactive' },
 	'traceabilityRule.description': { vi: 'Mô tả', en: 'Description' },

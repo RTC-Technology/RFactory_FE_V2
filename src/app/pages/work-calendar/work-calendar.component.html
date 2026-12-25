@@ -78,11 +78,11 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedCalendar()?.id === row.id"
                                 (click)="selectCalendar(row)" (dblclick)="openEdit()">
-                                <td class="col-code"><span class="cell-clamp">{{ row.calendarCode || '—' }}</span></td>
-                                <td class="col-name"><span class="cell-clamp">{{ row.calendarName || '—' }}</span></td>
-                                <td class="col-date"><span class="cell-clamp">{{ (row.calendarDate | date) || '—' }}</span></td>
-                                <td class="col-date"><span class="cell-clamp">{{ (row.effectiveFrom | date) || '—' }}</span></td>
-                                <td class="col-date"><span class="cell-clamp">{{ (row.effectiveTo | date) || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.calendarCode || ''">{{ row.calendarCode || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp" [title]="row.calendarName || ''">{{ row.calendarName || '—' }}</span></td>
+                                <td class="col-date"><span class="cell-clamp" [title]="(row.calendarDate | date) || ''">{{ (row.calendarDate | date) || '—' }}</span></td>
+                                <td class="col-date"><span class="cell-clamp" [title]="(row.effectiveFrom | date) || ''">{{ (row.effectiveFrom | date) || '—' }}</span></td>
+                                <td class="col-date"><span class="cell-clamp" [title]="(row.effectiveTo | date) || ''">{{ (row.effectiveTo | date) || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.status) {
                                     <p-tag [severity]="statusSeverity(row.status)?.severity" [value]="statusLabel(row.status)" [rounded]="true" />
@@ -140,10 +140,10 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedShift()?.id === row.id"
                                         (click)="selectShift(row)" (dblclick)="openEdit()">
-                                        <td class="col-day"><span class="cell-clamp">{{ dayOfWeekLabel(row.dayOfWeek) || '—' }}</span></td>
+                                        <td class="col-day"><span class="cell-clamp" [title]="dayOfWeekLabel(row.dayOfWeek) || ''">{{ dayOfWeekLabel(row.dayOfWeek) || '—' }}</span></td>
                                         <td class="col-shift">
 
-                                            <span class="cell-clamp" [title]="''">{{ shiftLabel(row.shiftId) || '—' }}</span>
+                                            <span class="cell-clamp" [title]="shiftLabel(row.shiftId) || ''">{{ shiftLabel(row.shiftId) || '—' }}</span>
                                         </td>
                                     </tr>
                                 </ng-template>
@@ -191,8 +191,8 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedException()?.id === row.id"
                                         (click)="selectException(row)" (dblclick)="openEdit()">
-                                        <td class="col-date"><span class="cell-clamp">{{ (row.exceptionDate | date) || '—' }}</span></td>
-                                        <td class="col-name"><span class="cell-clamp">{{ row.exceptionName || '—' }}</span></td>
+                                        <td class="col-date"><span class="cell-clamp" [title]="(row.exceptionDate | date) || ''">{{ (row.exceptionDate | date) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp" [title]="row.exceptionName || ''">{{ row.exceptionName || '—' }}</span></td>
                                         <td class="col-type">
                                             @if (row.exceptionType) {
                                             <p-tag [severity]="exceptionTypeSeverity(row.exceptionType)?.severity"
@@ -332,22 +332,22 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="wc-calendarCode">
                     {{ i18n.t('workCalendar.calendarCode') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="wc-calendarCode" name="calendarCode" [(ngModel)]="form.calendarCode" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="wc-calendarName">
                     {{ i18n.t('workCalendar.calendarName') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="wc-calendarName" name="calendarName" [(ngModel)]="form.calendarName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="wc-status">
                     {{ i18n.t('workCalendar.status') }}
                     <span class="req">*</span>
@@ -356,28 +356,22 @@
                           [(ngModel)]="form.status" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('workCalendar.status.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="wc-calendarDate">{{ i18n.t('workCalendar.calendarDate') }}</label>
                 <input pInputText id="wc-calendarDate" type="date" name="calendarDate" [(ngModel)]="form.calendarDate" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="wc-effectiveFrom">
                     {{ i18n.t('workCalendar.effectiveFrom') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="wc-effectiveFrom" type="date" name="effectiveFrom" [(ngModel)]="form.effectiveFrom" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="wc-effectiveTo">{{ i18n.t('workCalendar.effectiveTo') }}</label>
                 <input pInputText id="wc-effectiveTo" type="date" name="effectiveTo" [(ngModel)]="form.effectiveTo" autocomplete="off" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24">
                 <label for="wc-description">{{ i18n.t('workCalendar.description') }}</label>
                 <textarea pInputTextarea id="wc-description" name="description" [(ngModel)]="form.description" autocomplete="off" [rows]="2"></textarea>
             </div>

@@ -96,31 +96,31 @@
                 <ng-template #body let-row>
                     <tr class="row" [class.row--selected]="selectedCompany()?.id === row.id"
                         (click)="selectCompany(row)" (dblclick)="openEdit()">
-                        <td class="col-companyCode"><span class="cell-clamp">{{ row.companyCode || '—' }}</span></td>
-                        <td class="col-companyName"><span class="cell-clamp">{{ row.companyName || '—' }}</span></td>
-                        <td class="col-shortName"><span class="cell-clamp">{{ row.shortName || '—' }}</span></td>
-                        <td class="col-englishName"><span class="cell-clamp">{{ row.englishName || '—' }}</span></td>
-                        <td class="col-taxCode"><span class="cell-clamp">{{ row.taxCode || '—' }}</span></td>
-                        <td class="col-logoUrl"><span class="cell-clamp">{{ row.logoUrl || '—' }}</span></td>
-                        <td class="col-website"><span class="cell-clamp">{{ row.website || '—' }}</span></td>
-                        <td class="col-phone"><span class="cell-clamp">{{ row.phone || '—' }}</span></td>
-                        <td class="col-fax"><span class="cell-clamp">{{ row.fax || '—' }}</span></td>
-                        <td class="col-email"><span class="cell-clamp">{{ row.email || '—' }}</span></td>
+                        <td class="col-companyCode"><span class="cell-clamp" [title]="row.companyCode || ''">{{ row.companyCode || '—' }}</span></td>
+                        <td class="col-companyName"><span class="cell-clamp" [title]="row.companyName || ''">{{ row.companyName || '—' }}</span></td>
+                        <td class="col-shortName"><span class="cell-clamp" [title]="row.shortName || ''">{{ row.shortName || '—' }}</span></td>
+                        <td class="col-englishName"><span class="cell-clamp" [title]="row.englishName || ''">{{ row.englishName || '—' }}</span></td>
+                        <td class="col-taxCode"><span class="cell-clamp" [title]="row.taxCode || ''">{{ row.taxCode || '—' }}</span></td>
+                        <td class="col-logoUrl"><span class="cell-clamp" [title]="row.logoUrl || ''">{{ row.logoUrl || '—' }}</span></td>
+                        <td class="col-website"><span class="cell-clamp" [title]="row.website || ''">{{ row.website || '—' }}</span></td>
+                        <td class="col-phone"><span class="cell-clamp" [title]="row.phone || ''">{{ row.phone || '—' }}</span></td>
+                        <td class="col-fax"><span class="cell-clamp" [title]="row.fax || ''">{{ row.fax || '—' }}</span></td>
+                        <td class="col-email"><span class="cell-clamp" [title]="row.email || ''">{{ row.email || '—' }}</span></td>
 
-                        <td class="col-representativeName"><span class="cell-clamp">{{ row.representativeName || '—' }}</span></td>
-                        <td class="col-representativePosition"><span class="cell-clamp">{{ row.representativePosition || '—' }}</span></td>
-                        <td class="col-businessRegistrationNo"><span class="cell-clamp">{{ row.businessRegistrationNo || '—' }}</span></td>
-                        <td class="col-businessRegistrationDate"><span class="cell-clamp">{{ row.businessRegistrationDate ? (row.businessRegistrationDate | date) : '—' }}</span></td>
-                        <td class="col-businessRegistrationPlace"><span class="cell-clamp">{{ row.businessRegistrationPlace || '—' }}</span></td>
+                        <td class="col-representativeName"><span class="cell-clamp" [title]="row.representativeName || ''">{{ row.representativeName || '—' }}</span></td>
+                        <td class="col-representativePosition"><span class="cell-clamp" [title]="row.representativePosition || ''">{{ row.representativePosition || '—' }}</span></td>
+                        <td class="col-businessRegistrationNo"><span class="cell-clamp" [title]="row.businessRegistrationNo || ''">{{ row.businessRegistrationNo || '—' }}</span></td>
+                        <td class="col-businessRegistrationDate"><span class="cell-clamp" [title]="row.businessRegistrationDate ? (row.businessRegistrationDate | date) : ''">{{ row.businessRegistrationDate ? (row.businessRegistrationDate | date) : '—' }}</span></td>
+                        <td class="col-businessRegistrationPlace"><span class="cell-clamp" [title]="row.businessRegistrationPlace || ''">{{ row.businessRegistrationPlace || '—' }}</span></td>
 
-                        <td class="col-province"><span class="cell-clamp">{{ provinceLabel(row.provinceId) || '—' }}</span></td>
-                        <td class="col-district"><span class="cell-clamp">{{ districtLabel(row.districtId) || '—'}}</span></td>
-                        <td class="col-ward"><span class="cell-clamp">{{ wardLabel(row.wardId) || '—'}}</span></td>
-                        <td class="col-address"><span class="cell-clamp">{{ row.address || '—' }}</span></td>
+                        <td class="col-province"><span class="cell-clamp" [title]="provinceLabel(row.provinceId) || ''">{{ provinceLabel(row.provinceId) || '—' }}</span></td>
+                        <td class="col-district"><span class="cell-clamp" [title]="districtLabel(row.districtId) || ''">{{ districtLabel(row.districtId) || '—'}}</span></td>
+                        <td class="col-ward"><span class="cell-clamp" [title]="wardLabel(row.wardId) || ''">{{ wardLabel(row.wardId) || '—'}}</span></td>
+                        <td class="col-address"><span class="cell-clamp" [title]="row.address || ''">{{ row.address || '—' }}</span></td>
 
-                        <td class="col-contactName"><span class="cell-clamp">{{ row.contactName || '—' }}</span></td>
-                        <td class="col-contactPhone"><span class="cell-clamp">{{ row.contactPhone || '—' }}</span></td>
-                        <td class="col-contactEmail"><span class="cell-clamp">{{ row.contactEmail || '—' }}</span></td>
+                        <td class="col-contactName"><span class="cell-clamp" [title]="row.contactName || ''">{{ row.contactName || '—' }}</span></td>
+                        <td class="col-contactPhone"><span class="cell-clamp" [title]="row.contactPhone || ''">{{ row.contactPhone || '—' }}</span></td>
+                        <td class="col-contactEmail"><span class="cell-clamp" [title]="row.contactEmail || ''">{{ row.contactEmail || '—' }}</span></td>
 
                         <td class="col-isActive">
                             @if (row.isActive) {
@@ -129,7 +129,7 @@
                             <span class="muted">{{ i18n.t('company.inactive') }}</span>
                             }
                         </td>
-                        <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                        <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                     </tr>
                 </ng-template>
                 <ng-template #emptymessage>
@@ -157,65 +157,57 @@
         <p-fieldset [legend]="i18n.t('company.basicInfo')">
             <div class="field field--inline">
                 <div class="form">
-                    <div class="field-row">
-                        <div class="field">
+                    <div class="field-row field-row--24">
+                        <div class="field col-24 col-md-12 col-lg-8">
                             <label for="c-code">
                                 {{ i18n.t('company.code') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText id="c-code" name="code" [(ngModel)]="form.companyCode" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-8">
                             <label for="c-name">
                                 {{ i18n.t('company.name') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText id="c-name" name="name" [(ngModel)]="form.companyName" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-8">
                             <label for="c-shortName">
                                 {{ i18n.t('company.shortName') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText id="c-shortName" name="shortName" [(ngModel)]="form.shortName" autocomplete="off" />
                         </div>
-
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-12">
                             <label for="c-englishName">
                                 {{ i18n.t('company.englishName') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText id="c-englishName" name="englishName" [(ngModel)]="form.englishName" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-12">
                             <label for="c-taxCode">
                                 {{ i18n.t('company.taxCode') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText id="c-taxCode" name="taxCode" [(ngModel)]="form.taxCode" autocomplete="off" />
                         </div>
-                    </div>
-
-                    <div class="field-row">
-
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-12">
                             <label for="c-website">
                                 {{ i18n.t('company.website') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText id="c-website" name="website" [(ngModel)]="form.website" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-12">
                             <label for="c-phone">
                                 {{ i18n.t('company.phone') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText id="c-phone" name="phone" [(ngModel)]="form.phone" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-24">
                             <label for="c-email">
                                 {{ i18n.t('company.email') }}
                                 <span class="req">*</span>
@@ -253,39 +245,36 @@
 
         <p-fieldset [legend]="i18n.t('company.representativeInfo')">
             <div class="form">
-                <div class="field-row">
-                    <div class="field">
+                <div class="field-row field-row--24">
+                    <div class="field col-24 col-md-12 col-lg-8">
                         <label for="c-representativeName">
                             {{ i18n.t('company.representativeName') }}
                             <span class="req">*</span>
                         </label>
                         <input pInputText id="c-representativeName" name="representativeName" [(ngModel)]="form.representativeName" autocomplete="off" />
                     </div>
-                    <div class="field">
+                    <div class="field col-24 col-md-12 col-lg-8">
                         <label for="c-representativePosition">
                             {{ i18n.t('company.representativePosition') }}
                             <span class="req">*</span>
                         </label>
                         <input pInputText id="c-representativePosition" name="representativePosition" [(ngModel)]="form.representativePosition" autocomplete="off" />
                     </div>
-
-                </div>
-                <div class="field-row">
-                    <div class="field">
+                    <div class="field col-24 col-md-12 col-lg-8">
                         <label for="c-businessRegistrationNo">
                             {{ i18n.t('company.businessRegistrationNo') }}
                             <span class="req">*</span>
                         </label>
                         <input pInputText id="c-businessRegistrationNo" name="businessRegistrationNo" [(ngModel)]="form.businessRegistrationNo" autocomplete="off" />
                     </div>
-                    <div class="field">
+                    <div class="field col-24 col-md-12 col-lg-12">
                         <label for="c-businessRegistrationDate">
                             {{ i18n.t('company.businessRegistrationDate') }}
                             <span class="req">*</span>
                         </label>
                         <input pInputText id="c-businessRegistrationDate" type="date" name="businessRegistrationDate" [(ngModel)]="form.businessRegistrationDate" autocomplete="off" />
                     </div>
-                    <div class="field">
+                    <div class="field col-24 col-lg-12">
                         <label for="c-businessRegistrationPlace">
                             {{ i18n.t('company.businessRegistrationPlace') }}
                             <span class="req">*</span>
@@ -299,9 +288,8 @@
 
         <p-fieldset [legend]="i18n.t('company.addressInfo')">
             <div class="form">
-                <div class="field-row">
-
-                    <div class="field">
+                <div class="field-row field-row--24">
+                    <div class="field col-24 col-md-12 col-lg-8">
                         <label for="c-province">
                             {{ i18n.t('company.province') }}
                             <span class="req">*</span>
@@ -310,7 +298,7 @@
                                   [(ngModel)]="form.provinceId" [filter]="true" filterBy="label" appendTo="body" class="w-full"
                                   [placeholder]="i18n.t('company.province.unset')" />
                     </div>
-                    <div class="field">
+                    <div class="field col-24 col-md-12 col-lg-8">
                         <label for="c-district">
                             {{ i18n.t('company.district') }}
                             <span class="req">*</span>
@@ -319,7 +307,7 @@
                                   [(ngModel)]="form.districtId" [filter]="true" filterBy="label" appendTo="body" class="w-full"
                                   [placeholder]="i18n.t('company.district.unset')" />
                     </div>
-                    <div class="field">
+                    <div class="field col-24 col-lg-8">
                         <label for="c-ward">
                             {{ i18n.t('company.ward') }}
                             <span class="req">*</span>
@@ -341,22 +329,22 @@
 
         <p-fieldset [legend]="i18n.t('company.contactInfo')">
             <div class="form">
-                <div class="field-row">
-                    <div class="field">
+                <div class="field-row field-row--24">
+                    <div class="field col-24 col-md-12 col-lg-6">
                         <label for="c-contactName">
                             {{ i18n.t('company.contactName') }}
                             <span class="req">*</span>
                         </label>
                         <input pInputText id="c-contactName" name="contactName" [(ngModel)]="form.contactName" autocomplete="off" />
                     </div>
-                    <div class="field">
+                    <div class="field col-24 col-md-12 col-lg-6">
                         <label for="c-contactPhone">
                             {{ i18n.t('company.contactPhone') }}
                             <span class="req">*</span>
                         </label>
                         <input pInputText id="c-contactPhone" name="contactPhone" [(ngModel)]="form.contactPhone" autocomplete="off" />
                     </div>
-                    <div class="field">
+                    <div class="field col-24 col-lg-12">
                         <label for="c-contactEmail">
                             {{ i18n.t('company.contactEmail') }}
                             <span class="req">*</span>

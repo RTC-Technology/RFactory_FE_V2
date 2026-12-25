@@ -23,3 +23,12 @@
 .mat-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 .mat-table th, .mat-table td { border: 1px solid #e2e8f0; padding: 0.4rem; text-align: left; }
 .mat-table th { background: #f8fafc; font-weight: 600; }
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+:host ::ng-deep {
+	.p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
+}

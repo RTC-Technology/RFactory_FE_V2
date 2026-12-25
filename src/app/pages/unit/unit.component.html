@@ -63,7 +63,7 @@
 				<div class="table-scroll">
 					<p-table
 							 #categoryTable [value]="categories()" [showGridlines]="true" class="grid"
-							 [globalFilterFields]="filterFields.category" (onFilter)="onFiltered('category', $event.filteredValue)">
+							 [globalFilterFields]="filterFields.category" (onFilter)="onFiltered('category', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
 						<ng-template #header>
 							<tr>
 								<th class="col-code">{{ i18n.t('unit.categoryCode') }}</th>
@@ -74,7 +74,7 @@
 						<ng-template #body let-row>
 							<tr class="row" [class.row--selected]="selectedCategory()?.id === row.id"
 								(click)="selectCategory(row)" (dblclick)="openEdit('category')">
-								<td class="col-code"><span class="cell-clamp">{{ row.unitCategoryCode }}</span></td>
+								<td class="col-code"><span class="cell-clamp" [title]="row.unitCategoryCode">{{ row.unitCategoryCode }}</span></td>
 								<td>
 									{{ row.unitCategoryName }}
 									@if (row.description) {
@@ -128,7 +128,7 @@
 						<div class="table-scroll">
 							<p-table
 									 #unitTable [value]="units()" [showGridlines]="true" class="grid"
-									 [globalFilterFields]="filterFields.unit" (onFilter)="onFiltered('unit', $event.filteredValue)">
+									 [globalFilterFields]="filterFields.unit" (onFilter)="onFiltered('unit', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
 								<ng-template #header>
 									<tr>
 										<th class="col-code">{{ i18n.t('unit.code') }}</th>
@@ -147,9 +147,9 @@
 											<p-tag severity="info" [value]="i18n.t('unit.baseUnitTag')" [rounded]="true" />
 											}
 										</td>
-										<td><span class="cell-clamp">{{ row.unitName }}</span></td>
-										<td class="col-sym"><span class="cell-clamp">{{ row.symbol || '—' }}</span></td>
-										<td class="col-dec"><span class="cell-clamp">{{ row.decimalPlaces ?? '—' }}</span></td>
+										<td><span class="cell-clamp" [title]="row.unitName">{{ row.unitName }}</span></td>
+										<td class="col-sym"><span class="cell-clamp" [title]="row.symbol || ''">{{ row.symbol || '—' }}</span></td>
+										<td class="col-dec"><span class="cell-clamp" [title]="row.decimalPlaces ?? ''">{{ row.decimalPlaces ?? '—' }}</span></td>
 										<td class="col-state">
 											@if (row.isActive) {
 											<p-tag severity="success" [value]="i18n.t('unit.active')" [rounded]="true" />
@@ -201,14 +201,14 @@
 								<ng-template #body let-row>
 									<tr class="row" [class.row--selected]="selectedConversion()?.id === row.id"
 										(click)="selectConversion(row)" (dblclick)="openEdit('unit')">
-										<td class="col-unitref"><span class="cell-clamp">{{ unitLabel(row.toUnitId) || '—' }}</span></td>
+										<td class="col-unitref"><span class="cell-clamp" [title]="unitLabel(row.toUnitId) || ''">{{ unitLabel(row.toUnitId) || '—' }}</span></td>
 										<!-- <td class="col-num"><span class="cell-clamp">{{ row.multiplyValue ?? '—' }}</span></td>
 										<td class="col-num"><span class="cell-clamp">{{ row.divideValue ?? '—' }}</span></td> -->
 										<td class="col-factor text-right">
-											<span class="cell-clamp">{{row.multiplyValue > 0 ? (row.multiplyValue | number:'1.0-2') : ''}} {{row.divideValue > 0 ? (row.divideValue | number:'1.0-2') : ''}}</span>
+											<span class="cell-clamp" [title]="(row.multiplyValue > 0 ? (row.multiplyValue | number:'1.0-2') : '') + ' ' + (row.divideValue > 0 ? (row.divideValue | number:'1.0-2') : '')">{{row.multiplyValue > 0 ? (row.multiplyValue | number:'1.0-2') : ''}} {{row.divideValue > 0 ? (row.divideValue | number:'1.0-2') : ''}}</span>
 										</td>
 										<td>
-											<span class="cell-clamp">{{ (row.formulaType == 1 ? i18n.t('unit.multiply') : i18n.t('unit.divide')) || '—' }}</span>
+											<span class="cell-clamp" [title]="(row.formulaType == 1 ? i18n.t('unit.multiply') : i18n.t('unit.divide')) || ''">{{ (row.formulaType == 1 ? i18n.t('unit.multiply') : i18n.t('unit.divide')) || '—' }}</span>
 										</td>
 										<td class="col-state">
 											@if (row.isActive) {
@@ -277,16 +277,16 @@
 			<p-select [options]="unitCategoryOptions()" [(ngModel)]="form.unitCategoryId" optionLabel="label"
 					  optionValue="value" [filter]="true" filterBy="label" appendTo="body" class="w-full" />
 		</div>
-		<div class="field-row">
-			<div class="field">
+		<div class="field-row field-row--24">
+			<div class="field col-24 col-md-12 col-lg-8">
 				<label for="u-code">{{ i18n.t('unit.code') }} <span class="req">*</span></label>
 				<input pInputText id="u-code" name="code" [(ngModel)]="form.code" autocomplete="off" />
 			</div>
-			<div class="field">
+			<div class="field col-24 col-md-12 col-lg-8">
 				<label for="u-symbol">{{ i18n.t('unit.symbol') }}</label>
 				<input pInputText id="u-symbol" name="symbol" [(ngModel)]="form.symbol" autocomplete="off" />
 			</div>
-			<div class="field">
+			<div class="field col-24 col-lg-8">
 				<label for="u-dec">{{ i18n.t('unit.decimals') }}</label>
 				<!-- <input pInputText type="number" min="0" max="6" id="u-dec" name="decimalPlaces"
 					   [(ngModel)]="form.decimalPlaces" /> -->

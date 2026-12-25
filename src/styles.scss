@@ -270,3 +270,16 @@ body .p-inputnumber-stacked .p-inputnumber-increment-button {
 body .p-inputnumber-stacked .p-inputnumber-input {
   padding-inline-end: calc(1.5rem + 7px);
 }
+
+/* ─── Table cell clamp ───────────────────────────────────────── */
+/* Global fallback so custom tables outside `_master-detail.scss` also clamp
+   long read-only cell text to two lines with full text on hover via [title]. */
+.p-datatable:not(.grid--edit) .p-datatable-tbody > tr > td .cell-clamp,
+.p-treetable:not(.grid--edit) .p-treetable-tbody > tr > td .cell-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+  word-break: break-word;
+}

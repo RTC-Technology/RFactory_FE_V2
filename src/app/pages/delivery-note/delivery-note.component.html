@@ -96,20 +96,20 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedDelivery()?.id === row.id"
                                         (click)="selectDelivery(row)" (dblclick)="openEdit()">
-                                        <td class="col-deliveryNo"><span class="cell-clamp">{{ row.deliveryNo || '—' }}</span></td>
-                                        <td class="col-warehouse"><span class="cell-clamp">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
-                                        <td class="col-status"><span class="cell-clamp">{{ statusLabel(row.status) || '—' }}</span></td>
-                                        <td class="col-vehicleNo"><span class="cell-clamp">{{ row.vehicleNo || '—' }}</span></td>
-                                        <td class="col-driverName"><span class="cell-clamp">{{ row.driverName || '—' }}</span></td>
-                                        <td class="col-driverPhone"><span class="cell-clamp">{{ row.driverPhone || '—' }}</span></td>
-                                        <td class="col-vehicleType"><span class="cell-clamp">{{ vehicleTypeLabel(row.vehicleType) || '—' }}</span></td>
-                                        <td class="col-transportMethod"><span class="cell-clamp">{{ transportMethodLabel(row.transportMethod) || '—' }}</span></td>
-                                        <td class="col-weight text-right"><span class="cell-clamp">{{ row.weight != null ? (row.weight | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-volume text-right"><span class="cell-clamp">{{ row.volume != null ? (row.volume | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-picker"><span class="cell-clamp">{{ employeeLabel(row.pickerId) || '—' }}</span></td>
-                                        <td class="col-startedAt"><span class="cell-clamp">{{ row.startedAt | date }}</span></td>
-                                        <td class="col-completedAt"><span class="cell-clamp">{{ row.completedAt | date }}</span></td>
-                                        <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                        <td class="col-deliveryNo"><span class="cell-clamp" [title]="row.deliveryNo || ''">{{ row.deliveryNo || '—' }}</span></td>
+                                        <td class="col-warehouse"><span class="cell-clamp" [title]="warehouseLabel(row.warehouseId) || ''">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
+                                        <td class="col-status"><span class="cell-clamp" [title]="statusLabel(row.status) || ''">{{ statusLabel(row.status) || '—' }}</span></td>
+                                        <td class="col-vehicleNo"><span class="cell-clamp" [title]="row.vehicleNo || ''">{{ row.vehicleNo || '—' }}</span></td>
+                                        <td class="col-driverName"><span class="cell-clamp" [title]="row.driverName || ''">{{ row.driverName || '—' }}</span></td>
+                                        <td class="col-driverPhone"><span class="cell-clamp" [title]="row.driverPhone || ''">{{ row.driverPhone || '—' }}</span></td>
+                                        <td class="col-vehicleType"><span class="cell-clamp" [title]="vehicleTypeLabel(row.vehicleType) || ''">{{ vehicleTypeLabel(row.vehicleType) || '—' }}</span></td>
+                                        <td class="col-transportMethod"><span class="cell-clamp" [title]="transportMethodLabel(row.transportMethod) || ''">{{ transportMethodLabel(row.transportMethod) || '—' }}</span></td>
+                                        <td class="col-weight text-right"><span class="cell-clamp" [title]="row.weight != null ? (row.weight | number:'1.0-2') : '0'">{{ row.weight != null ? (row.weight | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-volume text-right"><span class="cell-clamp" [title]="row.volume != null ? (row.volume | number:'1.0-2') : '0'">{{ row.volume != null ? (row.volume | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-picker"><span class="cell-clamp" [title]="employeeLabel(row.pickerId) || ''">{{ employeeLabel(row.pickerId) || '—' }}</span></td>
+                                        <td class="col-startedAt"><span class="cell-clamp" [title]="(row.startedAt | date) || ''">{{ row.startedAt | date }}</span></td>
+                                        <td class="col-completedAt"><span class="cell-clamp" [title]="(row.completedAt | date) || ''">{{ row.completedAt | date }}</span></td>
+                                        <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -151,7 +151,7 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedDeliverySource()?.id === row.id"
                                         (click)="selectDeliverySource(row)">
-                                        <td class="col-sourceId"><span class="cell-clamp">{{row.goodsIssueNo || '—'}}</span></td>
+                                        <td class="col-sourceId"><span class="cell-clamp" [title]="row.goodsIssueNo || ''">{{row.goodsIssueNo || '—'}}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -205,13 +205,13 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedDelivery()?.id === row.id"
                                 (click)="selectDeliveryItem(row)" (dblclick)="openEdit()">
-                                <td class="col-goodIssue"><span class="cell-clamp">{{ goodsIssueLabel(row.goodsIssueId) || '—' }}</span></td>
+                                <td class="col-goodIssue"><span class="cell-clamp" [title]="goodsIssueLabel(row.goodsIssueId) || ''">{{ goodsIssueLabel(row.goodsIssueId) || '—' }}</span></td>
                                 <!-- <td class="col-goodIssueDetail"><span class="cell-clamp">{{ goodIssueDetailLabel(row.goodIssueDetailId) || '—' }}</span></td> -->
-                                <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
-                                <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
-                                <td class="col-orderedQty text-right"><span class="cell-clamp">{{ row.orderedQty != null ? (row.orderedQty | number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-deliveredQty text-right"><span class="cell-clamp">{{ row.deliveredQty != null ? (row.deliveredQty | number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
+                                <td class="col-unit"><span class="cell-clamp" [title]="unitLabel(row.unitId) || ''">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                <td class="col-orderedQty text-right"><span class="cell-clamp" [title]="row.orderedQty != null ? (row.orderedQty | number:'1.0-2') : '0'">{{ row.orderedQty != null ? (row.orderedQty | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-deliveredQty text-right"><span class="cell-clamp" [title]="row.deliveredQty != null ? (row.deliveredQty | number:'1.0-2') : '0'">{{ row.deliveredQty != null ? (row.deliveredQty | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -245,16 +245,15 @@
             <p-tabpanels>
                 <p-tabpanel value="delivery">
                     <div class="form">
-                        <div class="field-row">
-                            <div class="field">
+                        <div class="field-row field-row--24">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="d-deliveryNo">
                                     {{ i18n.t('deliveryNote.deliveryNo') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="d-deliveryNo" name="deliveryNo" [(ngModel)]="form.deliveryNo" autocomplete="off" />
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="d-warehouseId">
                                     {{ i18n.t('deliveryNote.warehouse') }}
                                     <span class="req">*</span>
@@ -263,43 +262,34 @@
                                           [(ngModel)]="form.warehouseId" [filter]="true" filterBy="label" appendTo="body" class="w-full"
                                           [placeholder]="i18n.t('deliveryNote.warehouse.unset')" />
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="d-status">{{ i18n.t('deliveryNote.status') }} <span class="req">*</span></label>
                                 <p-select inputId="d-status" [options]="statusOptions()" optionLabel="label" optionValue="value"
                                           [(ngModel)]="form.status" [filter]="true" filterBy="label" appendTo="body" class="w-full"
                                           [placeholder]="i18n.t('deliveryNote.status.unset')" />
                             </div>
-
-                        </div>
-
-                        <div class="field-row">
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="d-vehicleNo">
                                     {{ i18n.t('deliveryNote.vehicleNo') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="d-vehicleNo" name="vehicleNo" [(ngModel)]="form.vehicleNo" autocomplete="off" />
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="d-driverName">
                                     {{ i18n.t('deliveryNote.driverName') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="d-driverName" name="driverName" [(ngModel)]="form.driverName" autocomplete="off" />
                             </div>
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="d-driverPhone">
                                     {{ i18n.t('deliveryNote.driverPhone') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="d-driverPhone" name="driverPhone" [(ngModel)]="form.driverPhone" autocomplete="off" />
                             </div>
-                        </div>
-
-                        <div class="field-row">
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="d-vehicleType">
                                     {{ i18n.t('deliveryNote.vehicleType') }}
                                     <span class="req">*</span>
@@ -308,7 +298,7 @@
                                           [(ngModel)]="form.vehicleType" [filter]="true" filterBy="label" appendTo="body" class="w-full"
                                           [placeholder]="i18n.t('deliveryNote.vehicleType.unset')" />
                             </div>
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="d-transportMethod">
                                     {{ i18n.t('deliveryNote.transportMethod') }}
                                     <span class="req">*</span>
@@ -317,8 +307,7 @@
                                           [(ngModel)]="form.transportMethod" [filter]="true" filterBy="label" appendTo="body" class="w-full"
                                           [placeholder]="i18n.t('deliveryNote.transportMethod.unset')" />
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="d-weight">
                                     {{ i18n.t('deliveryNote.weight') }}
                                     <span class="req">*</span>
@@ -332,7 +321,7 @@
                                                [maxFractionDigits]="2"
                                                locale="en-US" />
                             </div>
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="d-volume">
                                     {{ i18n.t('deliveryNote.volume') }}
                                     <span class="req">*</span>
@@ -346,10 +335,7 @@
                                                [maxFractionDigits]="2"
                                                locale="en-US" />
                             </div>
-                        </div>
-
-                        <div class="field-row">
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="d-picker">
                                     {{ i18n.t('deliveryNote.picker') }}
                                     <span class="req">*</span>
@@ -358,21 +344,20 @@
                                           [(ngModel)]="form.pickerId" [filter]="true" filterBy="label" appendTo="body" class="w-full"
                                           [placeholder]="i18n.t('deliveryNote.picker.unset')" />
                             </div>
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="d-startedAt">
                                     {{ i18n.t('deliveryNote.startedAt') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="d-startedAt" type="datetime-local" name="startedAt" [(ngModel)]="form.startedAt" autocomplete="off" />
                             </div>
-                            <div class="field">
+                            <div class="field col-24">
                                 <label for="d-completedAt">
                                     {{ i18n.t('deliveryNote.completedAt') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="d-completedAt" type="datetime-local" name="completedAt" [(ngModel)]="form.completedAt" autocomplete="off" />
                             </div>
-
                         </div>
 
 
@@ -385,59 +370,50 @@
 
                 <p-tabpanel value="sender">
                     <div class="form">
-                        <div class="field-row">
-                            <div class="field">
+                        <div class="field-row field-row--24">
+                            <div class="field col-24 col-md-12 col-lg-8">
                                 <label for="ds-senderName">
                                     {{ i18n.t('deliveryNoteSender.senderName') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="ds-senderName" name="senderName" [(ngModel)]="form.deliveryNoteSender.senderName" autocomplete="off" />
                             </div>
-                        </div>
-                        <div class="field-row">
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-8">
                                 <label for="ds-email1">
                                     {{ i18n.t('deliveryNoteSender.email1') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="ds-email1" name="email1" [(ngModel)]="form.deliveryNoteSender.email1" autocomplete="off" />
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-8">
                                 <label for="ds-email2">
                                     {{ i18n.t('deliveryNoteSender.email2') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="ds-email2" name="email2" [(ngModel)]="form.deliveryNoteSender.email2" autocomplete="off" />
                             </div>
-                        </div>
-                        <div class="field-row">
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-12">
                                 <label for="ds-phone1">
                                     {{ i18n.t('deliveryNoteSender.phone1') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="ds-phone1" name="phone1" [(ngModel)]="form.deliveryNoteSender.phone1" autocomplete="off" />
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24 col-lg-12">
                                 <label for="ds-phone2">
                                     {{ i18n.t('deliveryNoteSender.phone2') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="ds-phone2" name="phone2" [(ngModel)]="form.deliveryNoteSender.phone2" autocomplete="off" />
                             </div>
-                        </div>
-                        <div class="field-row">
-                            <div class="field">
+                            <div class="field col-24">
                                 <label for="ds-address1">
                                     {{ i18n.t('deliveryNoteSender.address1') }}
                                     <span class="req">*</span>
                                 </label>
                                 <textarea pInputTextarea id="ds-address1" name="address1" [(ngModel)]="form.deliveryNoteSender.address1" autocomplete="off" [rows]="2"></textarea>
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24">
                                 <label for="ds-address2">
                                     {{ i18n.t('deliveryNoteSender.address2') }}
                                     <span class="req">*</span>
@@ -451,66 +427,57 @@
 
                 <p-tabpanel value="receiver">
                     <div class="form">
-                        <div class="field-row">
-                            <div class="field">
+                        <div class="field-row field-row--24">
+                            <div class="field col-24 col-md-12 col-lg-8">
                                 <label for="dr-receiverName">
                                     {{ i18n.t('deliveryNoteReceiver.receiverName') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="dr-receiverName" name="receiverName" [(ngModel)]="form.deliveryNoteReceiver.receiverName" autocomplete="off" />
                             </div>
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-8">
                                 <label for="dr-contactName">
                                     {{ i18n.t('deliveryNoteReceiver.contactName') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="dr-contactName" name="contactName" [(ngModel)]="form.deliveryNoteReceiver.contactName" autocomplete="off" />
                             </div>
-                        </div>
-                        <div class="field-row">
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-8">
                                 <label for="dr-email1">
                                     {{ i18n.t('deliveryNoteReceiver.email1') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="dr-email1" name="email1" [(ngModel)]="form.deliveryNoteReceiver.email1" autocomplete="off" />
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-8">
                                 <label for="dr-email2">
                                     {{ i18n.t('deliveryNoteReceiver.email2') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="dr-email2" name="email2" [(ngModel)]="form.deliveryNoteReceiver.email2" autocomplete="off" />
                             </div>
-                        </div>
-                        <div class="field-row">
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-8">
                                 <label for="dr-phone1">
                                     {{ i18n.t('deliveryNoteReceiver.phone1') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="dr-phone1" name="phone1" [(ngModel)]="form.deliveryNoteReceiver.phone1" autocomplete="off" />
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-8">
                                 <label for="dr-phone2">
                                     {{ i18n.t('deliveryNoteReceiver.phone2') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="dr-phone2" name="phone2" [(ngModel)]="form.deliveryNoteReceiver.phone2" autocomplete="off" />
                             </div>
-                        </div>
-                        <div class="field-row">
-                            <div class="field">
+                            <div class="field col-24">
                                 <label for="dr-address1">
                                     {{ i18n.t('deliveryNoteReceiver.address1') }}
                                     <span class="req">*</span>
                                 </label>
                                 <textarea pInputTextarea id="dr-address1" name="address1" [(ngModel)]="form.deliveryNoteReceiver.address1" autocomplete="off" [rows]="2"></textarea>
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24">
                                 <label for="dr-address2">
                                     {{ i18n.t('deliveryNoteReceiver.address2') }}
                                     <span class="req">*</span>

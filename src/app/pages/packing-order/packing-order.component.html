@@ -84,10 +84,10 @@
 
       <ng-template pTemplate="body" let-ord>
         <tr [pSelectableRow]="ord">
-          <td>{{ ord.orderDate | date:'dd/MM/yyyy' }}</td>
+          <td><span class="cell-clamp" [title]="(ord.orderDate | date:'dd/MM/yyyy') || ''">{{ ord.orderDate | date:'dd/MM/yyyy' }}</span></td>
           <td><strong>{{ ord.orderNo }}</strong></td>
-          <td>{{ ord.factoryName || '-' }}</td>
-          <td>{{ ord.productionOrderNo || 'Thủ công' }}</td>
+          <td><span class="cell-clamp" [title]="ord.factoryName || '-'">{{ ord.factoryName || '-' }}</span></td>
+          <td><span class="cell-clamp" [title]="ord.productionOrderNo || 'Thủ công'">{{ ord.productionOrderNo || 'Thủ công' }}</span></td>
           <td>
             <p-tag [value]="statusMeta(ord.status).label" [severity]="statusMeta(ord.status).severity"></p-tag>
           </td>
@@ -97,7 +97,7 @@
               <span class="font-mono text-xs">{{ ord.overallProgressPercent }}%</span>
             </div>
           </td>
-          <td>{{ ord.dueDate ? (ord.dueDate | date:'dd/MM/yyyy') : '-' }}</td>
+          <td><span class="cell-clamp" [title]="ord.dueDate ? (ord.dueDate | date:'dd/MM/yyyy') : '-'">{{ ord.dueDate ? (ord.dueDate | date:'dd/MM/yyyy') : '-' }}</span></td>
           <td class="text-center">
             <div class="action-row">
               <button pButton icon="pi pi-chart-line" class="p-button-text p-button-sm p-button-success" (click)="openProgress(ord); $event.stopPropagation()" title="Xem tiến độ & Ghi nhận"></button>
@@ -137,9 +137,9 @@
           </ng-template>
           <ng-template pTemplate="body" let-i>
             <tr>
-              <td>{{ i.productCode }}</td><td>{{ i.productName }}</td><td>{{ i.lotNo || '-' }}</td><td>{{ i.prePackUnitName }}</td>
-              <td class="text-right font-mono">{{ i.prePackQty }}</td><td>{{ i.packingBomCode || '-' }}</td><td>{{ i.packUnitName || '-' }}</td>
-              <td class="text-right font-mono">{{ i.conversionRate }}</td><td class="text-right font-mono">{{ i.plannedPackQty }}</td>
+              <td><span class="cell-clamp" [title]="i.productCode">{{ i.productCode }}</span></td><td><span class="cell-clamp" [title]="i.productName">{{ i.productName }}</span></td><td><span class="cell-clamp" [title]="i.lotNo || '-'">{{ i.lotNo || '-' }}</span></td><td><span class="cell-clamp" [title]="i.prePackUnitName">{{ i.prePackUnitName }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="i.prePackQty">{{ i.prePackQty }}</span></td><td><span class="cell-clamp" [title]="i.packingBomCode || '-'">{{ i.packingBomCode || '-' }}</span></td><td><span class="cell-clamp" [title]="i.packUnitName || '-'">{{ i.packUnitName || '-' }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="i.conversionRate">{{ i.conversionRate }}</span></td><td class="text-right font-mono"><span class="cell-clamp" [title]="i.plannedPackQty">{{ i.plannedPackQty }}</span></td>
             </tr>
           </ng-template>
         </p-table>
@@ -156,8 +156,8 @@
           <ng-template pTemplate="body" let-p>
             <tr>
               <td><strong>{{ p.packageCode }}</strong></td>
-              <td>{{ p.productCode }} - {{ p.productName }}</td>
-              <td class="text-right font-mono">{{ p.actualPrePackQty }}</td>
+              <td><span class="cell-clamp" [title]="(p.productCode) + ' - ' + (p.productName)">{{ p.productCode }} - {{ p.productName }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="p.actualPrePackQty">{{ p.actualPrePackQty }}</span></td>
               <td><p-tag [value]="p.packingStatus === 1 ? 'Đã đóng gói' : 'Chưa đóng gói'" [severity]="p.packingStatus === 1 ? 'success' : 'secondary'"></p-tag></td>
               <td><p-tag [value]="p.qcStatus === 1 ? 'Đạt' : (p.qcStatus === 2 ? 'Lỗi' : 'Chưa ĐG')" [severity]="p.qcStatus === 1 ? 'success' : (p.qcStatus === 2 ? 'danger' : 'secondary')"></p-tag></td>
               <td><p-tag [value]="p.isPrinted ? 'Đã in' : 'Chưa in'" [severity]="p.isPrinted ? 'info' : 'secondary'"></p-tag></td>
@@ -176,11 +176,11 @@
           </ng-template>
           <ng-template pTemplate="body" let-m>
             <tr>
-              <td>{{ m.materialCode }}</td><td>{{ m.materialName }}</td><td>{{ m.unitName }}</td>
-              <td class="text-right font-mono">{{ m.standardQty }}</td>
-              <td class="text-right font-mono">{{ m.wastageQty }}</td>
+              <td><span class="cell-clamp" [title]="m.materialCode">{{ m.materialCode }}</span></td><td><span class="cell-clamp" [title]="m.materialName">{{ m.materialName }}</span></td><td><span class="cell-clamp" [title]="m.unitName">{{ m.unitName }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="m.standardQty">{{ m.standardQty }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="m.wastageQty">{{ m.wastageQty }}</span></td>
               <td class="text-right font-mono"><strong>{{ m.requiredQty }}</strong></td>
-              <td class="text-right font-mono">{{ m.issuedQty }}</td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="m.issuedQty">{{ m.issuedQty }}</span></td>
             </tr>
           </ng-template>
         </p-table>
@@ -332,12 +332,12 @@
           </ng-template>
           <ng-template pTemplate="body" let-m>
             <tr>
-              <td>{{ m.materialCode }}</td><td>{{ m.materialName }}</td><td>{{ m.unitName }}</td>
-              <td class="text-right font-mono">{{ m.bomRatePerPack }}</td>
-              <td class="text-right font-mono">{{ m.standardQty }}</td>
-              <td class="text-right font-mono">{{ m.wastageQty }}</td>
+              <td><span class="cell-clamp" [title]="m.materialCode">{{ m.materialCode }}</span></td><td><span class="cell-clamp" [title]="m.materialName">{{ m.materialName }}</span></td><td><span class="cell-clamp" [title]="m.unitName">{{ m.unitName }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="m.bomRatePerPack">{{ m.bomRatePerPack }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="m.standardQty">{{ m.standardQty }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="m.wastageQty">{{ m.wastageQty }}</span></td>
               <td class="text-right font-mono"><strong>{{ m.requiredQty }}</strong></td>
-              <td class="text-right font-mono">{{ m.issuedQty }}</td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="m.issuedQty">{{ m.issuedQty }}</span></td>
             </tr>
           </ng-template>
         </p-table>
@@ -379,8 +379,8 @@
             <tr>
               <td><p-tableCheckbox [value]="p"></p-tableCheckbox></td>
               <td><strong>{{ p.packageCode }}</strong></td>
-              <td>{{ p.productCode }} - {{ p.productName }}</td>
-              <td>{{ p.lotNo || '-' }}</td>
+              <td><span class="cell-clamp" [title]="(p.productCode) + ' - ' + (p.productName)">{{ p.productCode }} - {{ p.productName }}</span></td>
+              <td><span class="cell-clamp" [title]="p.lotNo || '-'">{{ p.lotNo || '-' }}</span></td>
               <td>
                 <input
                   type="number"
@@ -460,9 +460,9 @@
           </ng-template>
           <ng-template pTemplate="body" let-i>
             <tr>
-              <td>{{ i.productCode }} - {{ i.productName }}</td><td>{{ i.lotNo || '-' }}</td>
-              <td class="text-right font-mono">{{ i.prePackQty }} {{ i.prePackUnitName }}</td>
-              <td class="text-right font-mono">{{ i.plannedPackQty }} {{ i.packUnitName }}</td>
+              <td><span class="cell-clamp" [title]="(i.productCode) + ' - ' + (i.productName)">{{ i.productCode }} - {{ i.productName }}</span></td><td><span class="cell-clamp" [title]="i.lotNo || '-'">{{ i.lotNo || '-' }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="(i.prePackQty) + ' ' + (i.prePackUnitName)">{{ i.prePackQty }} {{ i.prePackUnitName }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="(i.plannedPackQty) + ' ' + (i.packUnitName)">{{ i.plannedPackQty }} {{ i.packUnitName }}</span></td>
               <td class="text-right font-mono"><strong>{{ i.packedCount }}</strong></td>
             </tr>
           </ng-template>
@@ -476,8 +476,8 @@
           </ng-template>
           <ng-template pTemplate="body" let-m>
             <tr>
-              <td>{{ m.materialCode }}</td><td>{{ m.materialName }}</td><td>{{ m.unitName }}</td>
-              <td class="text-right font-mono">{{ m.requiredQty }}</td><td class="text-right font-mono">{{ m.issuedQty }}</td>
+              <td><span class="cell-clamp" [title]="m.materialCode">{{ m.materialCode }}</span></td><td><span class="cell-clamp" [title]="m.materialName">{{ m.materialName }}</span></td><td><span class="cell-clamp" [title]="m.unitName">{{ m.unitName }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="m.requiredQty">{{ m.requiredQty }}</span></td><td class="text-right font-mono"><span class="cell-clamp" [title]="m.issuedQty">{{ m.issuedQty }}</span></td>
             </tr>
           </ng-template>
         </p-table>
@@ -491,11 +491,11 @@
           <ng-template pTemplate="body" let-p>
             <tr>
               <td><strong>{{ p.packageCode }}</strong></td>
-              <td>{{ p.productName }}</td>
-              <td class="text-right font-mono">{{ p.actualPrePackQty }}</td>
+              <td><span class="cell-clamp" [title]="p.productName">{{ p.productName }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="p.actualPrePackQty">{{ p.actualPrePackQty }}</span></td>
               <td><p-tag [value]="p.packingStatus === 1 ? 'Đã đóng gói' : 'Chưa đóng gói'" [severity]="p.packingStatus === 1 ? 'success' : 'secondary'"></p-tag></td>
               <td><p-tag [value]="p.qcStatus === 1 ? 'Đạt' : (p.qcStatus === 2 ? 'Lỗi' : '-')" [severity]="p.qcStatus === 1 ? 'success' : (p.qcStatus === 2 ? 'danger' : 'secondary')"></p-tag></td>
-              <td>{{ p.packedByEmployeeName || '-' }}</td>
+              <td><span class="cell-clamp" [title]="p.packedByEmployeeName || '-'">{{ p.packedByEmployeeName || '-' }}</span></td>
               <td><button pButton icon="pi pi-print" class="p-button-text p-button-sm" (click)="openLabelPrint(po, [p])"></button></td>
             </tr>
           </ng-template>
@@ -510,10 +510,10 @@
           <ng-template pTemplate="body" let-ep>
             <tr>
               <td><strong>{{ ep.employeeName }}</strong></td>
-              <td class="text-right font-mono">{{ ep.packedPackageCount }}</td>
-              <td class="text-right font-mono">{{ ep.passCount }}</td>
-              <td class="text-right font-mono">{{ ep.failCount }}</td>
-              <td class="text-right font-mono">{{ ep.actualPrePackTotal }}</td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="ep.packedPackageCount">{{ ep.packedPackageCount }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="ep.passCount">{{ ep.passCount }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="ep.failCount">{{ ep.failCount }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="ep.actualPrePackTotal">{{ ep.actualPrePackTotal }}</span></td>
             </tr>
           </ng-template>
         </p-table>

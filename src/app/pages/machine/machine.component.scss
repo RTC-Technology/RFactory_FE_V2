@@ -6,3 +6,12 @@
 
 /* Wide enough for "Area / Line", which is how a machine's location is shown. */
 .col-line { width: 200px; }
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
+}

@@ -44,3 +44,12 @@
   .no-print, .p-dialog, .p-dialog-mask { display: none !important; }
   .print-only { display: block !important; }
 }
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+:host ::ng-deep {
+	.p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
+}

@@ -87,19 +87,19 @@
       <ng-template pTemplate="body" let-bom>
         <tr [pSelectableRow]="bom">
           <td><strong>{{ bom.bomCode }}</strong></td>
-          <td>{{ bom.bomName }}</td>
-          <td>{{ bom.productCode }} - {{ bom.productName }}</td>
-          <td>{{ bom.prePackUnitName }}</td>
-          <td>{{ bom.packUnitName }}</td>
-          <td class="text-right font-mono">{{ bom.conversionRate | number:'1.0-4' }}</td>
+          <td><span class="cell-clamp" [title]="bom.bomName">{{ bom.bomName }}</span></td>
+          <td><span class="cell-clamp" [title]="(bom.productCode) + ' - ' + (bom.productName)">{{ bom.productCode }} - {{ bom.productName }}</span></td>
+          <td><span class="cell-clamp" [title]="bom.prePackUnitName">{{ bom.prePackUnitName }}</span></td>
+          <td><span class="cell-clamp" [title]="bom.packUnitName">{{ bom.packUnitName }}</span></td>
+          <td class="text-right font-mono"><span class="cell-clamp" [title]="(bom.conversionRate | number:'1.0-4') || ''">{{ bom.conversionRate | number:'1.0-4' }}</span></td>
           @if (packingSettings().enableMinMaxConversion) {
-            <td class="text-right font-mono">{{ bom.minConversionRate ?? '-' }}</td>
-            <td class="text-right font-mono">{{ bom.maxConversionRate ?? '-' }}</td>
+            <td class="text-right font-mono"><span class="cell-clamp" [title]="bom.minConversionRate ?? '-'">{{ bom.minConversionRate ?? '-' }}</span></td>
+            <td class="text-right font-mono"><span class="cell-clamp" [title]="bom.maxConversionRate ?? '-'">{{ bom.maxConversionRate ?? '-' }}</span></td>
           }
           @if (showExtraCols()) {
-            <td>{{ bom.version || '-' }}</td>
-            <td>{{ bom.lengthCm }}×{{ bom.widthCm }}×{{ bom.heightCm }}</td>
-            <td>{{ bom.weightKg }} kg</td>
+            <td><span class="cell-clamp" [title]="bom.version || '-'">{{ bom.version || '-' }}</span></td>
+            <td><span class="cell-clamp" [title]="(bom.lengthCm) + '×' + (bom.widthCm) + '×' + (bom.heightCm)">{{ bom.lengthCm }}×{{ bom.widthCm }}×{{ bom.heightCm }}</span></td>
+            <td><span class="cell-clamp" [title]="(bom.weightKg) + ' kg'">{{ bom.weightKg }} kg</span></td>
           }
           <td class="text-center">
             @if (bom.isDefault) {
@@ -146,14 +146,14 @@
         </ng-template>
         <ng-template pTemplate="body" let-m let-idx="rowIndex">
           <tr>
-            <td>{{ idx + 1 }}</td>
-            <td>{{ m.materialCode }}</td>
-            <td>{{ m.materialName }}</td>
-            <td>{{ m.unitName }}</td>
-            <td class="text-right font-mono">{{ m.quantityPerPack | number:'1.0-4' }}</td>
-            <td class="text-right font-mono">{{ m.fixedWastage | number:'1.0-4' }}</td>
-            <td class="text-right font-mono">{{ m.wastageRatePercent | number:'1.0-2' }}%</td>
-            <td>{{ m.remark }}</td>
+            <td><span class="cell-clamp" [title]="idx + 1">{{ idx + 1 }}</span></td>
+            <td><span class="cell-clamp" [title]="m.materialCode">{{ m.materialCode }}</span></td>
+            <td><span class="cell-clamp" [title]="m.materialName">{{ m.materialName }}</span></td>
+            <td><span class="cell-clamp" [title]="m.unitName">{{ m.unitName }}</span></td>
+            <td class="text-right font-mono"><span class="cell-clamp" [title]="(m.quantityPerPack | number:'1.0-4') || ''">{{ m.quantityPerPack | number:'1.0-4' }}</span></td>
+            <td class="text-right font-mono"><span class="cell-clamp" [title]="(m.fixedWastage | number:'1.0-4') || ''">{{ m.fixedWastage | number:'1.0-4' }}</span></td>
+            <td class="text-right font-mono"><span class="cell-clamp" [title]="((m.wastageRatePercent | number:'1.0-2') || '') + '%'">{{ m.wastageRatePercent | number:'1.0-2' }}%</span></td>
+            <td><span class="cell-clamp" [title]="m.remark">{{ m.remark }}</span></td>
           </tr>
         </ng-template>
         <ng-template pTemplate="emptymessage">

@@ -100,10 +100,10 @@
                         <ng-template #expandedrow let-row>
                             <tr class="row" [class.row--selected]="selectedType()?.id === row.id"
                                 (click)="selectType(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.sortOrder || '—' }}</td>
-                                <td class="col-code">{{ row.typeCode || '—' }}</td>
-                                <td class="col-typeName">{{ row.typeName || '—' }}</td>
-                                <td class="col-shortName">{{ row.shortName || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.sortOrder || ''">{{ row.sortOrder || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.typeCode || ''">{{ row.typeCode || '—' }}</span></td>
+                                <td class="col-typeName"><span class="cell-clamp" [title]="row.typeName || ''">{{ row.typeName || '—' }}</span></td>
+                                <td class="col-shortName"><span class="cell-clamp" [title]="row.shortName || ''">{{ row.shortName || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.priority) {
                                     <p-tag [severity]="prioritySeverity(row.priority)?.severity" [value]="priorityLabel(row.priority)" [rounded]="true" />
@@ -118,7 +118,7 @@
                                     <p-tag severity="secondary" [value]="i18n.t('maintenanceType.inactive')" [rounded]="true" />
                                     }
                                 </td>
-                                <td class="col-description">{{ row.description || '—' }}</td>
+                                <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -147,8 +147,8 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-12">
                 <label for="m-typeCategory">
                     {{ i18n.t('maintenanceType.typeCategory') }}
                     <span class="req">*</span>
@@ -159,7 +159,7 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('maintenanceType.typeCategory.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-12">
                 <label for="m-sortOrder">
                     {{ i18n.t('maintenanceType.sortOrder') }}
                     <span class="req">*</span>

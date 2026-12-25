@@ -83,14 +83,14 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedSpec()?.id === row.id"
                                         (click)="selectSpec(row)" (dblclick)="openEdit()">
-                                        <td class="col-code"><span class="cell-clamp">{{ row.specificationCode || '—' }}</span></td>
-                                        <td class="col-name"><span class="cell-clamp">{{ row.specificationName || '—' }}</span></td>
-                                        <td class="col-version"><span class="cell-clamp">{{ row.version || '—' }}</span></td>
-                                        <td class="col-inspectionType"><span class="cell-clamp">{{ typeLabel(row.inspectionType) || '—' }}</span></td>
-                                        <td class="col-status"><span class="cell-clamp">{{ statusLabel(row.status) || '—' }}</span></td>
-                                        <td class="col-effectiveFrom"><span class="cell-clamp">{{ (row.effectiveFrom|date) || '—' }}</span></td>
-                                        <td class="col-effectiveTo"><span class="cell-clamp">{{ (row.effectiveTo|date) || '—' }}</span></td>
-                                        <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                        <td class="col-code"><span class="cell-clamp" [title]="row.specificationCode || ''">{{ row.specificationCode || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp" [title]="row.specificationName || ''">{{ row.specificationName || '—' }}</span></td>
+                                        <td class="col-version"><span class="cell-clamp" [title]="row.version || ''">{{ row.version || '—' }}</span></td>
+                                        <td class="col-inspectionType"><span class="cell-clamp" [title]="typeLabel(row.inspectionType) || ''">{{ typeLabel(row.inspectionType) || '—' }}</span></td>
+                                        <td class="col-status"><span class="cell-clamp" [title]="statusLabel(row.status) || ''">{{ statusLabel(row.status) || '—' }}</span></td>
+                                        <td class="col-effectiveFrom"><span class="cell-clamp" [title]="(row.effectiveFrom|date) || ''">{{ (row.effectiveFrom|date) || '—' }}</span></td>
+                                        <td class="col-effectiveTo"><span class="cell-clamp" [title]="(row.effectiveTo|date) || ''">{{ (row.effectiveTo|date) || '—' }}</span></td>
+                                        <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -134,7 +134,7 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedSpecProduct()?.id === row.id"
                                         (click)="selectSpecProduct(row)" (dblclick)="openEdit()">
-                                        <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
+                                        <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -188,13 +188,13 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedSpecItem()?.id === row.id"
                                 (click)="selectSpecItem(row)" (dblclick)="openEdit()">
-                                <td class="col-code"><span class="cell-clamp">{{ row.sequenceNo || '—' }}</span></td>
-                                <td class="col-code"><span class="cell-clamp">{{ row.parameterCode || '—' }}</span></td>
-                                <td class="col-parameterName"><span class="cell-clamp">{{ row.parameterName || '—' }}</span></td>
-                                <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
-                                <td class="col-minValue text-right"><span class="cell-clamp">{{ row.minValue != null ? (row.minValue|number:'1.0-2') : '—' }}</span></td>
-                                <td class="col-targetValue text-right"><span class="cell-clamp">{{ row.targetValue || '—' }}</span></td>
-                                <td class="col-maxValue text-right"><span class="cell-clamp">{{ row.maxValue != null ? (row.maxValue|number:'1.0-2') : '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.sequenceNo || ''">{{ row.sequenceNo || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.parameterCode || ''">{{ row.parameterCode || '—' }}</span></td>
+                                <td class="col-parameterName"><span class="cell-clamp" [title]="row.parameterName || ''">{{ row.parameterName || '—' }}</span></td>
+                                <td class="col-unit"><span class="cell-clamp" [title]="unitLabel(row.unitId) || ''">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                <td class="col-minValue text-right"><span class="cell-clamp" [title]="row.minValue != null ? (row.minValue|number:'1.0-2') : ''">{{ row.minValue != null ? (row.minValue|number:'1.0-2') : '—' }}</span></td>
+                                <td class="col-targetValue text-right"><span class="cell-clamp" [title]="row.targetValue || ''">{{ row.targetValue || '—' }}</span></td>
+                                <td class="col-maxValue text-right"><span class="cell-clamp" [title]="row.maxValue != null ? (row.maxValue|number:'1.0-2') : ''">{{ row.maxValue != null ? (row.maxValue|number:'1.0-2') : '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.isRequired) {
                                     <p-tag severity="success" [value]="i18n.t('qualitySpecificationItem.required')" [rounded]="true" />
@@ -202,7 +202,7 @@
                                     <span class="muted">{{ i18n.t('qualitySpecificationItem.unRequired') }}</span>
                                     }
                                 </td>
-                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -230,32 +230,29 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="q-specificationCode">
                     {{ i18n.t('qualitySpecification.specificationCode') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="q-specificationCode" name="specificationCode" [(ngModel)]="form.specificationCode" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="q-specificationName">
                     {{ i18n.t('qualitySpecification.specificationName') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="q-specificationName" name="specificationName" [(ngModel)]="form.specificationName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-4">
                 <label for="q-version">
                     {{ i18n.t('qualitySpecification.version') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="q-version" name="version" [(ngModel)]="form.version" autocomplete="off" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="q-inspectionType">
                     {{ i18n.t('qualitySpecification.inspectionType') }}
                     <span class="req">*</span>
@@ -264,7 +261,7 @@
                           [(ngModel)]="form.inspectionType" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('qualitySpecification.inspectionType.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="q-status">
                     {{ i18n.t('qualitySpecification.status') }}
                     <span class="req">*</span>
@@ -274,15 +271,14 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('qualitySpecification.status.unset')" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="q-effectiveFrom">
                     {{ i18n.t('qualitySpecification.effectiveFrom') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="q-effectiveFrom" type="date" name="effectiveFrom" [(ngModel)]="form.effectiveFrom" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-lg-8">
                 <label for="q-effectiveTo">
                     {{ i18n.t('qualitySpecification.effectiveTo') }}
                     <!-- <span class="req">*</span> -->

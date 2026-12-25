@@ -83,18 +83,18 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedPlan()?.id === row.id"
                                 (click)="selectPlan(row)" (dblclick)="openEdit()">
-                                <td class="col-code"><span class="cell-clamp">{{ row.samplingPlanCode || '—' }}</span></td>
-                                <td class="col-planName"><span class="cell-clamp">{{ row.samplingPlanName || '—' }}</span></td>
-                                <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
-                                <td class="col-samplingMethod"><span class="cell-clamp">{{ methodLabel(row.samplingMethod) || '—' }}</span></td>
-                                <td class="col-inspectionLevel"><span class="cell-clamp">{{ levelLabel(row.inspectionLevel) || '—' }}</span></td>
-                                <td class="col-aqlValue text-right"><span class="cell-clamp">{{ row.aqlValue != null ? (row.aqlValue|number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-frequencyType"><span class="cell-clamp">{{ frequencyTypeLabel(row.frequencyType) || '—' }}</span></td>
-                                <td class="col-frequencyValue text-right"><span class="cell-clamp">{{ row.frequencyValue != null ? (row.frequencyValue|number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-status"><span class="cell-clamp">{{ statusLabel(row.status) || '—' }}</span></td>
-                                <td class="col-effectiveFrom"><span class="cell-clamp">{{ (row.effectiveFrom|date) || '—' }}</span></td>
-                                <td class="col-effectiveTo"><span class="cell-clamp">{{ (row.effectiveTo|date) || '—' }}</span></td>
-                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.samplingPlanCode || ''">{{ row.samplingPlanCode || '—' }}</span></td>
+                                <td class="col-planName"><span class="cell-clamp" [title]="row.samplingPlanName || ''">{{ row.samplingPlanName || '—' }}</span></td>
+                                <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
+                                <td class="col-samplingMethod"><span class="cell-clamp" [title]="methodLabel(row.samplingMethod) || ''">{{ methodLabel(row.samplingMethod) || '—' }}</span></td>
+                                <td class="col-inspectionLevel"><span class="cell-clamp" [title]="levelLabel(row.inspectionLevel) || ''">{{ levelLabel(row.inspectionLevel) || '—' }}</span></td>
+                                <td class="col-aqlValue text-right"><span class="cell-clamp" [title]="row.aqlValue != null ? (row.aqlValue|number:'1.0-2') : '0'">{{ row.aqlValue != null ? (row.aqlValue|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-frequencyType"><span class="cell-clamp" [title]="frequencyTypeLabel(row.frequencyType) || ''">{{ frequencyTypeLabel(row.frequencyType) || '—' }}</span></td>
+                                <td class="col-frequencyValue text-right"><span class="cell-clamp" [title]="row.frequencyValue != null ? (row.frequencyValue|number:'1.0-2') : '0'">{{ row.frequencyValue != null ? (row.frequencyValue|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-status"><span class="cell-clamp" [title]="statusLabel(row.status) || ''">{{ statusLabel(row.status) || '—' }}</span></td>
+                                <td class="col-effectiveFrom"><span class="cell-clamp" [title]="(row.effectiveFrom|date) || ''">{{ (row.effectiveFrom|date) || '—' }}</span></td>
+                                <td class="col-effectiveTo"><span class="cell-clamp" [title]="(row.effectiveTo|date) || ''">{{ (row.effectiveTo|date) || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -142,14 +142,14 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedRule()?.id === row.id"
                                 (click)="selectRule(row)" (dblclick)="openEdit()">
-                                <td class="col-code"><span class="cell-clamp">{{ row.sortOrder || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.sortOrder || ''">{{ row.sortOrder || '—' }}</span></td>
                                 <td class="col-lotSizeFrom text-right">
-                                    <span class="cell-clamp">{{ row.lotSizeFrom != null ? (row.lotSizeFrom | number:'1.0-2') :0}}</span>
+                                    <span class="cell-clamp" [title]="row.lotSizeFrom != null ? (row.lotSizeFrom | number:'1.0-2') : '0'">{{ row.lotSizeFrom != null ? (row.lotSizeFrom | number:'1.0-2') :0}}</span>
                                 </td>
-                                <td class="col-lotSizeTo text-right"><span class="cell-clamp">{{ row.lotSizeTo != null ? (row.lotSizeTo|number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-sampleSize text-right"><span class="cell-clamp">{{ row.sampleSize != null ? (row.sampleSize|number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-acceptanceNumber text-right"><span class="cell-clamp">{{ row.acceptanceNumber != null ? (row.acceptanceNumber|number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-rejectionNumber text-right"><span class="cell-clamp">{{ row.rejectionNumber != null ? (row.rejectionNumber|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-lotSizeTo text-right"><span class="cell-clamp" [title]="row.lotSizeTo != null ? (row.lotSizeTo|number:'1.0-2') : '0'">{{ row.lotSizeTo != null ? (row.lotSizeTo|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-sampleSize text-right"><span class="cell-clamp" [title]="row.sampleSize != null ? (row.sampleSize|number:'1.0-2') : '0'">{{ row.sampleSize != null ? (row.sampleSize|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-acceptanceNumber text-right"><span class="cell-clamp" [title]="row.acceptanceNumber != null ? (row.acceptanceNumber|number:'1.0-2') : '0'">{{ row.acceptanceNumber != null ? (row.acceptanceNumber|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-rejectionNumber text-right"><span class="cell-clamp" [title]="row.rejectionNumber != null ? (row.rejectionNumber|number:'1.0-2') : '0'">{{ row.rejectionNumber != null ? (row.rejectionNumber|number:'1.0-2') : 0 }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -177,22 +177,22 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="s-samplingPlanCode">
                     {{ i18n.t('samplingPlan.samplingPlanCode') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="s-samplingPlanCode" name="samplingPlanCode" [(ngModel)]="form.samplingPlanCode" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="s-samplingPlanName">
                     {{ i18n.t('samplingPlan.samplingPlanName') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="s-samplingPlanName" name="samplingPlanName" [(ngModel)]="form.samplingPlanName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="s-samplingMethod">
                     {{ i18n.t('samplingPlan.samplingMethod') }}
                     <span class="req">*</span>
@@ -201,10 +201,7 @@
                           [(ngModel)]="form.samplingMethod" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('samplingPlan.samplingMethod.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="s-inspectionLevel">
                     {{ i18n.t('samplingPlan.inspectionLevel') }}
                     <span class="req">*</span>
@@ -213,7 +210,7 @@
                           [(ngModel)]="form.inspectionLevel" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('samplingPlan.inspectionLevel.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="s-frequencyType">
                     {{ i18n.t('samplingPlan.frequencyType') }}
                     <span class="req">*</span>
@@ -222,7 +219,7 @@
                           [(ngModel)]="form.frequencyType" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('samplingPlan.frequencyType.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="s-frequencyValue">
                     {{ i18n.t('samplingPlan.frequencyValue') }}
                     <span class="req">*</span>
@@ -236,10 +233,7 @@
                                [maxFractionDigits]="2"
                                locale="en-US" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="s-aqlValue">
                     {{ i18n.t('samplingPlan.aqlValue') }}
                     <span class="req">*</span>
@@ -253,7 +247,7 @@
                                [maxFractionDigits]="2"
                                locale="en-US" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="s-status">
                     {{ i18n.t('samplingPlan.status') }}
                     <span class="req">*</span>
@@ -262,14 +256,14 @@
                           [(ngModel)]="form.status" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('samplingPlan.status.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="s-effectiveFrom">
                     {{ i18n.t('samplingPlan.effectiveFrom') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="s-effectiveFrom" type="date" name="effectiveFrom" [(ngModel)]="form.effectiveFrom" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="s-effectiveTo">
                     {{ i18n.t('samplingPlan.effectiveTo') }}
                     <span class="req">*</span>

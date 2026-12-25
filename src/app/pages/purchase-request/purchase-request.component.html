@@ -142,12 +142,12 @@
                             <tr class="row" [class.row--selected]="selectedRequest()?.id === row.id"
                                 (click)="selectRequest(row)" (dblclick)="openEdit()">
                                 <td class="col-check"><p-tableCheckbox [value]="row" /></td>
-                                <td class="col-code">{{ row.requestNo || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.requestNo || ''">{{ row.requestNo || '—' }}</span></td>
                                 <td class="col-code">
                                     <span class="cell-clamp" [title]="calculationLabel(row.calculationGroupId) || ''">{{ calculationLabel(row.calculationGroupId) || '—' }}</span>
                                 </td>
-                                <td class="col-planDate">{{ (row.requestDate | date) || '—' }}</td>
-                                <td class="col-startDate">{{ (row.requiredDate | date) || '—' }}</td>
+                                <td class="col-planDate"><span class="cell-clamp" [title]="(row.requestDate | date) || ''">{{ (row.requestDate | date) || '—' }}</span></td>
+                                <td class="col-startDate"><span class="cell-clamp" [title]="(row.requiredDate | date) || ''">{{ (row.requiredDate | date) || '—' }}</span></td>
                                 <td class="col-priority">
                                     @if (row.priority) {
                                     <p-tag [severity]="prioritySeverity(row.priority)?.severity" [value]="priorityLabel(row.priority)" [rounded]="true" />
@@ -224,15 +224,15 @@
                                 (click)="selectDetail(row)" (dblclick)="openEdit()">
                                 <td class="col-check"><p-tableCheckbox [value]="row" /></td>
                                 <!-- <td class="col-product"><span class="cell-clamp">{{ planMaterialLabel(row.productionPlanMaterialId) || '—' }}</span></td> -->
-                                <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
-                                <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
-                                <td class="col-num text-right"><span class="cell-clamp">{{ row.requiredQty != null ? (row.requiredQty | number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-num text-right"><span class="cell-clamp">{{ row.reservedQty != null ? (row.reservedQty | number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-num text-right"><span class="cell-clamp">{{ row.requestedQty != null ? (row.requestedQty | number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-num text-right"><span class="cell-clamp">{{ row.orderedQty != null ? (row.orderedQty | number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-num text-right"><span class="cell-clamp">{{ row.receivedQty != null ? (row.receivedQty | number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-num text-right"><span class="cell-clamp">{{ row.cancelledQty != null ? (row.cancelledQty | number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-startDate"><span class="cell-clamp">{{ (row.requiredDate | date) || '—' }}</span></td>
+                                <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
+                                <td class="col-unit"><span class="cell-clamp" [title]="unitLabel(row.unitId) || ''">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                <td class="col-num text-right"><span class="cell-clamp" [title]="row.requiredQty != null ? (row.requiredQty | number:'1.0-2') : '0'">{{ row.requiredQty != null ? (row.requiredQty | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num text-right"><span class="cell-clamp" [title]="row.reservedQty != null ? (row.reservedQty | number:'1.0-2') : '0'">{{ row.reservedQty != null ? (row.reservedQty | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num text-right"><span class="cell-clamp" [title]="row.requestedQty != null ? (row.requestedQty | number:'1.0-2') : '0'">{{ row.requestedQty != null ? (row.requestedQty | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num text-right"><span class="cell-clamp" [title]="row.orderedQty != null ? (row.orderedQty | number:'1.0-2') : '0'">{{ row.orderedQty != null ? (row.orderedQty | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num text-right"><span class="cell-clamp" [title]="row.receivedQty != null ? (row.receivedQty | number:'1.0-2') : '0'">{{ row.receivedQty != null ? (row.receivedQty | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num text-right"><span class="cell-clamp" [title]="row.cancelledQty != null ? (row.cancelledQty | number:'1.0-2') : '0'">{{ row.cancelledQty != null ? (row.cancelledQty | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-startDate"><span class="cell-clamp" [title]="(row.requiredDate | date) || ''">{{ (row.requiredDate | date) || '—' }}</span></td>
                                 <td class="col-remark">
                                     <span class="cell-clamp" [title]="row.note || ''">{{ row.note || '—' }}</span>
                                 </td>
@@ -276,15 +276,15 @@
                         @if (formError()) {
                         <div class="form__error">{{ formError() }}</div>
                         }
-                        <div class="field-row">
-                            <div class="field">
+                        <div class="field-row field-row--24">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="pr-requestNo">
                                     {{ i18n.t('purchaseRequest.requestNo') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="pr-requestNo" name="requestNo" [(ngModel)]="tab.content.requestNo" autocomplete="off" [disabled]="true" />
                             </div>
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="pr-calculationGroupId">{{ i18n.t('purchaseRequest.calculationGroup') }}</label>
                                 <p-select inputId="pr-calculationGroupId" [options]="calculationOptions()" optionLabel="label" optionValue="value"
                                           [(ngModel)]="tab.content.calculationGroupId" [filter]="true" filterBy="label" [showClear]="true"
@@ -294,46 +294,40 @@
                                     </ng-template>
                                 </p-select>
                             </div>
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="pr-factoryId">{{ i18n.t('purchaseRequest.factory') }}</label>
                                 <p-select inputId="pr-factoryId" [options]="factoryOptions()" optionLabel="label" optionValue="value"
                                           [(ngModel)]="tab.content.factoryId" [filter]="true" filterBy="label" [showClear]="true"
                                           appendTo="body" class="w-full" [placeholder]="i18n.t('purchaseRequest.factory.unset')" />
                             </div>
-                        </div>
-
-                        <div class="field-row">
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="pr-requestDate">
                                     {{ i18n.t('purchaseRequest.requestDate') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="pr-requestDate" type="date" name="requestDate" [(ngModel)]="tab.content.requestDate" autocomplete="off" />
                             </div>
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-8">
                                 <label for="pr-requiredDate">{{ i18n.t('purchaseRequest.requiredDate') }}</label>
                                 <input pInputText id="pr-requiredDate" type="date" name="requiredDate" [(ngModel)]="tab.content.requiredDate" autocomplete="off" />
                             </div>
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-8">
                                 <label for="pr-priority">{{ i18n.t('purchaseRequest.priority') }}</label>
                                 <p-select inputId="pr-priority" [options]="priorityOptions()" optionLabel="label" optionValue="value"
                                           [(ngModel)]="tab.content.priority" [filter]="true" filterBy="label" [showClear]="true"
                                           appendTo="body" class="w-full" [placeholder]="i18n.t('purchaseRequest.priority.unset')" />
                             </div>
-                            <div class="field">
+                            <div class="field col-24 col-lg-8">
                                 <label for="pr-status">{{ i18n.t('purchaseRequest.status') }}</label>
                                 <p-select inputId="pr-status" [options]="statusOptions()" optionLabel="label" optionValue="value"
                                           [(ngModel)]="tab.content.status" [filter]="true" filterBy="label" [showClear]="true"
                                           appendTo="body" class="w-full" [placeholder]="i18n.t('purchaseRequest.status.unset')" />
                             </div>
-                        </div>
-
-                        <div class="field-row">
-                            <div class="field">
+                            <div class="field col-24">
                                 <label for="pr-description">{{ i18n.t('purchaseRequest.description') }}</label>
                                 <textarea pInputTextarea id="pr-description" name="description" [(ngModel)]="tab.content.description" autocomplete="off" [rows]="2"></textarea>
                             </div>
-                            <div class="field">
+                            <div class="field col-24">
                                 <label for="pr-note">{{ i18n.t('purchaseRequest.note') }}</label>
                                 <textarea pInputTextarea id="pr-note" name="note" [(ngModel)]="tab.content.note" autocomplete="off" [rows]="2"></textarea>
                             </div>

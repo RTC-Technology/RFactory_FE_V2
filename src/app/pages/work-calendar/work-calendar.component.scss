@@ -169,3 +169,21 @@
         }
     }
 }
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+.grid {
+	.col-day {
+		width: 80px;
+		min-width: 80px;
+		max-width: 80px;
+		text-align: center;
+	}
+}
+
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
+}

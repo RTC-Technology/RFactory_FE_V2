@@ -60,11 +60,11 @@
       <ng-template pTemplate="body" let-bom>
         <tr [pSelectableRow]="bom">
           <td><strong>{{ bom.bomCode }}</strong></td>
-          <td>{{ bom.bomName }}</td>
-          <td>{{ bom.sourceProductCode }} - {{ bom.sourceProductName }}</td>
-          <td>{{ bom.sourceUnitName }}</td>
-          <td>{{ bom.bomType === 2 ? 'Số lượng cố định' : 'Tỷ lệ cố định (%)' }}</td>
-          <td class="text-right font-mono">{{ bom.lossRatePercent }}%</td>
+          <td><span class="cell-clamp" [title]="bom.bomName">{{ bom.bomName }}</span></td>
+          <td><span class="cell-clamp" [title]="(bom.sourceProductCode) + ' - ' + (bom.sourceProductName)">{{ bom.sourceProductCode }} - {{ bom.sourceProductName }}</span></td>
+          <td><span class="cell-clamp" [title]="bom.sourceUnitName">{{ bom.sourceUnitName }}</span></td>
+          <td><span class="cell-clamp" [title]="bom.bomType === 2 ? 'Số lượng cố định' : 'Tỷ lệ cố định (%)'">{{ bom.bomType === 2 ? 'Số lượng cố định' : 'Tỷ lệ cố định (%)' }}</span></td>
+          <td class="text-right font-mono"><span class="cell-clamp" [title]="(bom.lossRatePercent) + '%'">{{ bom.lossRatePercent }}%</span></td>
           <td class="text-center">@if (bom.isDefault) { <p-tag value="Mặc định" severity="warn"></p-tag> } @else { - }</td>
           <td class="text-center"><p-tag [value]="bom.isActive ? 'Đang sử dụng' : 'Ngừng sử dụng'" [severity]="bom.isActive ? 'success' : 'secondary'"></p-tag></td>
           <td class="text-center">
@@ -101,12 +101,12 @@
           </ng-template>
           <ng-template pTemplate="body" let-o let-idx="rowIndex">
             <tr>
-              <td>{{ idx + 1 }}</td>
-              <td>{{ o.recoveredProductCode }}</td>
-              <td>{{ o.recoveredProductName }}</td>
+              <td><span class="cell-clamp" [title]="idx + 1">{{ idx + 1 }}</span></td>
+              <td><span class="cell-clamp" [title]="o.recoveredProductCode">{{ o.recoveredProductCode }}</span></td>
+              <td><span class="cell-clamp" [title]="o.recoveredProductName">{{ o.recoveredProductName }}</span></td>
               <td><p-tag [value]="o.outputNature === 2 ? 'Phụ phẩm' : 'Thành phẩm chính'" [severity]="o.outputNature === 2 ? 'secondary' : 'info'"></p-tag></td>
-              <td>{{ o.unitName }}</td>
-              <td class="text-right font-mono">{{ cur.bomType === 2 ? o.fixedQuantity : (o.recoveryRatePercent + '%') }}</td>
+              <td><span class="cell-clamp" [title]="o.unitName">{{ o.unitName }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="cur.bomType === 2 ? o.fixedQuantity : (o.recoveryRatePercent + '%')">{{ cur.bomType === 2 ? o.fixedQuantity : (o.recoveryRatePercent + '%') }}</span></td>
             </tr>
           </ng-template>
         </p-table>
@@ -119,8 +119,8 @@
           </ng-template>
           <ng-template pTemplate="body" let-op>
             <tr>
-              <td>{{ op.sequenceNo }}</td><td>{{ op.operationCode }}</td><td>{{ op.operationName }}</td>
-              <td class="text-right font-mono">{{ op.estimatedMinutes }}</td><td>{{ op.description }}</td>
+              <td><span class="cell-clamp" [title]="op.sequenceNo">{{ op.sequenceNo }}</span></td><td><span class="cell-clamp" [title]="op.operationCode">{{ op.operationCode }}</span></td><td><span class="cell-clamp" [title]="op.operationName">{{ op.operationName }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="op.estimatedMinutes">{{ op.estimatedMinutes }}</span></td><td><span class="cell-clamp" [title]="op.description">{{ op.description }}</span></td>
             </tr>
           </ng-template>
         </p-table>

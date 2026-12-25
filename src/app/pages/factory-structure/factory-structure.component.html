@@ -67,7 +67,7 @@
       <div class="table-scroll">
         <p-table
           #factoryTable [value]="factories()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields.factory" (onFilter)="onFiltered('factory', $event.filteredValue)">
+          [globalFilterFields]="filterFields.factory" (onFilter)="onFiltered('factory', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-code">{{ i18n.t('plant.factoryCode') }}</th>
@@ -77,8 +77,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedFactory()?.id === row.id"
                 (click)="selectFactory(row)" (dblclick)="openEdit('factory')">
-              <td class="col-code"><span class="cell-clamp">{{ row.factoryCode }}</span></td>
-              <td><span class="cell-clamp">{{ row.factoryName }}</span></td>
+              <td class="col-code"><span class="cell-clamp" [title]="row.factoryCode">{{ row.factoryCode }}</span></td>
+              <td><span class="cell-clamp" [title]="row.factoryName">{{ row.factoryName }}</span></td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -111,7 +111,7 @@
       <div class="table-scroll">
         <p-table
           #areaTable [value]="areas()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields.area" (onFilter)="onFiltered('area', $event.filteredValue)">
+          [globalFilterFields]="filterFields.area" (onFilter)="onFiltered('area', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-code">{{ i18n.t('plant.areaCode') }}</th>
@@ -121,8 +121,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedArea()?.id === row.id"
                 (click)="selectArea(row)" (dblclick)="openEdit('area')">
-              <td class="col-code"><span class="cell-clamp">{{ row.areaCode }}</span></td>
-              <td><span class="cell-clamp">{{ row.areaName }}</span></td>
+              <td class="col-code"><span class="cell-clamp" [title]="row.areaCode">{{ row.areaCode }}</span></td>
+              <td><span class="cell-clamp" [title]="row.areaName">{{ row.areaName }}</span></td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -155,7 +155,7 @@
       <div class="table-scroll">
         <p-table
           #lineTable [value]="lines()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields.line" (onFilter)="onFiltered('line', $event.filteredValue)">
+          [globalFilterFields]="filterFields.line" (onFilter)="onFiltered('line', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-code">{{ i18n.t('plant.lineCode') }}</th>
@@ -166,8 +166,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedLine()?.id === row.id"
                 (click)="selectLine(row)" (dblclick)="openEdit('line')">
-              <td class="col-code"><span class="cell-clamp">{{ row.lineCode }}</span></td>
-              <td><span class="cell-clamp">{{ row.lineName }}</span></td>
+              <td class="col-code"><span class="cell-clamp" [title]="row.lineCode">{{ row.lineCode }}</span></td>
+              <td><span class="cell-clamp" [title]="row.lineName">{{ row.lineName }}</span></td>
               <td class="col-status">
                 @if (statusOf(row.status); as status) {
                   <p-tag [severity]="status.severity" [value]="i18n.t(status.labelKey)" [rounded]="true" />

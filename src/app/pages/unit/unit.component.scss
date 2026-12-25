@@ -72,3 +72,45 @@ textarea {
 	font: inherit;
 	font-size: 11px;
 }
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+.grid {
+	.col-factor {
+		width: 125px;
+		min-width: 110px;
+		max-width: 145px;
+	}
+}
+
+.grid--edit {
+	.col-unitto {
+		width: 130px;
+		min-width: 95px;
+		max-width: 150px;
+	}
+
+	.col-factor {
+		width: 130px;
+		min-width: 110px;
+		max-width: 150px;
+	}
+
+	.col-formula {
+		width: 220px;
+		min-width: 180px;
+	}
+}
+
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
+
+	.grid--edit .p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
+}

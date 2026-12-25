@@ -21,6 +21,11 @@
 	flex-direction: column;
 	flex: 1;
 	min-height: 0;
+
+	>.panel {
+		flex: 1;
+		min-height: 0;
+	}
 }
 
 /* ─── Layout ───────────────────────────────────────────────────────────── */
@@ -170,7 +175,10 @@
 .table-scroll {
 	flex: 1;
 	min-height: 0;
-	overflow: auto;
+	max-height: none;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
 }
 
 .col-code {
@@ -319,13 +327,37 @@
 		}
 	}
 
+	.table-scroll {
+		>.p-datatable,
+		>.p-treetable {
+			flex: 1;
+			min-height: 0;
+			height: 100%;
+			display: flex;
+			flex-direction: column;
+		}
+
+		>.p-datatable>.p-datatable-table-container,
+		>.p-treetable>.p-treetable-wrapper,
+		>.p-treetable>.p-treetable-scrollable-wrapper>.p-treetable-scrollable-view>.p-treetable-scrollable-body {
+			flex: 1;
+			min-height: 0;
+			overflow: auto;
+		}
+
+		>.p-treetable>.p-treetable-scrollable-wrapper,
+		>.p-treetable>.p-treetable-scrollable-wrapper>.p-treetable-scrollable-view {
+			flex: 1;
+			min-height: 0;
+			display: flex;
+			flex-direction: column;
+		}
+	}
+
 	.grid {
 
-		/* .table-scroll is the only scrollport, so the sticky header anchors to it. */
-		.p-datatable-table-container,
-		.p-datatable-wrapper,
-		.p-treetable-table-container,
-		.p-treetable-wrapper {
+		/* Nested tables (e.g. expanded rows) let their parent scrollport handle overflow. */
+		.p-datatable-wrapper {
 			overflow: visible;
 		}
 

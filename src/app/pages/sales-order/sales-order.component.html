@@ -119,23 +119,23 @@
                         <ng-template #expandedrow let-row>
                             <tr class="row" [class.row--selected]="selectedOrder()?.id === row.id"
                                 (click)="selectOrder(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.orderNo || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.orderNo || ''">{{ row.orderNo || '—' }}</span></td>
                                 <!-- <td class="col-customer">{{ customerLabel(row.customerId) || '—' }}</td> -->
-                                <td class="col-orderDate">{{ (row.orderDate|date) || '—' }}</td>
-                                <td class="col-expectedDeliveryDate">{{ (row.expectedDeliveryDate|date) || '—' }}</td>
-                                <td class="col-orderType">{{ typeLabel(row.orderType) || '—' }}</td>
-                                <td class="col-status">{{ statusLabel(row.status) || '—' }}</td>
-                                <td class="col-executionStatus">{{ executionStatusLabel(row.executionStatus) || '—' }}</td>
-                                <td class="col-revenueStatus">{{ revenueStatusLabel(row.revenueStatus) || '—' }}</td>
-                                <td class="col-currency">{{ currencyLabel(row.currencyId) || '—' }}</td>
-                                <td class="col-exchangeRate text-right">{{ row.exchangeRate != null ? (row.exchangeRate|number:'1.0-2') : 0 }}</td>
-                                <td class="col-totalAmount text-right">{{ row.totalAmount != null ? (row.totalAmount|number:'1.0-2') : 0 }}</td>
-                                <td class="col-discountAmount text-right">{{ row.discountAmount != null ? (row.discountAmount|number:'1.0-2') : 0 }}</td>
-                                <td class="col-paidAmount text-right">{{ row.paidAmount != null ? (row.paidAmount|number:'1.0-2') : 0 }}</td>
-                                <td class="col-outstandingAmount text-right">{{ row.outstandingAmount != null ? (row.outstandingAmount|number:'1.0-2') : 0 }}</td>
-                                <td class="col-paymentTermDays text-right">{{ row.paymentTermDays != null ? (row.paymentTermDays|number:'1.0-0') : 0 }}</td>
-                                <td class="col-paymentDueDate">{{ (row.paymentDueDate|date) || '—' }}</td>
-                                <td class="col-description">{{ row.description || '—' }}</td>
+                                <td class="col-orderDate"><span class="cell-clamp" [title]="(row.orderDate|date) || ''">{{ (row.orderDate|date) || '—' }}</span></td>
+                                <td class="col-expectedDeliveryDate"><span class="cell-clamp" [title]="(row.expectedDeliveryDate|date) || ''">{{ (row.expectedDeliveryDate|date) || '—' }}</span></td>
+                                <td class="col-orderType"><span class="cell-clamp" [title]="typeLabel(row.orderType) || ''">{{ typeLabel(row.orderType) || '—' }}</span></td>
+                                <td class="col-status"><span class="cell-clamp" [title]="statusLabel(row.status) || ''">{{ statusLabel(row.status) || '—' }}</span></td>
+                                <td class="col-executionStatus"><span class="cell-clamp" [title]="executionStatusLabel(row.executionStatus) || ''">{{ executionStatusLabel(row.executionStatus) || '—' }}</span></td>
+                                <td class="col-revenueStatus"><span class="cell-clamp" [title]="revenueStatusLabel(row.revenueStatus) || ''">{{ revenueStatusLabel(row.revenueStatus) || '—' }}</span></td>
+                                <td class="col-currency"><span class="cell-clamp" [title]="currencyLabel(row.currencyId) || ''">{{ currencyLabel(row.currencyId) || '—' }}</span></td>
+                                <td class="col-exchangeRate text-right"><span class="cell-clamp" [title]="row.exchangeRate != null ? (row.exchangeRate|number:'1.0-2') : '0'">{{ row.exchangeRate != null ? (row.exchangeRate|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-totalAmount text-right"><span class="cell-clamp" [title]="row.totalAmount != null ? (row.totalAmount|number:'1.0-2') : '0'">{{ row.totalAmount != null ? (row.totalAmount|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-discountAmount text-right"><span class="cell-clamp" [title]="row.discountAmount != null ? (row.discountAmount|number:'1.0-2') : '0'">{{ row.discountAmount != null ? (row.discountAmount|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-paidAmount text-right"><span class="cell-clamp" [title]="row.paidAmount != null ? (row.paidAmount|number:'1.0-2') : '0'">{{ row.paidAmount != null ? (row.paidAmount|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-outstandingAmount text-right"><span class="cell-clamp" [title]="row.outstandingAmount != null ? (row.outstandingAmount|number:'1.0-2') : '0'">{{ row.outstandingAmount != null ? (row.outstandingAmount|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-paymentTermDays text-right"><span class="cell-clamp" [title]="row.paymentTermDays != null ? (row.paymentTermDays|number:'1.0-0') : '0'">{{ row.paymentTermDays != null ? (row.paymentTermDays|number:'1.0-0') : 0 }}</span></td>
+                                <td class="col-paymentDueDate"><span class="cell-clamp" [title]="(row.paymentDueDate|date) || ''">{{ (row.paymentDueDate|date) || '—' }}</span></td>
+                                <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -198,22 +198,22 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedItem()?.id === row.id"
                                         (click)="selectItem(row)" (dblclick)="openEdit()">
-                                        <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
-                                        <td class="col-productName"><span class="cell-clamp">{{ row.productName || '—' }}</span></td>
-                                        <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
-                                        <td class="col-warehouse"><span class="cell-clamp">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
-                                        <td class="col-orderedQuantity text-right"><span class="cell-clamp">{{ row.orderedQuantity != null ? (row.orderedQuantity|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-deliveredQuantity text-right"><span class="cell-clamp">{{ row.deliveredQuantity != null ? (row.deliveredQuantity|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-cancelledQuantity text-right"><span class="cell-clamp">{{ row.cancelledQuantity != null ? (row.cancelledQuantity|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-unitPrice text-right"><span class="cell-clamp">{{ row.unitPrice != null ? (row.unitPrice|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-amount text-right"><span class="cell-clamp">{{ row.amount != null ? (row.amount|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-discountPercent text-right"><span class="cell-clamp">{{ row.discountPercent != null ? (row.discountPercent|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-discountAmount text-right"><span class="cell-clamp">{{ row.discountAmount != null ? (row.discountAmount|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-taxPercent text-right"><span class="cell-clamp">{{ row.taxPercent != null ? (row.taxPercent|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-taxAmount text-right"><span class="cell-clamp">{{ row.taxAmount != null ? (row.taxAmount|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-totalAmount text-right"><span class="cell-clamp">{{ row.totalAmount != null ? (row.totalAmount|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-expectedDeliveryDate"><span class="cell-clamp">{{ (row.expectedDeliveryDate|date) || '—' }}</span></td>
-                                        <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
+                                        <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
+                                        <td class="col-productName"><span class="cell-clamp" [title]="row.productName || ''">{{ row.productName || '—' }}</span></td>
+                                        <td class="col-unit"><span class="cell-clamp" [title]="unitLabel(row.unitId) || ''">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                        <td class="col-warehouse"><span class="cell-clamp" [title]="warehouseLabel(row.warehouseId) || ''">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
+                                        <td class="col-orderedQuantity text-right"><span class="cell-clamp" [title]="row.orderedQuantity != null ? (row.orderedQuantity|number:'1.0-2') : '0'">{{ row.orderedQuantity != null ? (row.orderedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-deliveredQuantity text-right"><span class="cell-clamp" [title]="row.deliveredQuantity != null ? (row.deliveredQuantity|number:'1.0-2') : '0'">{{ row.deliveredQuantity != null ? (row.deliveredQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-cancelledQuantity text-right"><span class="cell-clamp" [title]="row.cancelledQuantity != null ? (row.cancelledQuantity|number:'1.0-2') : '0'">{{ row.cancelledQuantity != null ? (row.cancelledQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-unitPrice text-right"><span class="cell-clamp" [title]="row.unitPrice != null ? (row.unitPrice|number:'1.0-2') : '0'">{{ row.unitPrice != null ? (row.unitPrice|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-amount text-right"><span class="cell-clamp" [title]="row.amount != null ? (row.amount|number:'1.0-2') : '0'">{{ row.amount != null ? (row.amount|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-discountPercent text-right"><span class="cell-clamp" [title]="row.discountPercent != null ? (row.discountPercent|number:'1.0-2') : '0'">{{ row.discountPercent != null ? (row.discountPercent|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-discountAmount text-right"><span class="cell-clamp" [title]="row.discountAmount != null ? (row.discountAmount|number:'1.0-2') : '0'">{{ row.discountAmount != null ? (row.discountAmount|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-taxPercent text-right"><span class="cell-clamp" [title]="row.taxPercent != null ? (row.taxPercent|number:'1.0-2') : '0'">{{ row.taxPercent != null ? (row.taxPercent|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-taxAmount text-right"><span class="cell-clamp" [title]="row.taxAmount != null ? (row.taxAmount|number:'1.0-2') : '0'">{{ row.taxAmount != null ? (row.taxAmount|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-totalAmount text-right"><span class="cell-clamp" [title]="row.totalAmount != null ? (row.totalAmount|number:'1.0-2') : '0'">{{ row.totalAmount != null ? (row.totalAmount|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-expectedDeliveryDate"><span class="cell-clamp" [title]="(row.expectedDeliveryDate|date) || ''">{{ (row.expectedDeliveryDate|date) || '—' }}</span></td>
+                                        <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -263,14 +263,14 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedSchedule()?.id === row.id"
                                         (click)="selectSchedule(row)" (dblclick)="openEdit()">
-                                        <td class="col-code"><span class="cell-clamp">{{ row.scheduleNo || '—' }}</span></td>
-                                        <td class="col-scheduleName"><span class="cell-clamp">{{ row.scheduleName || '—' }}</span></td>
-                                        <td class="col-paymentPercent text-right"><span class="cell-clamp">{{ row.paymentPercent != null ? (row.paymentPercent|number:'1.0-2') : '—' }}</span></td>
-                                        <td class="col-paymentAmount text-right"><span class="cell-clamp">{{ row.paymentAmount != null ? (row.paymentAmount|number:'1.0-2') : '—' }}</span></td>
-                                        <td class="col-dueDate text-right"><span class="cell-clamp">{{ row.dueDate != null ? (row.dueDate|date) : '—' }}</span></td>
-                                        <td class="col-paidAmount text-right"><span class="cell-clamp">{{ row.paidAmount != null ? (row.paidAmount|number:'1.0-2') : '—' }}</span></td>
-                                        <td class="col-status"><span class="cell-clamp">{{ scheduleStatusLabel(row.status) || '—' }}</span></td>
-                                        <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
+                                        <td class="col-code"><span class="cell-clamp" [title]="row.scheduleNo || ''">{{ row.scheduleNo || '—' }}</span></td>
+                                        <td class="col-scheduleName"><span class="cell-clamp" [title]="row.scheduleName || ''">{{ row.scheduleName || '—' }}</span></td>
+                                        <td class="col-paymentPercent text-right"><span class="cell-clamp" [title]="row.paymentPercent != null ? (row.paymentPercent|number:'1.0-2') : ''">{{ row.paymentPercent != null ? (row.paymentPercent|number:'1.0-2') : '—' }}</span></td>
+                                        <td class="col-paymentAmount text-right"><span class="cell-clamp" [title]="row.paymentAmount != null ? (row.paymentAmount|number:'1.0-2') : ''">{{ row.paymentAmount != null ? (row.paymentAmount|number:'1.0-2') : '—' }}</span></td>
+                                        <td class="col-dueDate text-right"><span class="cell-clamp" [title]="row.dueDate != null ? (row.dueDate|date) : ''">{{ row.dueDate != null ? (row.dueDate|date) : '—' }}</span></td>
+                                        <td class="col-paidAmount text-right"><span class="cell-clamp" [title]="row.paidAmount != null ? (row.paidAmount|number:'1.0-2') : ''">{{ row.paidAmount != null ? (row.paidAmount|number:'1.0-2') : '—' }}</span></td>
+                                        <td class="col-status"><span class="cell-clamp" [title]="scheduleStatusLabel(row.status) || ''">{{ scheduleStatusLabel(row.status) || '—' }}</span></td>
+                                        <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -301,8 +301,8 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-customerId">
                     {{ i18n.t('salesOrder.customer') }}
                     <span class="req">*</span>
@@ -313,15 +313,14 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('salesOrder.customer.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-orderNo">
                     {{ i18n.t('salesOrder.orderNo') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="so-orderNo" name="orderNo" [(ngModel)]="form.orderNo" autocomplete="off" disabled="true" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-parent">
                     {{ i18n.t('salesOrder.parent') }}
                     <!-- <span class="req">*</span> -->
@@ -330,7 +329,7 @@
                           [(ngModel)]="form.parentId" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('salesOrder.parent.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-orderType">
                     {{ i18n.t('salesOrder.orderType') }}
                     <span class="req">*</span>
@@ -339,10 +338,7 @@
                           [(ngModel)]="form.orderType" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('salesOrder.orderType.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-orderDate">
                     {{ i18n.t('salesOrder.orderDate') }}
                     <span class="req">*</span>
@@ -351,15 +347,14 @@
                        [(ngModel)]="form.orderDate"
                        (ngModelChange)="onCalculatePaymentDueDate()" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-expectedDeliveryDate">
                     {{ i18n.t('salesOrder.expectedDeliveryDate') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="so-expectedDeliveryDate" type="date" name="expectedDeliveryDate" [(ngModel)]="form.expectedDeliveryDate" autocomplete="off" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-status">
                     {{ i18n.t('salesOrder.status') }}
                     <span class="req">*</span>
@@ -369,7 +364,7 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('salesOrder.status.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-executionStatus">
                     {{ i18n.t('salesOrder.executionStatus') }}
                     <span class="req">*</span>
@@ -379,7 +374,7 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('salesOrder.executionStatus.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-revenueStatus">
                     {{ i18n.t('salesOrder.revenueStatus') }}
                     <span class="req">*</span>
@@ -389,11 +384,7 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('salesOrder.revenueStatus.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-currencyId">
                     {{ i18n.t('salesOrder.currency') }}
                     <span class="req">*</span>
@@ -403,7 +394,7 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('salesOrder.currency.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-exchangeRate">
                     {{ i18n.t('salesOrder.exchangeRate') }}
                     <span class="req">*</span>
@@ -411,8 +402,7 @@
                 <p-inputnumber class="w-full" [(ngModel)]="form.exchangeRate" mode="decimal" [showButtons]="true"
                                [min]="0" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-paymentTermDays">
                     {{ i18n.t('salesOrder.paymentTermDays') }}
                     <!-- <span class="req">*</span> -->
@@ -422,18 +412,14 @@
                        (ngModelChange)="onCalculatePaymentDueDate()"
                        autocomplete="off" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-paymentDueDate">
                     {{ i18n.t('salesOrder.paymentDueDate') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="so-paymentDueDate" type="date" name="paymentDueDate" [(ngModel)]="form.paymentDueDate" autocomplete="off" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-totalAmount">
                     {{ i18n.t('salesOrder.totalAmount') }}
                     <span class="req">*</span>
@@ -443,7 +429,7 @@
                                [min]="0" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US"
                                [disabled]="itemRows().length > 0" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-discountAmount">
                     {{ i18n.t('salesOrder.discountAmount') }}
                     <span class="req">*</span>
@@ -452,8 +438,7 @@
                                [min]="0" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US"
                                [disabled]="itemRows().length > 0" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="so-paidAmount">
                     {{ i18n.t('salesOrder.paidAmount') }}
                     <span class="req">*</span>
@@ -461,7 +446,7 @@
                 <p-inputnumber class="w-full" [(ngModel)]="form.paidAmount" mode="decimal" [showButtons]="true"
                                [min]="0" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" disabled="" />
             </div>
-            <div class="field">
+            <div class="field col-24">
                 <label for="so-outstandingAmount">
                     {{ i18n.t('salesOrder.outstandingAmount') }}
                     <span class="req">*</span>
@@ -469,7 +454,6 @@
                 <p-inputnumber class="w-full" [(ngModel)]="form.outstandingAmount" mode="decimal" [showButtons]="true"
                                [min]="0" [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" disabled="" />
             </div>
-
         </div>
 
         <div class="field">

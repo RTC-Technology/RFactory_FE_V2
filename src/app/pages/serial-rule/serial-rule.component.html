@@ -112,14 +112,14 @@
                                     <p-tag severity="success" [value]="i18n.t('serialRule.default')" [rounded]="true" />
                                     }
                                 </td>
-                                <td class="col-ruleName">{{ row.ruleName || '—' }}</td>
-                                <td class="col-prefix">{{ row.prefix || '—' }}</td>
-                                <td class="col-suffix">{{ row.suffix || '—' }}</td>
-                                <td class="col-dateFormat">{{ row.dateFormat || '—' }}</td>
-                                <td class="col-separator">{{ row.separator || '—' }}</td>
-                                <td class="col-sequenceLength text-right">{{ row.sequenceLength || '—' }}</td>
-                                <td class="col-sequenceResetType">{{ resetTypeLabel(row.sequenceResetType) || '—' }}</td>
-                                <td class="col-pattern">{{ row.pattern || '—' }}</td>
+                                <td class="col-ruleName"><span class="cell-clamp" [title]="row.ruleName || ''">{{ row.ruleName || '—' }}</span></td>
+                                <td class="col-prefix"><span class="cell-clamp" [title]="row.prefix || ''">{{ row.prefix || '—' }}</span></td>
+                                <td class="col-suffix"><span class="cell-clamp" [title]="row.suffix || ''">{{ row.suffix || '—' }}</span></td>
+                                <td class="col-dateFormat"><span class="cell-clamp" [title]="row.dateFormat || ''">{{ row.dateFormat || '—' }}</span></td>
+                                <td class="col-separator"><span class="cell-clamp" [title]="row.separator || ''">{{ row.separator || '—' }}</span></td>
+                                <td class="col-sequenceLength text-right"><span class="cell-clamp" [title]="row.sequenceLength || ''">{{ row.sequenceLength || '—' }}</span></td>
+                                <td class="col-sequenceResetType"><span class="cell-clamp" [title]="resetTypeLabel(row.sequenceResetType) || ''">{{ resetTypeLabel(row.sequenceResetType) || '—' }}</span></td>
+                                <td class="col-pattern"><span class="cell-clamp" [title]="row.pattern || ''">{{ row.pattern || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.isActive) {
                                     <p-tag severity="success" [value]="i18n.t('serialRule.active')" [rounded]="true" />
@@ -127,7 +127,7 @@
                                     <p-tag severity="secondary" [value]="i18n.t('serialRule.inactive')" [rounded]="true" />
                                     }
                                 </td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -156,22 +156,22 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-8 col-lg-8">
                 <label for="s-ruleCode">
                     {{ i18n.t('serialRule.ruleCode') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="s-ruleCode" name="ruleCode" [(ngModel)]="form.ruleCode" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-8 col-lg-8">
                 <label for="s-ruleName">
                     {{ i18n.t('serialRule.ruleName') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="s-ruleName" name="ruleName" [(ngModel)]="form.ruleName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-8 col-lg-8">
                 <label for="s-productId">
                     {{ i18n.t('serialRule.product') }}
                     <span class="req">*</span>
@@ -219,47 +219,43 @@
             </div>
         </div>
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-4">
                 <label for="s-prefix">
                     {{ i18n.t('serialRule.prefix') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="s-prefix" name="prefix" [(ngModel)]="form.prefix" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-4">
                 <label for="s-suffix">
                     {{ i18n.t('serialRule.suffix') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="s-suffix" name="suffix" [(ngModel)]="form.suffix" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="s-dateFormat">
                     {{ i18n.t('serialRule.dateFormat') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="s-dateFormat" name="dateFormat" [(ngModel)]="form.dateFormat" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-4">
                 <label for="s-separator">
                     {{ i18n.t('serialRule.separator') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="s-separator" name="separator" [(ngModel)]="form.separator" autocomplete="off" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="s-sequenceLength">
                     {{ i18n.t('serialRule.sequenceLength') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText type="number" min="2" max="10" id="s-sequenceLength" name="sequenceLength" [(ngModel)]="form.sequenceLength" autocomplete="off" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-12">
                 <label for="s-sequenceResetType">
                     {{ i18n.t('serialRule.sequenceResetType') }}
                     <span class="req">*</span>
@@ -269,8 +265,7 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('serialRule.sequenceResetType.unset')" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-lg-12">
                 <label for="s-pattern">
                     {{ i18n.t('serialRule.pattern') }}
                     <span class="req">*</span>
@@ -279,13 +274,13 @@
             </div>
         </div>
 
-        <div class="field-row">
-            <div class="field field--inline">
+        <div class="field-row field-row--24">
+            <div class="field field--inline col-24 col-md-12 col-lg-12">
                 <p-toggleswitch inputId="s-isDefault" [(ngModel)]="form.isDefault" />
                 <label for="s-isDefault">{{ i18n.t('serialRule.isDefault') }}</label>
             </div>
 
-            <div class="field field--inline">
+            <div class="field field--inline col-24 col-md-12 col-lg-12">
                 <p-toggleswitch inputId="s-isActive" [(ngModel)]="form.isActive" />
                 <label for="s-isActive">{{ i18n.t('serialRule.isActive') }}</label>
             </div>
