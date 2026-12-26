@@ -35,6 +35,7 @@ import { HasPermissionDirective } from '../../shared/directives/has-permission.d
 import { Textarea } from "primeng/textarea";
 import { WarehouseApiService } from '../../core/services/warehouse-api.service';
 import { WarehouseDto } from '../../domain/models/warehouse.model';
+import { MachineApiService } from '../../core/services/equipment-api.service';
 import { InputGroupModule } from 'primeng/inputgroup';
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 import { ColorPickerModule } from 'primeng/colorpicker';
@@ -90,6 +91,7 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 	private readonly bomDetailApi = inject(BomDetailApiService);
 	private readonly routingApi = inject(RoutingApiService);
 	private readonly routingOpApi = inject(RoutingOperationApiService);
+	private readonly machineApi = inject(MachineApiService);
 	private readonly messages = inject(MessageService);
 	private readonly confirm = inject(ConfirmationService);
 	readonly i18n = inject(I18nService);
@@ -176,6 +178,17 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 
 	readonly warrantyPeriodUnitOptions = computed(() =>
 		PRODUCT_WARRANTY_PERIOD_UNITS.map(s => ({ label: this.i18n.t(s.labelKey), value: s.value })));
+
+	readonly machineOptions = computed(() =>
+		[...this.machineApi.items()]
+			.sort((a, b) => (a.status === 0 ? 1 : 0) - (b.status === 0 ? 1 : 0) || a.machineCode.localeCompare(b.machineCode))
+			.map(m => ({ label: `${m.machineCode} · ${m.machineName}`, value: m.id })));
+
+	machineLabel(id?: number | null, fallbackName?: string | null): string {
+		if (!id) return fallbackName ?? '';
+		const m = this.machineApi.items().find(x => x.id === id);
+		return m ? `${m.machineCode} · ${m.machineName}` : (fallbackName ?? `#${id}`);
+	}
 
 	// ─── Selection ──────────────────────────────────────────────────────────────
 
@@ -327,6 +340,7 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 			bomDetails: this.bomDetailApi.load(),
 			routings: this.routingApi.load(),
 			routingOps: this.routingOpApi.load(),
+			machines: this.machineApi.load(),
 			conversions: this.conversionApi.load(),
 		}).subscribe({
 			error: (err: HttpErrorResponse) => this._fail(this.i18n.t('product.err.load'), err),
@@ -361,7 +375,7 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 		bom: ['bomCode', 'bomName', 'version'],
 		bomDetail: [],
 		routing: ['version'],
-		routingOp: ['routingOperationCode', 'routingOperationName', 'description'],
+		routingOp: ['routingOperationCode', 'routingOperationName', 'machineCode', 'machineName', 'description'],
 		conversion: [],
 	};
 
@@ -776,6 +790,7 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 			description: '',
 			isFinishOperation: false,
 			isOutputOperation: false,
+			machineId: null,
 		};
 	}
 
@@ -859,8 +874,8 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 					const line = j + 1;
 
 					// if (!detail.sequence) return this.i18n.t('routingOperation.err.sequenceRequired', { line });
-					if (!detail.routingOperationCode) return this.i18n.t('routingOperation.err.codeRequired', { line });
-					if (!detail.routingOperationName) return this.i18n.t('routingOperation.err.nameRequired', { line });
+					if (!detail.routingOperationCode?.trim()) return this.i18n.t('routingOperation.err.codeRequired', { line });
+					if (!detail.routingOperationName?.trim()) return this.i18n.t('routingOperation.err.nameRequired', { line });
 
 				}
 			}
@@ -926,6 +941,7 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 					description: op.description?.trim() || null,
 					isFinishOperation: op.isFinishOperation,
 					isOutputOperation: op.isOutputOperation,
+					machineId: op.machineId || null,
 				})),
 			})),
 		};

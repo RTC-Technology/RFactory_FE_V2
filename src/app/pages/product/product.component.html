@@ -987,6 +987,7 @@
 														{{ i18n.t('routingOperation.operationName') }}
 														<span class="req">*</span>
 													</th>
+													<th class="col-machine">{{ i18n.t('routingOperation.machine') }}</th>
 													<th class="col-description">{{ i18n.t('routingOperation.description') }}</th>
 													<th class="col-isFinishOperation"></th>
 													<!-- <th class="col-isOutputOperation">{{ i18n.t('routingOperation.isOutputOperation') }}</th> -->
@@ -1014,6 +1015,13 @@
 													<td class="col-routingOperationName">
 														<input pInputText id="r-routingOperationName" name="routingOperationName"
 															   [(ngModel)]="row.routingOperationName" autocomplete="off" />
+													</td>
+
+													<td class="col-machine">
+														<p-select [options]="machineOptions()" optionLabel="label" optionValue="value"
+																  [(ngModel)]="row.machineId" [filter]="true" filterBy="label"
+																  [showClear]="true" appendTo="body" class="w-full"
+																  [placeholder]="i18n.t('routingOperation.machineUnset')" />
 													</td>
 
 													<td class="col-description">
@@ -1180,6 +1188,7 @@
 					<th class="col-sequence">{{ i18n.t('routingOperation.sequence') }}</th>
 					<th class="col-routingOperationCode">{{ i18n.t('routingOperation.operationCode') }}</th>
 					<th class="col-routingOperationName">{{ i18n.t('routingOperation.operationName') }}</th>
+					<th class="col-machine">{{ i18n.t('routingOperation.machine') }}</th>
 					<th class="col-description">{{ i18n.t('routingOperation.description') }}</th>
 					<th class="col-isFinishOperation">{{ i18n.t('routingOperation.isFinishOperation') }}</th>
 					<th class="col-isOutputOperation">{{ i18n.t('routingOperation.isOutputOperation') }}</th>
@@ -1191,6 +1200,7 @@
 					<td class="col-sequence"><span class="cell-clamp" [title]="row.sequence || ''">{{ row.sequence || '—' }}</span></td>
 					<td class="col-routingOperationCode"><span class="cell-clamp" [title]="row.routingOperationCode || ''">{{ row.routingOperationCode || '—' }}</span></td>
 					<td class="col-routingOperationName"><span class="cell-clamp" [title]="row.routingOperationName || ''">{{ row.routingOperationName || '—' }}</span></td>
+					<td class="col-machine"><span class="cell-clamp" [title]="machineLabel(row.machineId, row.machineName) || ''">{{ machineLabel(row.machineId, row.machineName) || '—' }}</span></td>
 					<td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
 					<td class="col-isFinishOperation">
 						@if (row.isFinishOperation) {
@@ -1222,7 +1232,7 @@
 			</ng-template>
 			<ng-template #emptymessage>
 				<tr>
-					<td colspan="6">
+					<td colspan="7">
 						<p class="empty">
 							{{ selectedRouting() ? i18n.t('routingOperation.emptyLine') :
 							i18n.t('routingOperation.emptyHint') }}
