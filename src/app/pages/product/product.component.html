@@ -118,6 +118,7 @@
 							<p-table #productTable [value]="products()" [showGridlines]="true" class="grid"
 									 [globalFilterFields]="filterFields.product"
 									 (onFilter)="onFiltered('product', $event.filteredValue)"
+									 [appTableContextMenu]="buildProductMenu"
 									 [scrollable]="true" scrollHeight="flex"
 									 rowGroupMode="subheader" groupRowsBy="productGroupId">
 								<ng-template #header>
@@ -186,6 +187,7 @@
 								<!-- <ng-template #body let-row> -->
 								<ng-template #expandedrow let-row>
 									<tr class="row" [class.row--selected]="selectedProduct()?.id === row.id"
+										[attr.data-product-id]="row.id"
 										(click)="selectProduct(row)" (dblclick)="openEdit('product')">
 										<td class="col-productCode">
 											<div class="cell-code">
@@ -271,12 +273,12 @@
 				<ng-template #panel>
 					<section class="panel">
 						<div class="panel__head">
-							<h2 class="panel__title">{{ i18n.t('bom.title') }}</h2>
+							<h2 class="panel__title">{{ i18n.t('bomDetail.title') }}</h2>
 							@if (selectedProduct(); as p) {
 							<span class="panel__scope">
-								{{ i18n.t('bom.scopeOf', { name: productLabel(p.id) || '—' })}}
+								{{ i18n.t('bomDetail.scopeOf', { name: productLabel(p.id) || '—' })}}
 							</span>
-							<span class="panel__count">{{ boms().length }}</span>
+							<span class="panel__count">{{ bomDetails().length }}</span>
 							}
 						</div>
 
@@ -290,6 +292,7 @@
 									<tr>
 										<th class="col-status">{{ i18n.t('bom.version') }}</th>
 										<th class="col-bomCode">{{ i18n.t('bom.code') }}</th>
+										<th class="col-product">{{ i18n.t('bom.product') }}</th>
 										<th class="col-status">{{ i18n.t('bom.isActive') }}</th>
 										<th class="col-quantity">{{ i18n.t('bomDetail.quantity') }}</th>
 										<th class="col-unit">{{ i18n.t('bomDetail.unit') }}</th>
@@ -302,6 +305,7 @@
 										(click)="selectBomDetail(row)" (dblclick)="openEdit('bom')">
 										<td class="col-status"><span class="cell-clamp" [title]="row.version || '—'">{{ row.version || '—'}}</span></td>
 										<td class="col-bomCode"><span class="cell-clamp" [title]="row.bomCode || '—' ">{{ row.bomCode|| '—' }}</span></td>
+										<td class="col-product"><span class="cell-clamp" [title]="row.products  || '—' ">{{ row.products|| '—' }}</span></td>
 										<td class="col-status">
 											@if (row.isActive) {
 											<p-tag severity="success" [value]="i18n.t('bom.active')" [rounded]="true" />
@@ -317,7 +321,7 @@
 								</ng-template>
 								<ng-template #emptymessage>
 									<tr>
-										<td colspan="7">
+										<td colspan="8">
 											<p class="empty">
 												{{ selectedBom() ? i18n.t('bomDetail.emptyLine') :
 												i18n.t('bomDetail.emptyHint') }}
@@ -331,8 +335,6 @@
 				</ng-template>
 
 			</p-splitter>
-
-
 		</ng-template>
 
 		<!-- <ng-template #panel>

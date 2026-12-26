@@ -283,3 +283,10 @@ body .p-inputnumber-stacked .p-inputnumber-input {
   white-space: pre-line;
   word-break: break-word;
 }
+
+/* ─── Active read-only table cell (click + Ctrl+C) ───────────── */
+.p-datatable:not(.grid--edit) .p-datatable-tbody > tr > td.cell--active,
+.p-treetable:not(.grid--edit) .p-treetable-tbody > tr > td.cell--active {
+  outline: 1.5px solid var(--accent);
+  outline-offset: -1.5px;
+}

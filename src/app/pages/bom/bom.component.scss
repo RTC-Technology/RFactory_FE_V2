@@ -56,9 +56,10 @@
 		text-align: center;
 	}
 
-	// .col-product {
-	// 	min-width: 260px;
-	// }
+	.col-product {
+		min-width: 240px;
+		@include col-width(240px);
+	}
 
 	.col-unit {
 		@include col-width(110px);
@@ -80,8 +81,20 @@
 :host ::ng-deep {
 	.page .grid .p-datatable-table {
 		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
+
+	/* Single-column read-only tables fit their panel directly (no horizontal scroll forced). */
+	.page .grid .p-datatable-table:has(> .p-datatable-thead > tr > th:only-child) {
 		width: 100%;
-		min-width: 920px;
+		min-width: 0;
+
+		th:only-child,
+		td:only-child {
+			width: 100%;
+			min-width: 20px;
+		}
 	}
 
 	.grid--edit .p-datatable-table {
@@ -93,6 +106,77 @@
 	.grid--edit .p-inputnumber {
 		width: 100%;
 		min-width: 0;
+	}
+
+	/* Keep tabbed .grid--edit tables filling the dialog height with internal scrolling. */
+	.panel,
+	.lines {
+
+		p-tabs,
+		.p-tabs {
+			flex: 1;
+			min-height: 0;
+			display: flex;
+			flex-direction: column;
+		}
+
+		p-tablist,
+		.p-tablist {
+			flex: 0 0 auto;
+		}
+
+		p-tabpanels,
+		.p-tabpanels {
+			flex: 1;
+			min-height: 0;
+			display: flex;
+			flex-direction: column;
+			padding: 0;
+			overflow: hidden;
+		}
+
+		p-tabpanel,
+		.p-tabpanel {
+			flex: 1;
+			min-height: 0;
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+
+			&[hidden] {
+				display: none !important;
+			}
+		}
+	}
+
+	p-tabpanel>.panel.lines {
+		flex: 1;
+		min-height: 0;
+		border: 0;
+		border-radius: 0;
+	}
+
+	.lines__scroll {
+		flex: 1;
+		min-height: 0;
+		max-height: none;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+
+		>.p-datatable {
+			flex: 1;
+			min-height: 0;
+			height: 100%;
+			display: flex;
+			flex-direction: column;
+		}
+
+		>.p-datatable>.p-datatable-table-container {
+			flex: 1;
+			min-height: 0;
+			overflow: auto;
+		}
 	}
 }
 

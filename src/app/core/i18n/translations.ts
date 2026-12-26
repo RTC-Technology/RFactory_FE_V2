@@ -20,6 +20,9 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'common.cancel': { vi: 'Huỷ', en: 'Cancel' },
 	'common.close': { vi: 'Đóng', en: 'Close' },
 	'common.search': { vi: 'Tìm…', en: 'Search…' },
+	'common.copyCell': { vi: 'Sao chép giá trị ô', en: 'Copy cell value' },
+	'common.copyRow': { vi: 'Sao chép cả dòng', en: 'Copy row' },
+	'common.copied': { vi: 'Đã sao chép', en: 'Copied' },
 	'common.code': { vi: 'Mã', en: 'Code' },
 	'common.name': { vi: 'Tên', en: 'Name' },
 	'common.status': { vi: 'Trạng thái', en: 'Status' },
@@ -755,6 +758,12 @@ export const TRANSLATIONS: Record<string, Record<Lang, string>> = {
 	'bomDetail.noProduct': { vi: 'Không tìm thấy sản phẩm phù hợp.', en: 'No matching products found.' },
 	'bomDetail.emptyLine': { vi: 'BOM này chưa có dòng chi tiết nào.', en: 'This BOM has no detail lines yet.' },
 	'bomDetail.emptyHint': { vi: 'Chọn một BOM ở panel phía trên.', en: 'Pick a BOM in the panel above.' },
+
+	'bomProduct.title': { vi: 'Sản phẩm áp dụng', en: 'Applied products' },
+	'bomProduct.scopeOf': { vi: 'của {name}', en: 'of {name}' },
+	'bomProduct.product': { vi: 'Sản phẩm', en: 'Product' },
+	'bomProduct.emptyLine': { vi: 'BOM này chưa có sản phẩm áp dụng nào.', en: 'This BOM has no applied products yet.' },
+	'bomProduct.emptyHint': { vi: 'Chọn một BOM ở panel bên trái.', en: 'Pick a BOM in the panel on the left.' },
 
 	'bomDetail.err.productRequired': {
 		vi: 'Dòng {line}: chưa chọn sản phẩm.',

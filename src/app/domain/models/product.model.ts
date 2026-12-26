@@ -82,6 +82,12 @@ export interface BomDetailDto {
 	fixedScrapQty?: number | null;
 }
 
+export interface BomProductDto {
+	id: number;
+	bomId: number;
+	productId?: number | null;
+}
+
 export interface UnitDto {
 	id: number;
 	unitCategoryId?: number | null;
@@ -183,9 +189,11 @@ export type ProductRequest = Omit<ProductDto, 'id'> & {
 	routings?: RoutingRequest[]
 };
 export type BomRequest = Omit<BomDto, 'id'> & {
-	bomDetails?: BomDetailRequest[]
+	bomDetails?: BomDetailRequest[],
+	bomProducts?: BomProductRequest[]
 };
 export type BomDetailRequest = Omit<BomDetailDto, 'id'>;
+export type BomProductRequest = Omit<BomProductDto, 'id'>;
 export type UnitRequest = Omit<UnitDto, 'id'> & {
 	unitConversions?: UnitConversionRequest[]
 };

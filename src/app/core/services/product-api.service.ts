@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import {
-  BomDetailDto, BomDetailRequest, BomDto, BomRequest,
+  BomDetailDto, BomDetailRequest, BomDto, BomProductDto, BomProductRequest, BomRequest,
   ProductDto, ProductGroupDto, ProductGroupRequest, ProductRequest, ProductTypeDto, ProductTypeRequest,
   RoutingDto, RoutingOperationDto, RoutingOperationRequest, RoutingRequest,
   UnitCategoryDto, UnitCategoryRequest, UnitConversionDto,
@@ -34,6 +34,11 @@ export class BomApiService extends CrudApiService<BomDto, BomRequest> {
 @Injectable({ providedIn: 'root' })
 export class BomDetailApiService extends CrudApiService<BomDetailDto, BomDetailRequest> {
   protected readonly baseUrl = `${environment.apiUrl}/product/bom-details`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class BomProductApiService extends CrudApiService<BomProductDto, BomProductRequest> {
+  protected readonly baseUrl = `${environment.apiUrl}/product/bom-products`;
 }
 
 @Injectable({ providedIn: 'root' })

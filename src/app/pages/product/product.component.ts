@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, forkJoin } from 'rxjs';
-import { ConfirmationService, MessageService } from 'primeng/api';
+import { ConfirmationService, MenuItem, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { Checkbox, CheckboxModule } from 'primeng/checkbox';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -19,7 +19,7 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { PermissionAwarePage } from '../../core/auth/permission-aware-page';
 import { I18nService } from '../../core/services/i18n.service';
 import {
-	BomApiService, BomDetailApiService, ProductApiService, ProductGroupApiService, ProductTypeApiService, RoutingApiService,
+	BomApiService, BomDetailApiService, BomProductApiService, ProductApiService, ProductGroupApiService, ProductTypeApiService, RoutingApiService,
 	RoutingOperationApiService, UnitApiService,
 	UnitConversionApiService,
 } from '../../core/services/product-api.service';
@@ -41,6 +41,8 @@ import { ColorPickerModule } from 'primeng/colorpicker';
 import { PanelModule } from 'primeng/panel';
 import { SplitterModule } from 'primeng/splitter';
 import { SplitStateService } from '../../core/services/split-state.service';
+import { TableContextMenuDirective } from '../../shared/components/table-copy-menu/table-context-menu.directive';
+import { TableContextMenuContext } from '../../shared/components/table-copy-menu/table-context-menu.service';
 
 type EntityKind = 'product' | 'bom' | 'bomDetail' | 'routing' | 'routingOp' | 'conversion';
 const LABEL_KEYS: Record<EntityKind, string> = {
@@ -71,7 +73,7 @@ interface ProductOption {
 		CommonModule, FormsModule,
 		TableModule, ButtonModule, DialogModule, ConfirmDialogModule, ToastModule,
 		InputTextModule, InputNumberModule, SelectModule, TagModule, ToggleSwitchModule, CheckboxModule, TabsModule,
-		HasPermissionDirective, SplitterModule,
+		HasPermissionDirective, SplitterModule, TableContextMenuDirective,
 		Textarea, InputGroupModule, InputGroupAddonModule, ColorPickerModule, PanelModule, Checkbox
 	],
 	providers: [MessageService, ConfirmationService],
@@ -88,6 +90,7 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 
 	private readonly bomApi = inject(BomApiService);
 	private readonly bomDetailApi = inject(BomDetailApiService);
+	private readonly bomProductApi = inject(BomProductApiService);
 	private readonly routingApi = inject(RoutingApiService);
 	private readonly routingOpApi = inject(RoutingOperationApiService);
 	private readonly messages = inject(MessageService);
@@ -251,22 +254,35 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 		return this.routingApi.items().filter(r => r.productId === productId);
 	});
 
-	bomDetails() {
+	readonly bomDetails = computed(() => {
 		const productId = this.selectedProduct()?.id;
 		if (productId == null) return [];
 		const bomMap = new Map(this.bomApi.items().map(b => [b.id, b]));
+		const productCodeMap = new Map(this.productApi.items().map(p => [p.id, p.productCode]));
+		const bomProductMap = new Map<number, number[]>();
+		for (const bp of this.bomProductApi.items()) {
+			if (bp.productId == null) continue;
+			const list = bomProductMap.get(bp.bomId) ?? [];
+			if (!list.includes(bp.productId)) list.push(bp.productId);
+			bomProductMap.set(bp.bomId, list);
+		}
 		return this.bomDetailApi.items()
 			.filter(x => x.productId === productId)
 			.map(x => {
 				const bom = x.bomId != null ? bomMap.get(x.bomId) : undefined;
+				const products = (x.bomId != null ? (bomProductMap.get(x.bomId) ?? []) : [])
+					.map(id => productCodeMap.get(id))
+					.filter((code): code is string => !!code)
+					.join('\n');
 				return {
 					...x,
 					version: bom?.version ?? null,
 					bomCode: bom?.bomCode ?? null,
 					isActive: bom?.isActive ?? null,
+					products,
 				};
 			});
-	}
+	});
 	routingOps(row: RoutingDto | null) {
 		if (!row) return [];
 		return this.routingOpApi.items().filter(
@@ -325,6 +341,7 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 			warehouses: this.warehouseApi.load(),
 			boms: this.bomApi.load(),
 			bomDetails: this.bomDetailApi.load(),
+			bomProducts: this.bomProductApi.load(),
 			routings: this.routingApi.load(),
 			routingOps: this.routingOpApi.load(),
 			conversions: this.conversionApi.load(),
@@ -388,6 +405,41 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 			this.selectedRoutingOp.set(this._reconcile(this.selectedRoutingOp(), visible as RoutingOperationDto[]));
 		}
 	}
+
+	/** Custom right-click menu demo for #productTable (add / edit / delete + copy). */
+	readonly buildProductMenu = (ctx: TableContextMenuContext): MenuItem[] => {
+		const idAttr = ctx.tr?.getAttribute('data-product-id');
+		const row = idAttr ? this.products().find(p => String(p.id) === idAttr) : this.selectedProduct();
+		if (row) this.selectProduct(row);
+
+		const hasRow = !!this.selectedProduct();
+		const items: MenuItem[] = [];
+
+		if (this.auth.hasPermission(this.perms.product.add)) {
+			items.push({
+				label: this.i18n.t('common.add'),
+				icon: 'pi pi-plus',
+				command: () => this.openCreate(),
+			});
+		}
+		if (this.auth.hasPermission(this.perms.product.edit)) {
+			items.push({
+				label: this.i18n.t('common.edit'),
+				icon: 'pi pi-pencil',
+				disabled: !hasRow,
+				command: () => this.openEdit('product'),
+			});
+		}
+		if (this.auth.hasPermission(this.perms.product.delete)) {
+			items.push({
+				label: this.i18n.t('common.delete'),
+				icon: 'pi pi-trash',
+				disabled: !hasRow,
+				command: () => this.askDelete('product'),
+			});
+		}
+		return items;
+	};
 
 	selectProduct(product: ProductDto): void {
 		if (this.selectedProduct()?.id === product.id) return;
