@@ -57,6 +57,7 @@ type EntityKind = 'bom' | 'bomDetail' | 'bomProduct';
 		PanelModule,
 	],
 	providers: [MessageService, ConfirmationService],
+	standalone: true,
 	templateUrl: './bom.component.html',
 	styleUrl: './bom.component.scss',
 })

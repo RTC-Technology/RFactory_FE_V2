@@ -34,6 +34,7 @@ import {
 import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
 import { Textarea } from "primeng/textarea";
 import { WarehouseApiService } from '../../core/services/warehouse-api.service';
+import { MachineApiService, MachineTypeApiService } from '../../core/services/equipment-api.service';
 import { WarehouseDto } from '../../domain/models/warehouse.model';
 import { InputGroupModule } from 'primeng/inputgroup';
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
@@ -93,6 +94,8 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 	private readonly bomProductApi = inject(BomProductApiService);
 	private readonly routingApi = inject(RoutingApiService);
 	private readonly routingOpApi = inject(RoutingOperationApiService);
+	private readonly machineApi = inject(MachineApiService);
+	private readonly machineTypeApi = inject(MachineTypeApiService);
 	private readonly messages = inject(MessageService);
 	private readonly confirm = inject(ConfirmationService);
 	readonly i18n = inject(I18nService);
@@ -179,6 +182,28 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 
 	readonly warrantyPeriodUnitOptions = computed(() =>
 		PRODUCT_WARRANTY_PERIOD_UNITS.map(s => ({ label: this.i18n.t(s.labelKey), value: s.value })));
+
+	readonly machineOptions = computed(() => {
+		const typeMap = new Map(this.machineTypeApi.items().map(t => [t.id, t.machineTypeName]));
+		const groups = new Map<string, { label: string; items: { label: string; value: number }[] }>();
+
+		for (const m of this.machineApi.items()) {
+			const key = m.machineTypeId != null ? String(m.machineTypeId) : '__none__';
+			const label = (m.machineTypeId != null ? typeMap.get(m.machineTypeId) : undefined) || '—';
+			let group = groups.get(key);
+			if (!group) {
+				group = { label, items: [] };
+				groups.set(key, group);
+			}
+			group.items.push({ label: m.machineName, value: m.id });
+		}
+
+		const none = groups.get('__none__');
+		groups.delete('__none__');
+		const result = [...groups.values()];
+		if (none) result.push(none);
+		return result;
+	});
 
 	// ─── Selection ──────────────────────────────────────────────────────────────
 
@@ -344,6 +369,8 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 			bomProducts: this.bomProductApi.load(),
 			routings: this.routingApi.load(),
 			routingOps: this.routingOpApi.load(),
+			machines: this.machineApi.load(),
+			machineTypes: this.machineTypeApi.load(),
 			conversions: this.conversionApi.load(),
 		}).subscribe({
 			error: (err: HttpErrorResponse) => this._fail(this.i18n.t('product.err.load'), err),
@@ -813,9 +840,13 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 		return {
 			id: 0,
 			productId: 0,
+			routingCode: '',
+			routingName: '',
 			version: '',
+			dateEffective: null,
 			isActive: true,
 			routingOperations: [this._emptyRoutingOperation()],
+			routingProducts: [],
 		};
 	}
 
@@ -828,6 +859,7 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 			description: '',
 			isFinishOperation: false,
 			isOutputOperation: false,
+			machineId: null as number | null,
 		};
 	}
 
@@ -967,7 +999,10 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 			routings: this.routingRows().map((row, i) => ({
 				id: row.id > 0 ? row.id : 0,
 				productId: row.productId,
+				routingCode: row.routingCode?.trim() || '',
+				routingName: row.routingName?.trim() || '',
 				version: row.version?.trim() || '',
+				dateEffective: row.dateEffective ?? null,
 				isActive: row.isActive,
 				routingOperations: row.routingOperations.map((op: RoutingOperationDto, i) => ({
 					id: op.id > 0 ? op.id : 0,
@@ -978,6 +1013,12 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 					description: op.description?.trim() || null,
 					isFinishOperation: op.isFinishOperation,
 					isOutputOperation: op.isOutputOperation,
+					machineId: op.machineId ?? null
+				})),
+				routingProducts: (row.routingProducts ?? []).map(p => ({
+					id: p.id > 0 ? p.id : 0,
+					routingId: p.routingId,
+					productId: p.productId,
 				})),
 			})),
 		};

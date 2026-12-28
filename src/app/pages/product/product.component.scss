@@ -527,6 +527,10 @@
 		@include col-width(200px);
 	}
 
+	.col-machine {
+		@include col-width(180px);
+	}
+
 	.col-description {
 		width: 240px;
 		min-width: 200px;

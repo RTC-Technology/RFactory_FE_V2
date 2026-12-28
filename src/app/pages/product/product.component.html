@@ -911,12 +911,32 @@
 								}
 
 								<div class="field-row field-row--24">
-									<div class="field col-24">
-										<label for="r-version">
+									<div class="field col-24 col-md-12 col-lg-4">
+										<label [for]="'r-version-' + $index">
 											{{ i18n.t('routing.version') }}
 											<span class="req">*</span>
 										</label>
-										<input pInputText id="r-version" name="version" [(ngModel)]="r.version" autocomplete="off" />
+										<input pInputText [id]="'r-version-' + $index" [name]="'routingVersion-' + $index" [(ngModel)]="r.version" autocomplete="off" />
+									</div>
+									<div class="field col-24 col-md-12 col-lg-6">
+										<label [for]="'r-routingCode-' + $index">
+											{{ i18n.t('routing.code') }}
+											<span class="req">*</span>
+										</label>
+										<input pInputText [id]="'r-routingCode-' + $index" [name]="'routingCode-' + $index" [(ngModel)]="r.routingCode" autocomplete="off" />
+									</div>
+									<div class="field col-24 col-md-12 col-lg-8">
+										<label [for]="'r-routingName-' + $index">
+											{{ i18n.t('routing.name') }}
+											<span class="req">*</span>
+										</label>
+										<input pInputText [id]="'r-routingName-' + $index" [name]="'routingName-' + $index" [(ngModel)]="r.routingName" autocomplete="off" />
+									</div>
+									<div class="field col-24 col-md-12 col-lg-6">
+										<label [for]="'r-dateEffective-' + $index">
+											{{ i18n.t('routing.dateEffective') }}
+										</label>
+										<input pInputText type="date" [id]="'r-dateEffective-' + $index" [name]="'dateEffective-' + $index" [(ngModel)]="r.dateEffective" />
 									</div>
 								</div>
 
@@ -959,6 +979,7 @@
 														{{ i18n.t('routingOperation.operationName') }}
 														<span class="req">*</span>
 													</th>
+													<th class="col-machine">{{ i18n.t('routingOperation.machine') }}</th>
 													<th class="col-description">{{ i18n.t('routingOperation.description') }}</th>
 													<th class="col-isFinishOperation"></th>
 													<!-- <th class="col-isOutputOperation">{{ i18n.t('routingOperation.isOutputOperation') }}</th> -->
@@ -986,6 +1007,30 @@
 													<td class="col-routingOperationName">
 														<input pInputText id="r-routingOperationName" name="routingOperationName"
 															   [(ngModel)]="row.routingOperationName" autocomplete="off" />
+													</td>
+
+													<td class="col-machine">
+														<p-select [options]="machineOptions()"
+																  [group]="true"
+																  optionGroupLabel="label"
+																  optionGroupChildren="items"
+																  optionLabel="label"
+																  optionValue="value"
+																  [(ngModel)]="row.machineId"
+																  [filter]="true"
+																  filterBy="label"
+																  [showClear]="true"
+																  [placeholder]="i18n.t('routingOperation.selectMachine')"
+																  appendTo="body"
+																  class="w-full">
+															<ng-template #group let-group>
+																<div class="group-picker__head">
+																	<i class="pi pi-folder"></i>
+																	<span class="group-picker__label">{{ group.label }}</span>
+																	<span class="group-picker__count">{{ group.items.length }}</span>
+																</div>
+															</ng-template>
+														</p-select>
 													</td>
 
 													<td class="col-description">
@@ -1040,7 +1085,7 @@
 
 											<ng-template #footer>
 												<tr class="lines__total">
-													<td colspan="5">{{ i18n.t('routingOperation.total') }}</td>
+													<td colspan="6">{{ i18n.t('routingOperation.total') }}</td>
 													<!-- <td class="col-total">{{ bomDetailTotal(bom) | number: '1.0-2' }}</td> -->
 													<td colspan="2"></td>
 												</tr>
@@ -1048,7 +1093,7 @@
 
 											<ng-template #emptymessage>
 												<tr>
-													<td colspan="7">
+													<td colspan="8">
 														<p class="empty">{{ i18n.t('routingOperation.emptyLine') }}</p>
 													</td>
 												</tr>
@@ -1058,7 +1103,7 @@
 								</section>
 							</div>
 							<ng-template #header>
-								<span class="font-bold">{{ i18n.t('routing.title') }} #{{ $index + 1 }}:{{ r.version }}</span>
+								<span class="font-bold">{{ i18n.t('routing.title') }} #{{ $index + 1 }}: {{ r.routingCode || r.version }}</span>
 							</ng-template>
 							<ng-template #icons [ngStyle]="{display:'flex','align-items':'center','justify-content':'center'}">
 								<div class="field field--inline">
