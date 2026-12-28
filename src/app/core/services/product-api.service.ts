@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import {
-  BomDetailDto, BomDetailRequest, BomDto, BomRequest,
+  BomDetailDto, BomDetailRequest, BomDto, BomProductDto, BomProductRequest, BomRequest,
   ProductDto, ProductGroupDto, ProductGroupRequest, ProductRequest, ProductTypeDto, ProductTypeRequest,
-  RoutingDto, RoutingOperationDto, RoutingOperationRequest, RoutingRequest,
+  RoutingDto, RoutingOperationDto, RoutingOperationRequest, RoutingProductDto, RoutingProductRequest, RoutingRequest,
   UnitCategoryDto, UnitCategoryRequest, UnitConversionDto,
   UnitConversionPartnerDto, UnitConversionPartnerRequest, UnitConversionRequest,
   UnitDto, UnitRequest,
@@ -37,6 +37,11 @@ export class BomDetailApiService extends CrudApiService<BomDetailDto, BomDetailR
 }
 
 @Injectable({ providedIn: 'root' })
+export class BomProductApiService extends CrudApiService<BomProductDto, BomProductRequest> {
+  protected readonly baseUrl = `${environment.apiUrl}/product/bom-products`;
+}
+
+@Injectable({ providedIn: 'root' })
 export class RoutingApiService extends CrudApiService<RoutingDto, RoutingRequest> {
   protected readonly baseUrl = `${environment.apiUrl}/product/routings`;
 }
@@ -44,6 +49,11 @@ export class RoutingApiService extends CrudApiService<RoutingDto, RoutingRequest
 @Injectable({ providedIn: 'root' })
 export class RoutingOperationApiService extends CrudApiService<RoutingOperationDto, RoutingOperationRequest> {
   protected readonly baseUrl = `${environment.apiUrl}/product/routing-operations`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class RoutingProductApiService extends CrudApiService<RoutingProductDto, RoutingProductRequest> {
+  protected readonly baseUrl = `${environment.apiUrl}/product/routing-products`;
 }
 
 /** Units and their categories/conversions live under MasterData — different prefix. */

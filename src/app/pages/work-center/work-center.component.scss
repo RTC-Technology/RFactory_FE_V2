@@ -1,1 +1,59 @@
 @use '../../shared/styles/master-detail';
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+.grid {
+	.col-workshop {
+		width: 185px;
+		min-width: 155px;
+	}
+
+	.col-sortOrder {
+		width: 80px;
+		min-width: 80px;
+		max-width: 80px;
+		text-align: center;
+	}
+
+	.col-workcenterName {
+		width: 220px;
+		min-width: 180px;
+	}
+
+	.col-shortName {
+		width: 190px;
+		min-width: 160px;
+	}
+
+	.col-englishName {
+		width: 220px;
+		min-width: 180px;
+	}
+
+	.col-type {
+		width: 150px;
+		min-width: 130px;
+	}
+
+	.col-manager {
+		width: 165px;
+		min-width: 140px;
+	}
+
+	.col-location {
+		width: 185px;
+		min-width: 155px;
+	}
+
+	.col-description {
+		width: 240px;
+		min-width: 200px;
+	}
+}
+
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
+}

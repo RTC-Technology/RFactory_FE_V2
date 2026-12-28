@@ -459,3 +459,38 @@
         }
     }
 }
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+.grid--edit {
+	.col-quantity-schedule {
+		width: 130px;
+		min-width: 110px;
+		max-width: 150px;
+	}
+
+	.col-deliveryDate-schedule {
+		width: 140px;
+		min-width: 130px;
+		max-width: 155px;
+	}
+
+	.col-totalquantity {
+		width: 130px;
+		min-width: 110px;
+		max-width: 150px;
+	}
+}
+
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
+
+	.grid--edit .p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
+}

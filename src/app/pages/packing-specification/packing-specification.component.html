@@ -72,7 +72,7 @@
         <ng-template pTemplate="body" let-item>
           <tr [class.selected-row]="selected()?.id === item.id" (click)="select(item)">
             <td><span class="font-bold text-primary">{{ item.specCode }}</span></td>
-            <td>{{ item.specName }}</td>
+            <td><span class="cell-clamp" [title]="item.specName">{{ item.specName }}</span></td>
             <td>
               <span *ngIf="item.productCode" class="product-tag">
                 {{ item.productCode }} - {{ item.productName }}
@@ -88,7 +88,7 @@
             <td>
               <span class="dims-badge">{{ item.lengthMm }}×{{ item.widthMm }}×{{ item.heightMm }}</span>
             </td>
-            <td>{{ item.grossWeightKg }} kg</td>
+            <td><span class="cell-clamp" [title]="(item.grossWeightKg) + ' kg'">{{ item.grossWeightKg }} kg</span></td>
             <td>
               <span *ngIf="item.palletTi && item.palletHi" class="tihi-badge">
                 {{ item.palletTi }} × {{ item.palletHi }}

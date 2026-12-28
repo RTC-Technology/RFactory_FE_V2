@@ -24,13 +24,13 @@ import { filter, forkJoin, Observable } from 'rxjs';
 import { PermissionAwarePage } from 'src/app/core/auth/permission-aware-page';
 import { PERMISSIONS } from 'src/app/core/auth/permissions';
 import { I18nService } from 'src/app/core/services/i18n.service';
-import { BomApiService, BomDetailApiService, ProductApiService, UnitApiService } from 'src/app/core/services/product-api.service';
+import { BomApiService, BomDetailApiService, BomProductApiService, ProductApiService, UnitApiService } from 'src/app/core/services/product-api.service';
 import { SplitStateService } from 'src/app/core/services/split-state.service';
-import { BomDetailDto, BomDto, ProductDto, ProductOption, productStatusOf } from 'src/app/domain/models/product.model';
+import { BomDetailDto, BomDto, BomProductDto, ProductDto, ProductOption, productStatusOf } from 'src/app/domain/models/product.model';
 import { HasPermissionDirective } from 'src/app/shared/directives/has-permission.directive';
 import { BomRequest } from '../../domain/models/product.model';
 
-type EntityKind = 'bom' | 'bomDetail';
+type EntityKind = 'bom' | 'bomDetail' | 'bomProduct';
 
 @Component({
 	selector: 'app-bom',
@@ -57,12 +57,14 @@ type EntityKind = 'bom' | 'bomDetail';
 		PanelModule,
 	],
 	providers: [MessageService, ConfirmationService],
+	standalone: true,
 	templateUrl: './bom.component.html',
 	styleUrl: './bom.component.scss',
 })
 export class BomComponent extends PermissionAwarePage implements OnInit {
 	private readonly bomApi = inject(BomApiService);
 	private readonly bomDetailApi = inject(BomDetailApiService);
+	private readonly bomProductApi = inject(BomProductApiService);
 
 	private readonly productApi = inject(ProductApiService);
 	private readonly unitApi = inject(UnitApiService);
@@ -101,7 +103,7 @@ export class BomComponent extends PermissionAwarePage implements OnInit {
 				// const label = defaultWarehouseId == 2 ? `${p.productCode} . ${p.productName}` : `${p.productCode}`;
 				return {
 					value: p.id,
-					label: `${p.productCode} . ${p.productName}`,
+					label: `${p.productCode}`,
 					code: p.productCode,
 					name: p.productName,
 					unit: (p.defaultUnitId != null ? units.get(p.defaultUnitId) : '') ?? '',
@@ -118,7 +120,7 @@ export class BomComponent extends PermissionAwarePage implements OnInit {
 	// ─── Selection ──────────────────────────────────────────────────────────────
 	readonly selectedBom = signal<BomDto | null>(null);
 	readonly selectedBomDetail = signal<BomDetailDto | null>(null);
-	// readonly selectedProduct = signal<ProductDto | null>(null);
+	readonly selectedBomProduct = signal<BomProductDto | null>(null);
 
 	readonly boms = computed(() => {
 		const all = this.bomApi.items();
@@ -131,26 +133,29 @@ export class BomComponent extends PermissionAwarePage implements OnInit {
 		return this.bomDetailApi.items().filter(e => e.bomId === id);
 	});
 
-	// readonly products = computed(() => {
-	// 	const id = this.selectedCustomer()?.id;
-	// 	if (id == null) return [];
-	// 	return this.unitConversionApi.items()
-	// 		.filter(e => e.partnerType === CONVERSION_PARTNER_TYPE_ENUM.CUSTOMER && e.partnerId === id);
-	// });
+	readonly bomProducts = computed(() => {
+		const id = this.selectedBom()?.id;
+		if (id == null) return [];
+		return this.bomProductApi.items().filter(e => e.bomId === id);
+	});
+
 
 	// ─── Global filter ──────────────────────────────────────────────────────────
 	private readonly bomTable = viewChild<Table>('bomTable');
 	private readonly bomDetailTable = viewChild<Table>('bomDetailTable');
+	private readonly bomProductTable = viewChild<Table>('bomProductTable');
 
 	readonly filterFields: Record<EntityKind, string[]> = {
 		bom: ['bomCode', 'bomName', 'version'],
 		bomDetail: ['quantity', 'scrapRate', 'fixedScrapQty'],
+		bomProduct: [''],
 	};
 
 	applyFilter(kind: EntityKind, value: string): void {
 		const table = {
 			bom: this.bomTable(),
 			bomDetail: this.bomDetailTable(),
+			bomProduct: this.bomProductTable(),
 		}[kind];
 		table?.filterGlobal(value, 'contains');
 	}
@@ -161,6 +166,8 @@ export class BomComponent extends PermissionAwarePage implements OnInit {
 			this.selectedBom.set(this._reconcile(this.selectedBom(), visible as BomDto[]));
 		} else if (kind === 'bomDetail') {
 			this.selectedBomDetail.set(this._reconcile(this.selectedBomDetail(), visible as BomDetailDto[]));
+		} else if (kind === 'bomProduct') {
+			this.selectedBomProduct.set(this._reconcile(this.selectedBomProduct(), visible as BomProductDto[]));
 		}
 	}
 
@@ -172,6 +179,11 @@ export class BomComponent extends PermissionAwarePage implements OnInit {
 	selectBomDetail(detail: BomDetailDto): void {
 		if (this.selectedBomDetail()?.id === detail.id) return;
 		this.selectedBomDetail.set(detail);
+	}
+
+	selectBomProduct(product: BomProductDto): void {
+		if (this.selectedBomProduct()?.id === product.id) return;
+		this.selectedBomProduct.set(product);
 	}
 
 
@@ -189,6 +201,11 @@ export class BomComponent extends PermissionAwarePage implements OnInit {
 			const bomDetails = this.bomDetails();
 			untracked(() => this.selectedBomDetail.set(this._reconcile(this.selectedBomDetail(), bomDetails)));
 		});
+
+		effect(() => {
+			const bomProducts = this.bomProducts();
+			untracked(() => this.selectedBomProduct.set(this._reconcile(this.selectedBomProduct(), bomProducts)));
+		});
 	}
 
 	ngOnInit(): void {
@@ -199,6 +216,8 @@ export class BomComponent extends PermissionAwarePage implements OnInit {
 		forkJoin({
 			boms: this.bomApi.load(),
 			bomDetails: this.bomDetailApi.load(),
+			bomProducts: this.bomProductApi.load(),
+
 			units: this.unitApi.load(),
 			products: this.productApi.load(),
 		}).subscribe({
@@ -216,6 +235,7 @@ export class BomComponent extends PermissionAwarePage implements OnInit {
 
 	form = this._emptyForm();
 	readonly detailRows = signal<BomDetailDto[]>([]);
+	readonly productRows = signal<BomProductDto[]>([]);
 
 	private _tempDetailId = 0;
 
@@ -230,6 +250,7 @@ export class BomComponent extends PermissionAwarePage implements OnInit {
 
 		this.form = { ...this._emptyForm() };
 		this.detailRows.set([this._emptyBomDetail()]);
+		this.productRows.set([this._emptyBomProduct()]);
 
 		this.dialogOpen.set(true);
 	}
@@ -251,6 +272,11 @@ export class BomComponent extends PermissionAwarePage implements OnInit {
 
 		this.detailRows.set(
 			this.bomDetailApi.items()
+				.filter(d => d.bomId === row.id)
+				.map(d => ({ ...d })));
+
+		this.productRows.set(
+			this.bomProductApi.items()
 				.filter(d => d.bomId === row.id)
 				.map(d => ({ ...d })));
 
@@ -322,6 +348,14 @@ export class BomComponent extends PermissionAwarePage implements OnInit {
 		this.detailRows.update(rows => rows.filter(r => r !== row));
 	}
 
+	addProductRow(): void {
+		this.productRows.update(rows => [...rows, this._emptyBomProduct()]);
+	}
+
+	removeProductRow(row: BomProductDto): void {
+		this.productRows.update(rows => rows.filter(r => r !== row));
+	}
+
 	onDetailProductChange(row: BomDetailDto, productId: number | null): void {
 		row.productId = productId ?? 0;
 		const product = this.productApi.items().find(p => p.id === productId);
@@ -349,6 +383,13 @@ export class BomComponent extends PermissionAwarePage implements OnInit {
 			unitId: 0,
 			scrapRate: 0,
 			fixedScrapQty: 0,
+		};
+	}
+	private _emptyBomProduct(): BomProductDto {
+		return {
+			id: --this._tempDetailId,
+			bomId: 0,
+			productId: null as number | null,
 		};
 	}
 
@@ -401,6 +442,12 @@ export class BomComponent extends PermissionAwarePage implements OnInit {
 				unitId: op.unitId,
 				scrapRate: op.scrapRate,
 				fixedScrapQty: op.fixedScrapQty,
+			})),
+
+			bomProducts: this.productRows().map((op: BomProductDto) => ({
+				id: op.id > 0 ? op.id : 0,
+				bomId: op.bomId,
+				productId: op.productId || null,
 			})),
 		};
 		return id ? this.bomApi.update(id, body) : this.bomApi.create(body);

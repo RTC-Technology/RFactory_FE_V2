@@ -47,7 +47,7 @@
 
         <div class="table-scroll">
             <p-table #employeeTable [value]="employees()" [showGridlines]="true" class="grid"
-                [globalFilterFields]="filterFields" (onFilter)="onFiltered($event.filteredValue)">
+                [globalFilterFields]="filterFields" (onFilter)="onFiltered($event.filteredValue)" [scrollable]="true" scrollHeight="flex">
                 <ng-template #header>
                     <tr>
                         <th class="col-code">{{ i18n.t('employee.employeeCode') }}</th>
@@ -64,14 +64,14 @@
                 <ng-template #body let-row>
                     <tr class="row" [class.row--selected]="selected()?.id === row.id" (click)="select(row)"
                         (dblclick)="openEdit()">
-                        <td class="col-code"><span class="cell-clamp">{{ row.employeeCode ?? '—' }}</span></td>
-                        <td class="col-full-name"><span class="cell-clamp">{{ row.fullName ?? '—' }}</span></td>
-                        <td class="col-nick-name"><span class="cell-clamp">{{ row.nickName ?? '—' }}</span></td>
-                        <td class="col-position"><span class="cell-clamp">{{ row.position ?? '—' }}</span></td>
-                        <td class="col-gender"><span class="cell-clamp">{{ genderLabel(row.gender) || '—' }}</span></td>
-                        <td class="col-phone"><span class="cell-clamp">{{ row.phone ?? '—' }}</span></td>
-                        <td class="col-email"><span class="cell-clamp">{{ row.email ?? '—' }}</span></td>
-                        <td class="col-hire-date"><span class="cell-clamp">{{ row.hireDate ? (row.hireDate | date: 'dd/MM/yyyy') : '—' }}</span></td>
+                        <td class="col-code"><span class="cell-clamp" [title]="row.employeeCode ?? ''">{{ row.employeeCode ?? '—' }}</span></td>
+                        <td class="col-full-name"><span class="cell-clamp" [title]="row.fullName ?? ''">{{ row.fullName ?? '—' }}</span></td>
+                        <td class="col-nick-name"><span class="cell-clamp" [title]="row.nickName ?? ''">{{ row.nickName ?? '—' }}</span></td>
+                        <td class="col-position"><span class="cell-clamp" [title]="row.position ?? ''">{{ row.position ?? '—' }}</span></td>
+                        <td class="col-gender"><span class="cell-clamp" [title]="genderLabel(row.gender) || ''">{{ genderLabel(row.gender) || '—' }}</span></td>
+                        <td class="col-phone"><span class="cell-clamp" [title]="row.phone ?? ''">{{ row.phone ?? '—' }}</span></td>
+                        <td class="col-email"><span class="cell-clamp" [title]="row.email ?? ''">{{ row.email ?? '—' }}</span></td>
+                        <td class="col-hire-date"><span class="cell-clamp" [title]="row.hireDate ? (row.hireDate | date: 'dd/MM/yyyy') : ''">{{ row.hireDate ? (row.hireDate | date: 'dd/MM/yyyy') : '—' }}</span></td>
                         <td class="col-status">
                             @if (statusOf(row.status); as status) {
                             <p-tag [severity]="status.severity" [value]="i18n.t(status.labelKey)" [rounded]="true" />
@@ -100,69 +100,53 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="emp-code">{{ i18n.t('employee.employeeCode') }} <span class="req">*</span></label>
                 <input pInputText id="emp-code" name="employeeCode" [(ngModel)]="form.employeeCode"
                     autocomplete="off" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-12">
                 <label for="emp-full-name">{{ i18n.t('employee.fullName') }} <span class="req">*</span></label>
                 <input pInputText id="emp-full-name" name="fullName" [(ngModel)]="form.fullName" autocomplete="off" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="emp-nick-name">{{ i18n.t('employee.nickName') }}</label>
                 <input pInputText id="emp-nick-name" name="nickName" [(ngModel)]="form.nickName" autocomplete="off" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="emp-position">{{ i18n.t('employee.position') }}</label>
                 <input pInputText id="emp-position" name="position" [(ngModel)]="form.position" autocomplete="off" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="emp-gender">{{ i18n.t('employee.gender') }}</label>
                 <p-select inputId="emp-gender" [options]="genderOptions()" optionLabel="label" optionValue="value"
                     [(ngModel)]="form.gender" [showClear]="true" [placeholder]="i18n.t('employee.gender.unset')"
                     appendTo="body" class="w-full" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="emp-status">{{ i18n.t('employee.status') }}</label>
                 <p-select inputId="emp-status" [options]="statusOptions()" optionLabel="label" optionValue="value"
                     [(ngModel)]="form.status" appendTo="body" class="w-full" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="emp-phone">{{ i18n.t('employee.phone') }}</label>
                 <input pInputText id="emp-phone" name="phone" [(ngModel)]="form.phone" autocomplete="off" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-12">
                 <label for="emp-email">{{ i18n.t('employee.email') }}</label>
                 <input pInputText id="emp-email" name="email" type="email" [(ngModel)]="form.email"
                     autocomplete="off" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="emp-birth-date">{{ i18n.t('employee.birthDate') }}</label>
                 <input pInputText id="emp-birth-date" name="birthDate" type="date" [(ngModel)]="form.birthDate" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="emp-hire-date">{{ i18n.t('employee.hireDate') }}</label>
                 <input pInputText id="emp-hire-date" name="hireDate" type="date" [(ngModel)]="form.hireDate" />
             </div>
-
-            <div class="field">
+            <div class="field col-24">
                 <label for="emp-termination-date">{{ i18n.t('employee.terminationDate') }}</label>
                 <input pInputText id="emp-termination-date" name="terminationDate" type="date"
                     [(ngModel)]="form.terminationDate" />

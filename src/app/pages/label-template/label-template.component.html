@@ -71,7 +71,7 @@
       <ng-template pTemplate="body" let-tmpl>
         <tr>
           <td><span class="font-bold text-primary">{{ tmpl.templateCode }}</span></td>
-          <td>{{ tmpl.templateName }}</td>
+          <td><span class="cell-clamp" [title]="tmpl.templateName">{{ tmpl.templateName }}</span></td>
           <td>
             <p-tag [value]="tmpl.entityType" severity="info"></p-tag>
           </td>

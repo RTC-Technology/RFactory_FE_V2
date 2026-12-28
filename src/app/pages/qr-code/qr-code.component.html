@@ -267,8 +267,8 @@
               <tr>
                 <td><p-tableCheckbox [value]="item"></p-tableCheckbox></td>
                 <td><span class="font-semibold text-primary">{{ item.code }}</span></td>
-                <td>{{ item.name }}</td>
-                <td class="text-secondary">{{ item.description }}</td>
+                <td><span class="cell-clamp" [title]="item.name">{{ item.name }}</span></td>
+                <td class="text-secondary"><span class="cell-clamp" [title]="item.description">{{ item.description }}</span></td>
               </tr>
             </ng-template>
           </p-table>

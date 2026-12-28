@@ -1,0 +1,548 @@
+<!-- Toolbar shared by every CRUD list: the routing list and the detail modal tabs. -->
+<ng-template #toolbar let-kind="kind" let-perms="perms" let-canAdd="canAdd" let-hasSelection="hasSelection"
+             let-showReload="showReload">
+    <div class="toolbar">
+        <button *appHasPermission="perms.add" type="button" class="tool" [disabled]="!canAdd"
+                (click)="openCreate()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="12" height="14" rx="1.5" />
+                <line x1="19" y1="9" x2="19" y2="17" />
+                <line x1="15" y1="13" x2="23" y2="13" />
+            </svg>
+            <span>{{ i18n.t('common.add') }}</span>
+        </button>
+        <button *appHasPermission="perms.edit" type="button" class="tool" [disabled]="!hasSelection"
+                (click)="openEdit()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 3h9l4 4v3" />
+                <path d="M4 3v18h13v-6" />
+                <path d="M20.5 12.5a1.6 1.6 0 0 1 2.3 2.3L18 19.5l-3 .8.8-3z" />
+            </svg>
+            <span>{{ i18n.t('common.edit') }}</span>
+        </button>
+        <button *appHasPermission="perms.delete" type="button" class="tool tool--danger" [disabled]="!hasSelection"
+                (click)="askDelete()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="6" y1="6" x2="18" y2="18" />
+                <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+            <span>{{ i18n.t('common.delete') }}</span>
+        </button>
+
+        @if (showReload) {
+        <span class="tool__sep"></span>
+        <button type="button" class="tool" [disabled]="loading()" (click)="reload()">
+            <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="23 4 23 10 17 10" />
+                <polyline points="1 20 1 14 7 14" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>{{ i18n.t('common.reload') }}</span>
+        </button>
+        }
+
+        <input class="tool-search" type="search" [placeholder]="i18n.t('common.search')"
+               [attr.aria-label]="i18n.t('common.search')" (input)="applyFilter(kind, $any($event.target).value)" />
+    </div>
+</ng-template>
+
+<div class="page">
+    <p-splitter class="workspace__right" layout="vertical" [panelSizes]="split.sizes('routing:split-y', [42, 58])"
+                [minSizes]="[20, 20]" [gutterSize]="6" (onResizeEnd)="split.save('routing:split-y', $event.sizes)">
+
+        <ng-template #panel>
+            <p-splitter class="workspace__right" layout="horizontal"
+                        [panelSizes]="split.sizes('routing:top-split-x', [65, 35])" [minSizes]="[30, 20]" [gutterSize]="6"
+                        (onResizeEnd)="split.save('routing:top-split-x', $event.sizes)">
+
+                <ng-template #panel>
+                    <section class="panel">
+                        <div class="panel__head">
+                            <h2 class="panel__title">{{ i18n.t('routing.title') }}</h2>
+                            <span class="panel__count">{{ routings().length }}</span>
+                        </div>
+                        <ng-container
+                                      *ngTemplateOutlet="toolbar; context: { kind: 'routing', perms: perms.routing, canAdd: true, hasSelection: !!selectedRouting(), showReload: true }" />
+
+                        <div class="table-scroll">
+                            <p-table #routingTable [value]="routings()" [showGridlines]="true" class="grid"
+                                     [globalFilterFields]="filterFields.routing"
+                                     (onFilter)="onFiltered('routing', $event.filteredValue)"
+                                     [scrollable]="true" scrollHeight="flex">
+                                <ng-template #header>
+                                    <tr>
+                                        <th class="col-version">{{ i18n.t('routing.version') }}</th>
+                                        <th class="col-routingCode">{{ i18n.t('routing.code') }}</th>
+                                        <th class="col-routingName">{{ i18n.t('routing.name') }}</th>
+                                        <th class="col-dateEffective">{{ i18n.t('routing.dateEffective') }}</th>
+                                        <th class="col-status">{{ i18n.t('routing.isActive') }}</th>
+                                    </tr>
+                                </ng-template>
+
+                                <ng-template #body let-row>
+                                    <tr class="row" [class.row--selected]="selectedRouting()?.id === row.id"
+                                        (click)="selectRouting(row)" (dblclick)="openEdit()">
+                                        <td class="col-version"><span class="cell-clamp" [title]="row.version || ''">{{ row.version || '—' }}</span></td>
+                                        <td class="col-routingCode"><span class="cell-clamp" [title]="row.routingCode || ''">{{ row.routingCode || '—' }}</span></td>
+                                        <td class="col-routingName"><span class="cell-clamp" [title]="row.routingName || ''">{{ row.routingName || '—' }}</span></td>
+                                        <td class="col-dateEffective"><span class="cell-clamp" [title]="(row.dateEffective | date: 'dd/MM/yyyy') || ''">{{ (row.dateEffective | date: 'dd/MM/yyyy') || '—' }}</span></td>
+                                        <td class="col-status">
+                                            @if (row.isActive) {
+                                            <p-tag severity="success" [value]="i18n.t('routing.active')" [rounded]="true" />
+                                            } @else {
+                                            <p-tag severity="danger" [value]="i18n.t('routing.inActive')" [rounded]="true" />
+                                            }
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template #emptymessage>
+                                    <tr>
+                                        <td colspan="5">
+                                            <p class="empty">{{ i18n.t('routing.emptyList') }}</p>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </section>
+                </ng-template>
+
+                <ng-template #panel>
+                    <section class="panel">
+                        <div class="panel__head">
+                            <h2 class="panel__title">{{ i18n.t('routingProduct.title') }}</h2>
+                            @if (selectedRouting(); as r) {
+                            <span class="panel__scope">
+                                {{ i18n.t('routingProduct.scopeOf', { name: r.routingCode || '—' }) }}
+                            </span>
+                            <span class="panel__count">{{ routingProducts().length }}</span>
+                            }
+                        </div>
+
+                        <div class="table-scroll">
+                            <p-table #routingProductTable [value]="routingProducts()" [showGridlines]="true" class="grid"
+                                     [globalFilterFields]="filterFields.routingProduct"
+                                     (onFilter)="onFiltered('routingProduct', $event.filteredValue)"
+                                     [scrollable]="true" scrollHeight="flex">
+                                <ng-template #header>
+                                    <tr>
+                                        <th class="col-product">{{ i18n.t('routingProduct.product') }}</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template #body let-row>
+                                    <tr class="row" [class.row--selected]="selectedRoutingProduct()?.id === row.id"
+                                        (click)="selectRoutingProduct(row)" (dblclick)="openEdit()">
+                                        <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template #emptymessage>
+                                    <tr>
+                                        <td colspan="1">
+                                            <p class="empty">
+                                                {{ selectedRouting() ? i18n.t('routingProduct.emptyLine') :
+                                                i18n.t('routingProduct.emptyHint') }}
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </section>
+                </ng-template>
+
+            </p-splitter>
+        </ng-template>
+
+        <ng-template #panel>
+            <section class="panel">
+                <div class="panel__head">
+                    <h2 class="panel__title">{{ i18n.t('routingOperation.title') }}</h2>
+                    @if (selectedRouting(); as r) {
+                    <span class="panel__scope">{{ i18n.t('routingOperation.scopeOf', { name: r.routingCode || '—' }) }}</span>
+                    <span class="panel__count">{{ routingOperations().length }}</span>
+                    }
+                </div>
+                <div class="table-scroll">
+                    <p-table #routingOperationTable [value]="routingOperations()" [showGridlines]="true" class="grid"
+                             [globalFilterFields]="filterFields.routingOperation"
+                             (onFilter)="onFiltered('routingOperation', $event.filteredValue)"
+                             [scrollable]="true" scrollHeight="flex">
+                        <ng-template #header>
+                            <tr>
+                                <th class="col-sequence">{{ i18n.t('routingOperation.sequence') }}</th>
+                                <th class="col-operationCode">{{ i18n.t('routingOperation.operationCode') }}</th>
+                                <th class="col-operationName">{{ i18n.t('routingOperation.operationName') }}</th>
+                                <th class="col-machine" colspan="2">{{ i18n.t('routingOperation.machine') }}</th>
+                                <!-- <th class="col-isFinishOperation">{{ i18n.t('routingOperation.isFinishOperation') }}</th>
+                                <th class="col-isOutputOperation">{{ i18n.t('routingOperation.isOutputOperation') }}</th> -->
+                                <th class="col-description">{{ i18n.t('routingOperation.description') }}</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-row>
+                            <tr class="row" [class.row--selected]="selectedRoutingOperation()?.id === row.id"
+                                (click)="selectRoutingOperation(row)" (dblclick)="openEdit()">
+                                <td class="col-sequence"><span class="cell-clamp" [title]="row.sequence ?? ''">{{ row.sequence ?? '—' }}</span></td>
+                                <td class="col-operationCode"><span class="cell-clamp" [title]="row.routingOperationCode || ''">{{ row.routingOperationCode || '—' }}</span></td>
+                                <td class="col-operationName"><span class="cell-clamp" [title]="row.routingOperationName || ''">{{ row.routingOperationName || '—' }}</span></td>
+                                <td class="col-machine"><span class="cell-clamp" [title]="machineLabel(row.machineId) || ''">{{ machineLabel(row.machineId) || '—' }}</span></td>
+                                <td class="col-isFinishOperation">
+                                    <!-- @if (row.isFinishOperation) {
+                                    <svg class="check-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                         stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                    } @else {
+                                    <span class="muted">—</span>
+                                    } -->
+
+                                    @if (row.isFinishOperation) {
+                                    <p-tag severity="success" [value]="i18n.t('routingOperation.isFinishOperation')" [rounded]="true" />
+                                    }
+
+                                    @if (row.isOutputOperation) {
+                                    <p-tag severity="warn" [value]="i18n.t('routingOperation.isOutputOperation')" [rounded]="true"
+                                           [ngStyle]="{'margin-top':'5px'}" />
+                                    }
+                                </td>
+                                <!-- <td class="col-isOutputOperation">
+                                    @if (row.isOutputOperation) {
+                                    <svg class="check-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                         stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                    } @else {
+                                    <span class="muted">—</span>
+                                    }
+                                </td> -->
+                                <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
+                            </tr>
+                        </ng-template>
+                        <ng-template #emptymessage>
+                            <tr>
+                                <td colspan="7">
+                                    <p class="empty">
+                                        {{ selectedRouting() ? i18n.t('routingOperation.emptyLine') :
+                                        i18n.t('routingOperation.emptyHint') }}
+                                    </p>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </section>
+        </ng-template>
+
+    </p-splitter>
+</div>
+
+<p-dialog [header]="dialogTitle()" [visible]="dialogOpen()" (visibleChange)="dialogOpen.set($event)" [modal]="true"
+          [draggable]="false" [resizable]="false" [style]="{ width: '70vw', height: '75vh' }">
+
+    <div class="form">
+        @if (formError()) {
+        <div class="form__error">{{ formError() }}</div>
+        }
+
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-4">
+                <label for="r-version">{{ i18n.t('routing.version') }} <span class="req">*</span></label>
+                <input pInputText id="r-version" name="version" [(ngModel)]="form.version" autocomplete="off" />
+            </div>
+            <div class="field col-24 col-md-12 col-lg-6">
+                <label for="r-routingCode">
+                    {{ i18n.t('routing.code') }}
+                    <span class="req">*</span>
+                </label>
+                <input pInputText id="r-routingCode" name="routingCode" [(ngModel)]="form.routingCode" autocomplete="off" />
+            </div>
+            <div class="field col-24 col-md-12 col-lg-8">
+                <label for="r-routingName">
+                    {{ i18n.t('routing.name') }}
+                    <span class="req">*</span>
+                </label>
+                <input pInputText id="r-routingName" name="routingName" [(ngModel)]="form.routingName" autocomplete="off" />
+            </div>
+            <div class="field col-24 col-md-12 col-lg-6">
+                <label for="r-dateEffective">{{ i18n.t('routing.dateEffective') }}</label>
+                <input pInputText type="date" id="r-dateEffective" name="dateEffective" [(ngModel)]="form.dateEffective" />
+            </div>
+        </div>
+
+        <div class="field field--inline">
+            <p-toggleswitch inputId="r-isActive" [(ngModel)]="form.isActive" />
+            <label for="r-isActive">{{ i18n.t('routing.active') }}</label>
+        </div>
+
+        <section class="panel lines">
+            <p-tabs [value]="'operation'">
+                <p-tablist>
+                    <p-tab value="operation">{{ i18n.t('routingOperation.title') }}</p-tab>
+                    <p-tab value="product">{{ i18n.t('routingProduct.title') }}</p-tab>
+                </p-tablist>
+
+                <p-tabpanels>
+                    <p-tabpanel value="operation">
+                        <section class="panel lines">
+                            <div class="panel__head">
+                                <h2 class="panel__title">{{ i18n.t('routingOperation.title') }}</h2>
+                                <span class="panel__scope">
+                                    {{ i18n.t('routingOperation.lineCount', { count: detailRows().length }) }}
+                                </span>
+                                <button type="button" class="lines__add" (click)="addDetailRow()">
+                                    <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="1.8">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    <span>{{ i18n.t('routingOperation.addLine') }}</span>
+                                </button>
+                            </div>
+
+                            <div class="lines__scroll">
+                                <p-table [value]="detailRows()"
+                                         dataKey="id"
+                                         [showGridlines]="true"
+                                         class="grid grid--edit"
+                                         scrollable="true"
+                                         scrollHeight="flex">
+                                    <ng-template #header>
+                                        <tr>
+                                            <th class="col-idx">#</th>
+                                            <!-- <th class="col-sequence">{{ i18n.t('routingOperation.sequence') }}</th> -->
+                                            <th class="col-operationCode">
+                                                {{ i18n.t('routingOperation.operationCode') }}
+                                                <span class="req">*</span>
+                                            </th>
+                                            <th class="col-operationName">
+                                                {{ i18n.t('routingOperation.operationName') }}
+                                                <span class="req">*</span>
+                                            </th>
+                                            <th class="col-machine" colspan="2">{{ i18n.t('routingOperation.machine') }}</th>
+                                            <!-- <th class="col-isFinishOperation">{{ i18n.t('routingOperation.isFinishOperation') }}</th> -->
+                                            <!-- <th class="col-isOutputOperation">{{ i18n.t('routingOperation.isOutputOperation') }}</th> -->
+                                            <th class="col-description">{{ i18n.t('routingOperation.description') }}</th>
+                                            <th class="col-act">{{ i18n.t('common.actions') }}</th>
+                                        </tr>
+                                    </ng-template>
+
+                                    <ng-template #body let-row let-i="rowIndex">
+                                        <tr class="row row--edit">
+                                            <td class="col-idx">{{ i + 1 }}</td>
+                                            <!-- <td class="col-sequence">
+                                                <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
+                                                               [(ngModel)]="row.sequence"
+                                                               mode="decimal"
+                                                               [showButtons]="true"
+                                                               [min]="1" />
+                                            </td> -->
+                                            <td class="col-operationCode">
+                                                <input pInputText class="cell-input" [(ngModel)]="row.routingOperationCode" autocomplete="off" />
+                                            </td>
+                                            <td class="col-operationName">
+                                                <input pInputText class="cell-input" [(ngModel)]="row.routingOperationName" autocomplete="off" />
+                                            </td>
+                                            <td class="col-machine">
+                                                <p-select [options]="machineOptions()"
+                                                          [group]="true"
+                                                          optionGroupLabel="label"
+                                                          optionGroupChildren="items"
+                                                          optionLabel="label"
+                                                          optionValue="value"
+                                                          [(ngModel)]="row.machineId"
+                                                          [filter]="true"
+                                                          filterBy="label"
+                                                          [showClear]="true"
+                                                          [placeholder]="i18n.t('routingOperation.selectMachine')"
+                                                          appendTo="body"
+                                                          class="w-full">
+                                                    <ng-template #group let-group>
+                                                        <div class="group-picker__head">
+                                                            <i class="pi pi-folder"></i>
+                                                            <span class="group-picker__label">{{ group.label }}</span>
+                                                            <span class="group-picker__count">{{ group.items.length }}</span>
+                                                        </div>
+                                                    </ng-template>
+                                                </p-select>
+                                            </td>
+                                            <td class="col-isFinishOperation">
+                                                <div class="flex items-center">
+                                                    <p-checkbox [inputId]="'r-isFinishOperation-' + i" name="r-isFinishOperation" binary="true" [(ngModel)]="row.isFinishOperation" />
+                                                    <label [for]="'r-isFinishOperation-' + i" class="ml-2"
+                                                           [ngStyle]="{'text-wrap':'nowrap'}">
+                                                        {{ i18n.t('routingOperation.isFinishOperation') }}
+                                                    </label>
+                                                </div>
+                                                <div class="flex items-center" [ngStyle]="{'margin-top':'10px'}">
+                                                    <p-checkbox [inputId]="'r-isOutputOperation-' + i" name="r-isOutputOperation" binary="true" [(ngModel)]="row.isOutputOperation" />
+                                                    <label [for]="'r-isOutputOperation-' + i" class="ml-2"
+                                                           [ngStyle]="{'text-wrap':'nowrap'}">
+                                                        {{ i18n.t('routingOperation.isOutputOperation') }}
+                                                    </label>
+                                                </div>
+                                            </td>
+                                            <!-- <td class="col-isOutputOperation">
+                                                <p-checkbox [binary]="true" [(ngModel)]="row.isOutputOperation" />
+                                            </td> -->
+                                            <td class="col-description">
+                                                <textarea pTextarea
+                                                          class="cell-input"
+                                                          autocomplete="off"
+                                                          rows="2"
+                                                          [(ngModel)]="row.description"></textarea>
+                                            </td>
+                                            <td class="col-act">
+                                                <button type="button"
+                                                        class="row-del"
+                                                        [title]="i18n.t('routingOperation.removeLine')"
+                                                        [attr.aria-label]="i18n.t('routingOperation.removeLine')"
+                                                        (click)="removeDetailRow(row)">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                                    </svg>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+
+                                    <ng-template #emptymessage>
+                                        <tr>
+                                            <td colspan="9">
+                                                <p class="empty">{{ i18n.t('routingOperation.emptyLine') }}</p>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
+                        </section>
+                    </p-tabpanel>
+
+                    <p-tabpanel value="product">
+                        <section class="panel lines">
+                            <div class="panel__head">
+                                <h2 class="panel__title">{{ i18n.t('routingProduct.title') }}</h2>
+                                <span class="panel__scope">
+                                    {{ i18n.t('routingOperation.lineCount', { count: productRows().length }) }}
+                                </span>
+                                <button type="button" class="lines__add" (click)="addProductRow()">
+                                    <svg class="tool__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="1.8">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    <span>{{ i18n.t('routingOperation.addLine') }}</span>
+                                </button>
+                            </div>
+
+                            <div class="lines__scroll">
+                                <p-table [value]="productRows()"
+                                         dataKey="id"
+                                         [showGridlines]="true"
+                                         class="grid grid--edit"
+                                         scrollable="true"
+                                         scrollHeight="flex">
+                                    <ng-template #header>
+                                        <tr>
+                                            <th class="col-idx">#</th>
+                                            <th class="col-routingProduct">{{ i18n.t('routingProduct.product') }}</th>
+                                            <th class="col-act">{{ i18n.t('common.actions') }}</th>
+                                        </tr>
+                                    </ng-template>
+
+                                    <ng-template #body let-row let-i="rowIndex">
+                                        <tr class="row row--edit">
+                                            <td class="col-idx">{{ i + 1 }}</td>
+                                            <td class="col-routingProduct">
+                                                <p-select [options]="productOptions(2)"
+                                                          optionLabel="label"
+                                                          optionValue="value"
+                                                          [(ngModel)]="row.productId"
+                                                          [filter]="true"
+                                                          filterBy="label"
+                                                          [resetFilterOnHide]="true"
+                                                          [filterPlaceholder]="i18n.t('common.search')"
+                                                          [placeholder]="i18n.t('bomDetail.selectProduct')"
+                                                          [emptyFilterMessage]="i18n.t('bomDetail.noProduct')"
+                                                          appendTo="body"
+                                                          class="w-full"
+                                                          panelStyleClass="grid-picker"
+                                                          scrollHeight="18rem">
+
+                                                    <ng-template #header>
+                                                        <div class="picker-row picker-row--head">
+                                                            <span class="picker-cell">{{ i18n.t('product.code') }}</span>
+                                                            <span class="picker-cell">{{ i18n.t('product.name') }}</span>
+                                                            <span class="picker-cell picker-cell--center">{{ i18n.t('product.unit') }}</span>
+                                                            <span class="picker-cell">{{ i18n.t('product.drawingNo') }}</span>
+                                                            <span class="picker-cell picker-cell--center">{{ i18n.t('common.status') }}</span>
+                                                        </div>
+                                                    </ng-template>
+
+                                                    <ng-template #item let-opt>
+                                                        <div class="picker-row">
+                                                            <span class="picker-cell picker-cell--code">{{ opt.code }}</span>
+                                                            <span class="picker-cell" [title]="opt.name">{{ opt.name }}</span>
+                                                            <span class="picker-cell picker-cell--center">{{ opt.unit || '—' }}</span>
+                                                            <span class="picker-cell picker-cell--muted" [title]="opt.drawingNo">
+                                                                {{ opt.drawingNo || '—' }}
+                                                            </span>
+                                                            <span class="picker-cell picker-cell--center">
+                                                                @if (opt.statusLabel) {
+                                                                <p-tag [severity]="opt.statusSeverity" [value]="opt.statusLabel" [rounded]="true" />
+                                                                } @else {
+                                                                <span class="picker-cell--muted">—</span>
+                                                                }
+                                                            </span>
+                                                        </div>
+                                                    </ng-template>
+                                                </p-select>
+                                                @if (productName(row.productId); as pName) {
+                                                <span class="cell-clamp" [title]="pName"
+                                                      [ngStyle]="{'margin-top':'.25rem'}">
+                                                    {{ pName }}
+                                                </span>
+                                                }
+                                            </td>
+                                            <td class="col-act">
+                                                <button type="button"
+                                                        class="row-del"
+                                                        [title]="i18n.t('routingOperation.removeLine')"
+                                                        [attr.aria-label]="i18n.t('routingOperation.removeLine')"
+                                                        (click)="removeProductRow(row)">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                                    </svg>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+
+                                    <ng-template #emptymessage>
+                                        <tr>
+                                            <td colspan="3">
+                                                <p class="empty">{{ i18n.t('routingProduct.emptyLine') }}</p>
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
+                        </section>
+                    </p-tabpanel>
+                </p-tabpanels>
+            </p-tabs>
+        </section>
+    </div>
+
+    <ng-template #footer>
+        <button pButton type="button" severity="secondary" text [disabled]="saving()" (click)="dialogOpen.set(false)">
+            <span pButtonLabel>{{ i18n.t('common.cancel') }}</span>
+        </button>
+        <button pButton type="button" [disabled]="saving()" (click)="save()">
+            <span pButtonLabel>{{ saving() ? i18n.t('common.saving') : i18n.t('common.save') }}</span>
+        </button>
+    </ng-template>
+</p-dialog>
+
+<p-confirmDialog />
+<p-toast position="top-right" />

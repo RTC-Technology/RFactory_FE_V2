@@ -489,3 +489,12 @@
     page-break-inside: avoid;
   }
 }
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+:host ::ng-deep {
+	.p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
+}

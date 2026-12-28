@@ -1,1 +1,72 @@
 @use '../../shared/styles/master-detail';
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+.grid {
+	.col-ruleName {
+		width: 220px;
+		min-width: 180px;
+	}
+
+	.col-prefix {
+		width: 110px;
+		min-width: 100px;
+		max-width: 120px;
+		text-align: center;
+	}
+
+	.col-suffix {
+		width: 110px;
+		min-width: 100px;
+		max-width: 120px;
+		text-align: center;
+	}
+
+	.col-dateFormat {
+		width: 110px;
+		min-width: 95px;
+		max-width: 125px;
+		text-align: center;
+	}
+
+	.col-separator {
+		width: 95px;
+		min-width: 85px;
+		max-width: 105px;
+		text-align: center;
+	}
+
+	.col-sequenceLength {
+		width: 110px;
+		min-width: 100px;
+		max-width: 120px;
+		text-align: center;
+	}
+
+	.col-sequenceResetType {
+		width: 150px;
+		min-width: 130px;
+	}
+
+	.col-pattern {
+		width: 220px;
+		min-width: 180px;
+	}
+
+	.col-remark {
+		width: 240px;
+		min-width: 200px;
+	}
+
+	.col-ruleCode {
+		width: 150px;
+		min-width: 130px;
+	}
+}
+
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
+}

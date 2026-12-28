@@ -62,10 +62,10 @@
       </ng-template>
       <ng-template pTemplate="body" let-ord>
         <tr [pSelectableRow]="ord">
-          <td>{{ ord.orderDate | date:'dd/MM/yyyy' }}</td>
+          <td><span class="cell-clamp" [title]="(ord.orderDate | date:'dd/MM/yyyy') || ''">{{ ord.orderDate | date:'dd/MM/yyyy' }}</span></td>
           <td><strong>{{ ord.orderNo }}</strong></td>
-          <td>{{ sourceTypeLabel(ord.sourceType) }}</td>
-          <td>{{ ord.factoryName || '-' }}</td>
+          <td><span class="cell-clamp" [title]="sourceTypeLabel(ord.sourceType)">{{ sourceTypeLabel(ord.sourceType) }}</span></td>
+          <td><span class="cell-clamp" [title]="ord.factoryName || '-'">{{ ord.factoryName || '-' }}</span></td>
           <td><p-tag [value]="statusMeta(ord.status).label" [severity]="statusMeta(ord.status).severity"></p-tag></td>
           <td>
             <div class="progress-mini">
@@ -79,7 +79,7 @@
               <span class="font-mono text-xs">{{ ord.recoveryProgressPercent }}%</span>
             </div>
           </td>
-          <td>{{ ord.dueDate ? (ord.dueDate | date:'dd/MM/yyyy') : '-' }}</td>
+          <td><span class="cell-clamp" [title]="ord.dueDate ? (ord.dueDate | date:'dd/MM/yyyy') : '-'">{{ ord.dueDate ? (ord.dueDate | date:'dd/MM/yyyy') : '-' }}</span></td>
           <td class="text-center">
             <div class="action-row">
               <button pButton icon="pi pi-chart-line" class="p-button-text p-button-sm p-button-success" (click)="openProgress(ord); $event.stopPropagation()" title="Xem tiến độ & Thống kê"></button>
@@ -113,9 +113,9 @@
           </ng-template>
           <ng-template pTemplate="body" let-s>
             <tr>
-              <td>{{ s.sourceProductCode }}</td><td>{{ s.sourceProductName }}</td><td>{{ s.sourceDocNo || '-' }}</td><td>{{ s.disassemblyBomCode || '-' }}</td>
-              <td class="text-right font-mono">{{ s.sourceQty }} {{ s.unitName }}</td>
-              <td class="text-right font-mono">{{ s.issuedQty }}</td>
+              <td><span class="cell-clamp" [title]="s.sourceProductCode">{{ s.sourceProductCode }}</span></td><td><span class="cell-clamp" [title]="s.sourceProductName">{{ s.sourceProductName }}</span></td><td><span class="cell-clamp" [title]="s.sourceDocNo || '-'">{{ s.sourceDocNo || '-' }}</span></td><td><span class="cell-clamp" [title]="s.disassemblyBomCode || '-'">{{ s.disassemblyBomCode || '-' }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="(s.sourceQty) + ' ' + (s.unitName)">{{ s.sourceQty }} {{ s.unitName }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="s.issuedQty">{{ s.issuedQty }}</span></td>
               <td class="text-right font-mono"><strong>{{ s.disassembledQty }}</strong></td>
             </tr>
           </ng-template>
@@ -129,12 +129,12 @@
           </ng-template>
           <ng-template pTemplate="body" let-r>
             <tr>
-              <td>{{ r.recoveredProductCode }}</td><td>{{ r.recoveredProductName }}</td>
-              <td>{{ r.outputNature === 2 ? 'Phụ phẩm' : 'Thành phẩm chính' }}</td>
-              <td class="text-right font-mono">{{ r.plannedQty }} {{ r.unitName }}</td>
+              <td><span class="cell-clamp" [title]="r.recoveredProductCode">{{ r.recoveredProductCode }}</span></td><td><span class="cell-clamp" [title]="r.recoveredProductName">{{ r.recoveredProductName }}</span></td>
+              <td><span class="cell-clamp" [title]="r.outputNature === 2 ? 'Phụ phẩm' : 'Thành phẩm chính'">{{ r.outputNature === 2 ? 'Phụ phẩm' : 'Thành phẩm chính' }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="(r.plannedQty) + ' ' + (r.unitName)">{{ r.plannedQty }} {{ r.unitName }}</span></td>
               <td class="text-right font-mono"><strong>{{ r.actualRecoveredQty }}</strong></td>
-              <td class="text-right font-mono">{{ r.qcPassedQty }}</td>
-              <td class="text-right font-mono">{{ r.receivedWarehouseQty }}</td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="r.qcPassedQty">{{ r.qcPassedQty }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="r.receivedWarehouseQty">{{ r.receivedWarehouseQty }}</span></td>
             </tr>
           </ng-template>
         </p-table>
@@ -236,9 +236,9 @@
         </ng-template>
         <ng-template pTemplate="body" let-p>
           <tr>
-            <td>{{ p.sourceProductName }}</td><td>{{ p.productName }}</td>
-            <td>{{ p.nature === 2 ? 'Phụ phẩm' : 'Thành phẩm chính' }}</td>
-            <td class="text-right font-mono">{{ p.rateOrQty }}</td>
+            <td><span class="cell-clamp" [title]="p.sourceProductName">{{ p.sourceProductName }}</span></td><td><span class="cell-clamp" [title]="p.productName">{{ p.productName }}</span></td>
+            <td><span class="cell-clamp" [title]="p.nature === 2 ? 'Phụ phẩm' : 'Thành phẩm chính'">{{ p.nature === 2 ? 'Phụ phẩm' : 'Thành phẩm chính' }}</span></td>
+            <td class="text-right font-mono"><span class="cell-clamp" [title]="p.rateOrQty">{{ p.rateOrQty }}</span></td>
             <td class="text-right font-mono"><strong>{{ p.plannedQty }}</strong></td>
           </tr>
         </ng-template>
@@ -260,8 +260,8 @@
       <ng-template pTemplate="body" let-row>
         <tr>
           <td><p-checkbox [binary]="true" [(ngModel)]="row.selected"></p-checkbox></td>
-          <td>{{ row.line.sourceDocNo }}</td>
-          <td>{{ row.line.recoveredProductCode }} - {{ row.line.recoveredProductName }}</td>
+          <td><span class="cell-clamp" [title]="row.line.sourceDocNo">{{ row.line.sourceDocNo }}</span></td>
+          <td><span class="cell-clamp" [title]="(row.line.recoveredProductCode) + ' - ' + (row.line.recoveredProductName)">{{ row.line.recoveredProductCode }} - {{ row.line.recoveredProductName }}</span></td>
           <td><input type="number" step="0.01" min="0" [(ngModel)]="row.requestedQty" class="p-inputtext w-full text-right" /></td>
           <td>
             <p-select
@@ -347,10 +347,10 @@
           </ng-template>
           <ng-template pTemplate="body" let-s>
             <tr>
-              <td>{{ s.sourceProductCode }} - {{ s.sourceProductName }}</td>
-              <td class="text-right font-mono">{{ s.sourceQty }} {{ s.unitName }}</td>
+              <td><span class="cell-clamp" [title]="(s.sourceProductCode) + ' - ' + (s.sourceProductName)">{{ s.sourceProductCode }} - {{ s.sourceProductName }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="(s.sourceQty) + ' ' + (s.unitName)">{{ s.sourceQty }} {{ s.unitName }}</span></td>
               <td class="text-right font-mono"><strong>{{ s.disassembledQty }}</strong></td>
-              <td class="text-right font-mono">{{ s.progressPercent }}%</td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="(s.progressPercent) + '%'">{{ s.progressPercent }}%</span></td>
               <td>
                 <p-select [options]="issueStatusOptions" optionLabel="label" optionValue="value" [ngModel]="s.issueStatus" (ngModelChange)="changeIssueStatus(po.id, s.id, $event)" appendTo="body" styleClass="w-full"></p-select>
               </td>
@@ -366,13 +366,13 @@
           </ng-template>
           <ng-template pTemplate="body" let-r>
             <tr>
-              <td>{{ r.recoveredProductCode }} - {{ r.recoveredProductName }}</td>
-              <td>{{ r.outputNature === 2 ? 'Phụ phẩm' : 'TP chính' }}</td>
-              <td class="text-right font-mono">{{ r.plannedQty }}</td>
+              <td><span class="cell-clamp" [title]="(r.recoveredProductCode) + ' - ' + (r.recoveredProductName)">{{ r.recoveredProductCode }} - {{ r.recoveredProductName }}</span></td>
+              <td><span class="cell-clamp" [title]="r.outputNature === 2 ? 'Phụ phẩm' : 'TP chính'">{{ r.outputNature === 2 ? 'Phụ phẩm' : 'TP chính' }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="r.plannedQty">{{ r.plannedQty }}</span></td>
               <td class="text-right font-mono"><strong>{{ r.actualRecoveredQty }}</strong></td>
-              <td class="text-right font-mono">{{ r.qcPassedQty }}</td>
-              <td class="text-right font-mono">{{ r.receivedWarehouseQty }}</td>
-              <td class="text-right font-mono">{{ r.progressPercent }}%</td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="r.qcPassedQty">{{ r.qcPassedQty }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="r.receivedWarehouseQty">{{ r.receivedWarehouseQty }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="(r.progressPercent) + '%'">{{ r.progressPercent }}%</span></td>
             </tr>
           </ng-template>
         </p-table>
@@ -385,7 +385,7 @@
           </ng-template>
           <ng-template pTemplate="body" let-op>
             <tr>
-              <td>{{ op.sequenceNo }}</td><td>{{ op.operationCode }}</td><td>{{ op.operationName }}</td>
+              <td><span class="cell-clamp" [title]="op.sequenceNo">{{ op.sequenceNo }}</span></td><td><span class="cell-clamp" [title]="op.operationCode">{{ op.operationCode }}</span></td><td><span class="cell-clamp" [title]="op.operationName">{{ op.operationName }}</span></td>
               <td>
                 <p-select [options]="opStatusOptions" optionLabel="label" optionValue="value" [ngModel]="op.status" (ngModelChange)="changeOperationStatus(po.id, op.id, $event)" appendTo="body" styleClass="w-full"></p-select>
               </td>
@@ -401,9 +401,9 @@
           </ng-template>
           <ng-template pTemplate="body" let-t>
             <tr>
-              <td><strong>{{ t.ticketNo }}</strong></td><td>{{ t.ticketDate | date:'dd/MM/yyyy' }}</td>
-              <td>{{ t.startTime | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ t.endTime | date:'dd/MM/yyyy HH:mm' }}</td>
-              <td class="text-right font-mono">{{ t.actualDurationMinutes }}</td><td class="text-right font-mono">{{ t.downtimeMinutes }}</td>
+              <td><strong>{{ t.ticketNo }}</strong></td><td><span class="cell-clamp" [title]="(t.ticketDate | date:'dd/MM/yyyy') || ''">{{ t.ticketDate | date:'dd/MM/yyyy' }}</span></td>
+              <td><span class="cell-clamp" [title]="(t.startTime | date:'dd/MM/yyyy HH:mm') || ''">{{ t.startTime | date:'dd/MM/yyyy HH:mm' }}</span></td><td><span class="cell-clamp" [title]="(t.endTime | date:'dd/MM/yyyy HH:mm') || ''">{{ t.endTime | date:'dd/MM/yyyy HH:mm' }}</span></td>
+              <td class="text-right font-mono"><span class="cell-clamp" [title]="t.actualDurationMinutes">{{ t.actualDurationMinutes }}</span></td><td class="text-right font-mono"><span class="cell-clamp" [title]="t.downtimeMinutes">{{ t.downtimeMinutes }}</span></td>
             </tr>
           </ng-template>
         </p-table>

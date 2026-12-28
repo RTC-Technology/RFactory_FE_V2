@@ -62,7 +62,7 @@
       <div class="table-scroll">
         <p-table
           #typeTable [value]="types()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields.type" (onFilter)="onFiltered('type', $event.filteredValue)">
+          [globalFilterFields]="filterFields.type" (onFilter)="onFiltered('type', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-code">{{ i18n.t('machine.typeCode') }}</th>
@@ -72,8 +72,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedType()?.id === row.id"
                 (click)="selectType(row)" (dblclick)="openEdit('type')">
-              <td class="col-code"><span class="cell-clamp">{{ row.machineTypeCode }}</span></td>
-              <td><span class="cell-clamp">{{ row.machineTypeName }}</span></td>
+              <td class="col-code"><span class="cell-clamp" [title]="row.machineTypeCode">{{ row.machineTypeCode }}</span></td>
+              <td><span class="cell-clamp" [title]="row.machineTypeName">{{ row.machineTypeName }}</span></td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -119,7 +119,7 @@
       <div class="table-scroll">
         <p-table
           #machineTable [value]="machines()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields.machine" (onFilter)="onFiltered('machine', $event.filteredValue)">
+          [globalFilterFields]="filterFields.machine" (onFilter)="onFiltered('machine', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-code">{{ i18n.t('machine.machineCode') }}</th>
@@ -131,8 +131,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedMachine()?.id === row.id"
                 (click)="selectMachine(row)" (dblclick)="openEdit('machine')">
-              <td class="col-code"><span class="cell-clamp">{{ row.machineCode }}</span></td>
-              <td><span class="cell-clamp">{{ row.machineName }}</span></td>
+              <td class="col-code"><span class="cell-clamp" [title]="row.machineCode">{{ row.machineCode }}</span></td>
+              <td><span class="cell-clamp" [title]="row.machineName">{{ row.machineName }}</span></td>
               <td class="col-line">
                 @if (lineLabel(row.lineId); as label) {
                   {{ label }}

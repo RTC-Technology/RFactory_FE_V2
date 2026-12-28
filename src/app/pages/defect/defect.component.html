@@ -76,10 +76,10 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedGroup()?.id === row.id"
                                 (click)="selectGroup(row)" (dblclick)="openEdit('defectGroup')">
-                                <td class="col-code"><span class="cell-clamp">{{ row.sortOrder || '—' }}</span></td>
-                                <td class="col-code"><span class="cell-clamp">{{ row.groupCode || '—' }}</span></td>
-                                <td class="col-name"><span class="cell-clamp">{{ row.groupName || '—' }}</span></td>
-                                <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.sortOrder || ''">{{ row.sortOrder || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.groupCode || ''">{{ row.groupCode || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp" [title]="row.groupName || ''">{{ row.groupName || '—' }}</span></td>
+                                <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.isActive) {
                                     <p-tag severity="success" [value]="i18n.t('productionTeam.active')" [rounded]="true" />
@@ -138,11 +138,11 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedDefect()?.id === row.id"
                                 (click)="selectDefect(row)" (dblclick)="openEdit('defect')">
-                                <td class="col-code"><span class="cell-clamp">{{ row.sortOrder || '—' }}</span></td>
-                                <td class="col-code"><span class="cell-clamp">{{ row.defectCode || '—' }}</span></td>
-                                <td class="col-name"><span class="cell-clamp">{{ row.defectName || '—' }}</span></td>
-                                <td class="col-shortName"><span class="cell-clamp">{{ row.shortName || '—' }}</span></td>
-                                <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.sortOrder || ''">{{ row.sortOrder || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.defectCode || ''">{{ row.defectCode || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp" [title]="row.defectName || ''">{{ row.defectName || '—' }}</span></td>
+                                <td class="col-shortName"><span class="cell-clamp" [title]="row.shortName || ''">{{ row.shortName || '—' }}</span></td>
+                                <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (severityOf(row.severity); as s) {
                                     <p-tag [severity]="s.severity" [value]="i18n.t(s.labelKey)" [rounded]="true" />
@@ -216,8 +216,8 @@
         </div>
         }
         @if (dialogKind() === 'defect'){
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="d-group">
                     {{ i18n.t('defect.group') }}
                     <span class="req">*</span>
@@ -228,21 +228,21 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('defect.group.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-4">
                 <label for="d-sortOrder">
                     {{ i18n.t('defect.sortOrder') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText type="number" min="0" id="d-sortOrder" name="sortOrder" [(ngModel)]="form.sortOrder" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="d-defectCode">
                     {{ i18n.t('defect.defectCode') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="d-defectCode" name="defectCode" [(ngModel)]="form.defectCode" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="d-severity">
                     {{ i18n.t('defect.severity') }}
                     <span class="req">*</span>

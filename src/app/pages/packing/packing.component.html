@@ -80,14 +80,14 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedCheck()?.id === row.id"
                                 (click)="selectCheck(row)" (dblclick)="openEdit()">
-                                <td class="col-checkNo"><span class="cell-clamp">{{ row.checkNo || '—' }}</span></td>
-                                <td class="col-warehouse"><span class="cell-clamp">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
-                                <td class="col-pickingPlan"><span class="cell-clamp">{{ pickingPlanLabel(row.pickingPlanId) || '—' }}</span></td>
-                                <td class="col-status"><span class="cell-clamp">{{ statusLabel(row.status) || '—' }}</span></td>
-                                <td class="col-checkedBy"><span class="cell-clamp">{{ employeeLabel(row.checkedBy) || '—' }}</span></td>
-                                <td class="col-startedAt"><span class="cell-clamp">{{ row.startedAt ? (row.startedAt | date) : '—' }}</span></td>
-                                <td class="col-completedAt"><span class="cell-clamp">{{ row.completedAt ? (row.completedAt | date) : '—' }}</span></td>
-                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                <td class="col-checkNo"><span class="cell-clamp" [title]="row.checkNo || ''">{{ row.checkNo || '—' }}</span></td>
+                                <td class="col-warehouse"><span class="cell-clamp" [title]="warehouseLabel(row.warehouseId) || ''">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
+                                <td class="col-pickingPlan"><span class="cell-clamp" [title]="pickingPlanLabel(row.pickingPlanId) || ''">{{ pickingPlanLabel(row.pickingPlanId) || '—' }}</span></td>
+                                <td class="col-status"><span class="cell-clamp" [title]="statusLabel(row.status) || ''">{{ statusLabel(row.status) || '—' }}</span></td>
+                                <td class="col-checkedBy"><span class="cell-clamp" [title]="employeeLabel(row.checkedBy) || ''">{{ employeeLabel(row.checkedBy) || '—' }}</span></td>
+                                <td class="col-startedAt"><span class="cell-clamp" [title]="row.startedAt ? (row.startedAt | date) : ''">{{ row.startedAt ? (row.startedAt | date) : '—' }}</span></td>
+                                <td class="col-completedAt"><span class="cell-clamp" [title]="row.completedAt ? (row.completedAt | date) : ''">{{ row.completedAt ? (row.completedAt | date) : '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -146,27 +146,27 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedCheckItem()?.id === row.id"
                                         (click)="selectCheckItem(row)" (dblclick)="openEdit()">
-                                        <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
-                                        <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
-                                        <td class="col-lot"><span class="cell-clamp">{{ lotLabel(row.lotId) || '—' }}</span></td>
-                                        <td class="col-serialNo"><span class="cell-clamp">{{ row.serialNo || '—' }}</span></td>
+                                        <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
+                                        <td class="col-unit"><span class="cell-clamp" [title]="unitLabel(row.unitId) || ''">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                        <td class="col-lot"><span class="cell-clamp" [title]="lotLabel(row.lotId) || ''">{{ lotLabel(row.lotId) || '—' }}</span></td>
+                                        <td class="col-serialNo"><span class="cell-clamp" [title]="row.serialNo || ''">{{ row.serialNo || '—' }}</span></td>
                                         <td class="col-requiredQty text-right">
-                                            <span class="cell-clamp">{{ row.requiredQty != null ? (row.requiredQty | number:'1.0-2') : 0 }}</span>
+                                            <span class="cell-clamp" [title]="row.requiredQty != null ? (row.requiredQty | number:'1.0-2') : '0'">{{ row.requiredQty != null ? (row.requiredQty | number:'1.0-2') : 0 }}</span>
                                         </td>
                                         <td class="col-pickedQty text-right">
-                                            <span class="cell-clamp">{{ row.pickedQty != null ? (row.pickedQty | number:'1.0-2') : 0 }}</span>
+                                            <span class="cell-clamp" [title]="row.pickedQty != null ? (row.pickedQty | number:'1.0-2') : '0'">{{ row.pickedQty != null ? (row.pickedQty | number:'1.0-2') : 0 }}</span>
                                         </td>
                                         <td class="col-packedQty text-right">
-                                            <span class="cell-clamp">{{ row.packedQty != null ? (row.packedQty | number:'1.0-2') : 0 }}</span>
+                                            <span class="cell-clamp" [title]="row.packedQty != null ? (row.packedQty | number:'1.0-2') : '0'">{{ row.packedQty != null ? (row.packedQty | number:'1.0-2') : 0 }}</span>
                                         </td>
                                         <td class="col-remainingQty text-right">
-                                            <span class="cell-clamp">{{ row.remainingQty != null ? (row.remainingQty | number:'1.0-2') : 0 }}</span>
+                                            <span class="cell-clamp" [title]="row.remainingQty != null ? (row.remainingQty | number:'1.0-2') : '0'">{{ row.remainingQty != null ? (row.remainingQty | number:'1.0-2') : 0 }}</span>
                                         </td>
                                         <td class="col-discrepancyQty text-right">
-                                            <span class="cell-clamp">{{ row.discrepancyQty != null ? (row.discrepancyQty | number:'1.0-2') : 0 }}</span>
+                                            <span class="cell-clamp" [title]="row.discrepancyQty != null ? (row.discrepancyQty | number:'1.0-2') : '0'">{{ row.discrepancyQty != null ? (row.discrepancyQty | number:'1.0-2') : 0 }}</span>
                                         </td>
-                                        <td class="col-status"><span class="cell-clamp">{{ statusItemLabel(row.status) || '—' }}</span></td>
-                                        <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                        <td class="col-status"><span class="cell-clamp" [title]="statusItemLabel(row.status) || ''">{{ statusItemLabel(row.status) || '—' }}</span></td>
+                                        <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
 
                                     </tr>
                                 </ng-template>
@@ -215,28 +215,28 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedPackage()?.id === row.id"
                                         (click)="selectPackage(row)" (dblclick)="openEdit()">
-                                        <td class="col-packageNo"><span class="cell-clamp">{{row.packageNo || '—'}}</span></td>
-                                        <td class="col-packageType"><span class="cell-clamp">{{packageTypeLabel(row.packageType) || '—'}}</span></td>
-                                        <td class="col-barcode"><span class="cell-clamp">{{row.barcode || '—'}}</span></td>
+                                        <td class="col-packageNo"><span class="cell-clamp" [title]="row.packageNo || ''">{{row.packageNo || '—'}}</span></td>
+                                        <td class="col-packageType"><span class="cell-clamp" [title]="packageTypeLabel(row.packageType) || ''">{{packageTypeLabel(row.packageType) || '—'}}</span></td>
+                                        <td class="col-barcode"><span class="cell-clamp" [title]="row.barcode || ''">{{row.barcode || '—'}}</span></td>
                                         <td class="col-weight text-right">
-                                            <span class="cell-clamp">{{ row.weight != null ? (row.weight | number:'1.0-2') : 0 }}</span>
+                                            <span class="cell-clamp" [title]="row.weight != null ? (row.weight | number:'1.0-2') : '0'">{{ row.weight != null ? (row.weight | number:'1.0-2') : 0 }}</span>
                                         </td>
                                         <td class="col-length text-right">
-                                            <span class="cell-clamp">{{ row.length != null ? (row.length | number:'1.0-2') : 0 }}</span>
+                                            <span class="cell-clamp" [title]="row.length != null ? (row.length | number:'1.0-2') : '0'">{{ row.length != null ? (row.length | number:'1.0-2') : 0 }}</span>
                                         </td>
                                         <td class="col-width text-right">
-                                            <span class="cell-clamp">{{ row.width != null ? (row.width | number:'1.0-2') : 0 }}</span>
+                                            <span class="cell-clamp" [title]="row.width != null ? (row.width | number:'1.0-2') : '0'">{{ row.width != null ? (row.width | number:'1.0-2') : 0 }}</span>
                                         </td>
                                         <td class="col-height text-right">
-                                            <span class="cell-clamp">{{ row.height != null ? (row.height | number:'1.0-2') : 0 }}</span>
+                                            <span class="cell-clamp" [title]="row.height != null ? (row.height | number:'1.0-2') : '0'">{{ row.height != null ? (row.height | number:'1.0-2') : 0 }}</span>
                                         </td>
                                         <td class="col-volume text-right">
-                                            <span class="cell-clamp">{{ row.volume != null ? (row.volume | number:'1.0-2') : 0 }}</span>
+                                            <span class="cell-clamp" [title]="row.volume != null ? (row.volume | number:'1.0-2') : '0'">{{ row.volume != null ? (row.volume | number:'1.0-2') : 0 }}</span>
                                         </td>
-                                        <td class="col-status"><span class="cell-clamp">{{statusPackageLabel(row.status) || '—'}}</span></td>
-                                        <td class="col-packedAt"><span class="cell-clamp">{{row.packedAt ? (row.packedAt | date) : '—'}}</span></td>
-                                        <td class="col-packedBy"><span class="cell-clamp">{{employeeLabel(row.packedBy) || '—'}}</span></td>
-                                        <td class="col-remark"><span class="cell-clamp">{{row.remark || '—'}}</span></td>
+                                        <td class="col-status"><span class="cell-clamp" [title]="statusPackageLabel(row.status) || ''">{{statusPackageLabel(row.status) || '—'}}</span></td>
+                                        <td class="col-packedAt"><span class="cell-clamp" [title]="row.packedAt ? (row.packedAt | date) : ''">{{row.packedAt ? (row.packedAt | date) : '—'}}</span></td>
+                                        <td class="col-packedBy"><span class="cell-clamp" [title]="employeeLabel(row.packedBy) || ''">{{employeeLabel(row.packedBy) || '—'}}</span></td>
+                                        <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{row.remark || '—'}}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -274,15 +274,15 @@
                     <div class="form__error">{{ formError() }}</div>
                     }
 
-                    <div class="field-row">
-                        <div class="field">
+                    <div class="field-row field-row--24">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="p-checkNo">
                                 {{ i18n.t('packingCheck.checkNo') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText id="p-checkNo" name="checkNo" [(ngModel)]="form.checkNo" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="p-warehouseId">
                                 {{ i18n.t('packingCheck.warehouse') }}
                                 <span class="req">*</span>
@@ -296,7 +296,7 @@
                                       class="w-full"
                                       [placeholder]="i18n.t('packingCheck.warehouse.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="p-pickingPlanId">
                                 {{ i18n.t('packingCheck.pickingPlan') }}
                                 <span class="req">*</span>
@@ -310,9 +310,7 @@
                                       class="w-full"
                                       [placeholder]="i18n.t('packingCheck.pickingPlan.unset')" />
                         </div>
-                    </div>
-                    <div class="field-row">
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="p-status">
                                 {{ i18n.t('packingCheck.status') }}
                                 <span class="req">*</span>
@@ -326,7 +324,7 @@
                                       class="w-full"
                                       [placeholder]="i18n.t('packingCheck.status.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-8">
                             <label for="p-checkedBy">
                                 {{ i18n.t('packingCheck.checkedBy') }}
                                 <span class="req">*</span>
@@ -340,14 +338,14 @@
                                       class="w-full"
                                       [placeholder]="i18n.t('packingCheck.checkedBy.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-8">
                             <label for="p-startedAt">
                                 {{ i18n.t('packingCheck.startedAt') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText id="p-startedAt" type="datetime-local" name="startedAt" [(ngModel)]="form.startedAt" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-lg-8">
                             <label for="p-completedAt">
                                 {{ i18n.t('packingCheck.completedAt') }}
                                 <span class="req">*</span>
@@ -624,16 +622,15 @@
                                 <div class="form__error">{{ formError() }}</div>
                                 }
 
-                                <div class="field-row">
-                                    <div class="field">
+                                <div class="field-row field-row--24">
+                                    <div class="field col-24 col-md-12 col-lg-6">
                                         <label for="package-packageNo">
                                             {{ i18n.t('packingPackage.packageNo') }}
                                             <span class="req">*</span>
                                         </label>
                                         <input pInputText id="package-packageNo" name="packageNo" [(ngModel)]="pack.packageNo" autocomplete="off" />
                                     </div>
-
-                                    <div class="field">
+                                    <div class="field col-24 col-md-12 col-lg-6">
                                         <label for="package-packageType">
                                             {{ i18n.t('packingPackage.packageType') }}
                                             <span class="req">*</span>
@@ -647,18 +644,14 @@
                                                   class="w-full"
                                                   [placeholder]="i18n.t('packingPackage.packageType.unset')" />
                                     </div>
-
-                                    <div class="field">
+                                    <div class="field col-24 col-md-12 col-lg-6">
                                         <label for="package-barcode">
                                             {{ i18n.t('packingPackage.barcode') }}
                                             <span class="req">*</span>
                                         </label>
                                         <input pInputText id="package-barcode" name="barcode" [(ngModel)]="pack.barcode" autocomplete="off" />
                                     </div>
-                                </div>
-
-                                <div class="field-row">
-                                    <div class="field">
+                                    <div class="field col-24 col-md-12 col-lg-6">
                                         <label for="package-weight">
                                             {{ i18n.t('packingPackage.weight') }}
                                             <span class="req">*</span>
@@ -672,7 +665,7 @@
                                                        [maxFractionDigits]="2"
                                                        locale="en-US" />
                                     </div>
-                                    <div class="field">
+                                    <div class="field col-24 col-md-12 col-lg-6">
                                         <label for="package-length">
                                             {{ i18n.t('packingPackage.length') }}
                                             <span class="req">*</span>
@@ -686,7 +679,7 @@
                                                        [maxFractionDigits]="2"
                                                        locale="en-US" />
                                     </div>
-                                    <div class="field">
+                                    <div class="field col-24 col-md-12 col-lg-6">
                                         <label for="package-width">
                                             {{ i18n.t('packingPackage.width') }}
                                             <span class="req">*</span>
@@ -700,7 +693,7 @@
                                                        [maxFractionDigits]="2"
                                                        locale="en-US" />
                                     </div>
-                                    <div class="field">
+                                    <div class="field col-24 col-md-12 col-lg-6">
                                         <label for="package-height">
                                             {{ i18n.t('packingPackage.height') }}
                                             <span class="req">*</span>
@@ -714,7 +707,7 @@
                                                        [maxFractionDigits]="2"
                                                        locale="en-US" />
                                     </div>
-                                    <div class="field">
+                                    <div class="field col-24 col-md-12 col-lg-6">
                                         <label for="package-volume">
                                             {{ i18n.t('packingPackage.volume') }}
                                             <span class="req">*</span>
@@ -728,12 +721,7 @@
                                                        [maxFractionDigits]="2"
                                                        locale="en-US" />
                                     </div>
-
-
-                                </div>
-
-                                <div class="field-row">
-                                    <div class="field">
+                                    <div class="field col-24 col-md-12 col-lg-8">
                                         <label for="package-status">
                                             {{ i18n.t('packingPackage.status') }}
                                             <span class="req">*</span>
@@ -747,16 +735,14 @@
                                                   class="w-full"
                                                   [placeholder]="i18n.t('packingPackage.status.unset')" />
                                     </div>
-
-                                    <div class="field">
+                                    <div class="field col-24 col-md-12 col-lg-8">
                                         <label for="package-packedAt">
                                             {{ i18n.t('packingPackage.packedAt') }}
                                             <span class="req">*</span>
                                         </label>
                                         <input pInputText id="package-packedAt" type="datetime-local" name="packedAt" [(ngModel)]="pack.packedAt" autocomplete="off" />
                                     </div>
-
-                                    <div class="field">
+                                    <div class="field col-24 col-lg-8">
                                         <label for="package-quantity">
                                             {{ i18n.t('packingPackage.quantity') }}
                                             <span class="req">*</span>

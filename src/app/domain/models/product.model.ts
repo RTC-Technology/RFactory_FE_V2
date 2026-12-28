@@ -82,6 +82,12 @@ export interface BomDetailDto {
 	fixedScrapQty?: number | null;
 }
 
+export interface BomProductDto {
+	id: number;
+	bomId: number;
+	productId?: number | null;
+}
+
 export interface UnitDto {
 	id: number;
 	unitCategoryId?: number | null;
@@ -183,9 +189,11 @@ export type ProductRequest = Omit<ProductDto, 'id'> & {
 	routings?: RoutingRequest[]
 };
 export type BomRequest = Omit<BomDto, 'id'> & {
-	bomDetails?: BomDetailRequest[]
+	bomDetails?: BomDetailRequest[],
+	bomProducts?: BomProductRequest[]
 };
 export type BomDetailRequest = Omit<BomDetailDto, 'id'>;
+export type BomProductRequest = Omit<BomProductDto, 'id'>;
 export type UnitRequest = Omit<UnitDto, 'id'> & {
 	unitConversions?: UnitConversionRequest[]
 };
@@ -232,13 +240,18 @@ export interface RoutingDto {
 	id: number;
 	/** The product this routing (process specification) describes. */
 	productId?: number | null;
+	routingCode: string;
+	routingName: string;
 	version?: string | null;
+	dateEffective?: string | null;
 	isActive: boolean;
 	routingOperations: RoutingOperationDto[];
+	routingProducts: RoutingProductDto[];
 }
 
 export type RoutingRequest = Omit<RoutingDto, 'id'> & {
 	routingOperations?: RoutingOperationRequest[];
+	routingProducts?: RoutingProductRequest[];
 };
 
 export interface RoutingOperationDto {
@@ -251,9 +264,18 @@ export interface RoutingOperationDto {
 	description?: string | null;
 	isFinishOperation: boolean;
 	isOutputOperation: boolean;
+	machineId?: number | null;
 }
 
 export type RoutingOperationRequest = Omit<RoutingOperationDto, 'id'>;
+
+export interface RoutingProductDto {
+	id: number;
+	routingId?: number | null;
+	productId?: number | null;
+}
+
+export type RoutingProductRequest = Omit<RoutingProductDto, 'id'>;
 
 export interface ProductOption {
 	value: number;

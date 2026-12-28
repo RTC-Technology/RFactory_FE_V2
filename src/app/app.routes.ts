@@ -113,6 +113,19 @@ export const routes: Routes = [
 				},
 			},
 			{
+				path: 'routings',
+				loadComponent: () =>
+					import('./pages/routing/routing.component').then(m => m.RoutingComponent),
+				canActivate: [permissionGuard],
+				data: {
+					permissions: [
+						PERMISSIONS.routing.view,
+						PERMISSIONS.routingOperation.view,
+					],
+					permissionMode: 'all',
+				},
+			},
+			{
 				path: 'shifts',
 				loadComponent: () =>
 					import('./pages/shift/shift.component').then(m => m.ShiftComponent),

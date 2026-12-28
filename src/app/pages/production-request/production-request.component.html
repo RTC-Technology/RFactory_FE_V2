@@ -142,12 +142,12 @@
                                 <td>
                                     <p-tableCheckbox [value]="row" />
                                 </td>
-                                <td class="col-code">{{ row.requestNo || '—' }}</td>
-                                <td class="col-code">{{ row.salesOrderNo || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.requestNo || ''">{{ row.requestNo || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.salesOrderNo || ''">{{ row.salesOrderNo || '—' }}</span></td>
                                 <!-- <td class="col-customer">{{ customerLabel(row.customerId) || '—' }}</td> -->
-                                <td class="col-requestDate">{{ (row.requestDate|date) || '—' }}</td>
-                                <td class="col-requiredDate">{{ (row.requiredDate|date) || '—' }}</td>
-                                <td class="col-receiptMaterialDate">{{ (row.receiptMaterialDate|date) || '—' }}</td>
+                                <td class="col-requestDate"><span class="cell-clamp" [title]="(row.requestDate|date) || ''">{{ (row.requestDate|date) || '—' }}</span></td>
+                                <td class="col-requiredDate"><span class="cell-clamp" [title]="(row.requiredDate|date) || ''">{{ (row.requiredDate|date) || '—' }}</span></td>
+                                <td class="col-receiptMaterialDate"><span class="cell-clamp" [title]="(row.receiptMaterialDate|date) || ''">{{ (row.receiptMaterialDate|date) || '—' }}</span></td>
                                 <td class="col-priority">
                                     @if (row.priority) {
                                     <p-tag [severity]="prioritySeverity(row.priority)?.severity" [value]="priorityLabel(row.priority)" [rounded]="true" />
@@ -162,8 +162,8 @@
                                     <span class="muted">—</span>
                                     }
                                 </td>
-                                <td class="col-description">{{ row.description || '—' }}</td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -216,9 +216,9 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedItem()?.id === row.id"
                                 (click)="selectItem(row)" (dblclick)="openEdit()">
-                                <td class="col-code"><span class="cell-clamp">{{ row.sortOrder || '—' }}</span></td>
-                                <td class="col-product"><span class="cell-clamp">{{ row.productCode || '—' }}</span></td>
-                                <td class="col-productName"><span class="cell-clamp">{{ row.productName || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.sortOrder || ''">{{ row.sortOrder || '—' }}</span></td>
+                                <td class="col-product"><span class="cell-clamp" [title]="row.productCode || ''">{{ row.productCode || '—' }}</span></td>
+                                <td class="col-productName"><span class="cell-clamp" [title]="row.productName || ''">{{ row.productName || '—' }}</span></td>
                                 <td class="col-orderNo">
                                     @if (row.productionOrderNo) {
                                     <p-tag severity="info" [value]="row.productionOrderNo" [rounded]="true" />
@@ -226,11 +226,11 @@
                                     <span class="muted">—</span>
                                     }
                                 </td>
-                                <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
-                                <td class="col-requestedQuantity text-right"><span class="cell-clamp">{{ row.requestedQuantity != null ? (row.requestedQuantity|number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-plannedQuantity text-right"><span class="cell-clamp">{{ row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-producedQuantity text-right"><span class="cell-clamp">{{ row.producedQuantity != null ? (row.producedQuantity|number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-requiredDate"><span class="cell-clamp">{{ (row.requiredDate|date) || '—' }}</span></td>
+                                <td class="col-unit"><span class="cell-clamp" [title]="unitLabel(row.unitId) || ''">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                <td class="col-requestedQuantity text-right"><span class="cell-clamp" [title]="row.requestedQuantity != null ? (row.requestedQuantity|number:'1.0-2') : '0'">{{ row.requestedQuantity != null ? (row.requestedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-plannedQuantity text-right"><span class="cell-clamp" [title]="row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : '0'">{{ row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-producedQuantity text-right"><span class="cell-clamp" [title]="row.producedQuantity != null ? (row.producedQuantity|number:'1.0-2') : '0'">{{ row.producedQuantity != null ? (row.producedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-requiredDate"><span class="cell-clamp" [title]="(row.requiredDate|date) || ''">{{ (row.requiredDate|date) || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.status) {
                                     <p-tag [severity]="itemStatusSeverity(row.status)?.severity" [value]="itemStatusLabel(row.status)" [rounded]="true" />
@@ -238,7 +238,7 @@
                                     <span class="muted">—</span>
                                     }
                                 </td>
-                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -266,8 +266,8 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pr-customerId">
                     {{ i18n.t('productionRequest.customer') }}
                     <span class="req">*</span>
@@ -277,15 +277,14 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionRequest.customer.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pr-orderNo">
                     {{ i18n.t('productionRequest.requestNo') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="pr-requestNo" name="requestNo" [(ngModel)]="form.requestNo" autocomplete="off" disabled="true" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pr-salesOrderId">
                     {{ i18n.t('productionRequest.salesOrder') }}
                     <span class="req">*</span>
@@ -294,10 +293,7 @@
                           [(ngModel)]="form.salesOrderId" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionRequest.salesOrder.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pr-status">
                     {{ i18n.t('productionRequest.status') }}
                     <span class="req">*</span>
@@ -306,7 +302,7 @@
                           [(ngModel)]="form.status" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionRequest.status.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pr-priority">
                     {{ i18n.t('productionRequest.priority') }}
                     <span class="req">*</span>
@@ -315,39 +311,32 @@
                           [(ngModel)]="form.priority" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionRequest.priority.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pr-requestDate">
                     {{ i18n.t('productionRequest.requestDate') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="pr-requestDate" type="date" name="requestDate" [(ngModel)]="form.requestDate" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pr-requiredDate">
                     {{ i18n.t('productionRequest.requiredDate') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="pr-requiredDate" type="date" name="requiredDate" [(ngModel)]="form.requiredDate" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pr-receiptMaterialDate">
                     {{ i18n.t('productionRequest.receiptMaterialDate') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="pr-receiptMaterialDate" type="date" name="receiptMaterialDate" [(ngModel)]="form.receiptMaterialDate" autocomplete="off" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24">
                 <label for="pr-description">{{ i18n.t('productionRequest.description') }}</label>
                 <textarea pInputTextarea id="pr-description" name="description" [(ngModel)]="form.description" autocomplete="off" [rows]="2"></textarea>
             </div>
-            <div class="field">
+            <div class="field col-24">
                 <label for="pr-remark">{{ i18n.t('productionRequest.remark') }}</label>
                 <textarea pInputTextarea id="pr-remark" name="remark" [(ngModel)]="form.remark" autocomplete="off" [rows]="2"></textarea>
             </div>

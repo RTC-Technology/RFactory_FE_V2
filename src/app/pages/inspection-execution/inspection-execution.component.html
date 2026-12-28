@@ -119,19 +119,19 @@
                         <ng-template #expandedrow let-row>
                             <tr class="row" [class.row--selected]="selectedExecution()?.id === row.id"
                                 (click)="selectExecution(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.executionNo || '—' }}</td>
-                                <td class="col-code">{{ inspectionRequestLabel(row.inspectionRequestId, row.inspectionRequestNo) || '—' }}</td>
-                                <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
-                                <td class="col-lotNo">{{ row.lotNo || '—' }}</td>
-                                <td class="col-serialNo">{{ row.serialNo || '—' }}</td>
-                                <td class="col-productionOrder">{{ productionOrderLabel(row.productionOrderId) || '—' }}</td>
-                                <td class="col-inspectionType">{{ typeLabel(row.inspectionType) || '—' }}</td>
-                                <td class="col-status">{{ statusLabel(row.status) || '—' }}</td>
-                                <td class="col-sampleSize">{{ row.sampleSize || '—' }}</td>
-                                <td class="col-startedAt">{{ (row.startedAt|date) || '—' }}</td>
-                                <td class="col-completedAt">{{ (row.completedAt|date) || '—' }}</td>
-                                <td class="col-inspector">{{ employeeLabel(row.inspectorId) || '—' }}</td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.executionNo || ''">{{ row.executionNo || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="inspectionRequestLabel(row.inspectionRequestId, row.inspectionRequestNo) || ''">{{ inspectionRequestLabel(row.inspectionRequestId, row.inspectionRequestNo) || '—' }}</span></td>
+                                <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
+                                <td class="col-lotNo"><span class="cell-clamp" [title]="row.lotNo || ''">{{ row.lotNo || '—' }}</span></td>
+                                <td class="col-serialNo"><span class="cell-clamp" [title]="row.serialNo || ''">{{ row.serialNo || '—' }}</span></td>
+                                <td class="col-productionOrder"><span class="cell-clamp" [title]="productionOrderLabel(row.productionOrderId) || ''">{{ productionOrderLabel(row.productionOrderId) || '—' }}</span></td>
+                                <td class="col-inspectionType"><span class="cell-clamp" [title]="typeLabel(row.inspectionType) || ''">{{ typeLabel(row.inspectionType) || '—' }}</span></td>
+                                <td class="col-status"><span class="cell-clamp" [title]="statusLabel(row.status) || ''">{{ statusLabel(row.status) || '—' }}</span></td>
+                                <td class="col-sampleSize"><span class="cell-clamp" [title]="row.sampleSize || ''">{{ row.sampleSize || '—' }}</span></td>
+                                <td class="col-startedAt"><span class="cell-clamp" [title]="(row.startedAt|date) || ''">{{ (row.startedAt|date) || '—' }}</span></td>
+                                <td class="col-completedAt"><span class="cell-clamp" [title]="(row.completedAt|date) || ''">{{ (row.completedAt|date) || '—' }}</span></td>
+                                <td class="col-inspector"><span class="cell-clamp" [title]="employeeLabel(row.inspectorId) || ''">{{ employeeLabel(row.inspectorId) || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -184,11 +184,11 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedResult()?.id === row.id"
                                 (click)="selectResult(row)" (dblclick)="openEdit()">
-                                <td class="col-code"><span class="cell-clamp">{{ inspectionItemLabel(row.inspectionItemId) || '—' }}</span></td>
-                                <td class="col-sampleNo"><span class="cell-clamp">{{ row.sampleNo || '—' }}</span></td>
-                                <td class="col-actualValue"><span class="cell-clamp">{{ row.actualValue || '—' }}</span></td>
-                                <td class="col-numericValue text-right"><span class="cell-clamp">{{ row.numericValue != null ? (row.numericValue|number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-textValue "><span class="cell-clamp">{{ row.textValue || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="inspectionItemLabel(row.inspectionItemId) || ''">{{ inspectionItemLabel(row.inspectionItemId) || '—' }}</span></td>
+                                <td class="col-sampleNo"><span class="cell-clamp" [title]="row.sampleNo || ''">{{ row.sampleNo || '—' }}</span></td>
+                                <td class="col-actualValue"><span class="cell-clamp" [title]="row.actualValue || ''">{{ row.actualValue || '—' }}</span></td>
+                                <td class="col-numericValue text-right"><span class="cell-clamp" [title]="row.numericValue != null ? (row.numericValue|number:'1.0-2') : '0'">{{ row.numericValue != null ? (row.numericValue|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-textValue "><span class="cell-clamp" [title]="row.textValue || ''">{{ row.textValue || '—' }}</span></td>
                                 <!-- <td class="col-booleanValue ">
                                     <p-tag [severity]="row.booleanValue ? 'success' : 'danger'" [value]="row.booleanValue ? i18n.t('inspectionResult.booleanValue.true') : i18n.t('inspectionResult.booleanValue.false')" [rounded]="true" />
                                 </td> -->
@@ -199,10 +199,10 @@
                                     <span class="muted">—</span>
                                     }
                                 </td>
-                                <td class="col-defect"><span class="cell-clamp">{{ defectLabel(row.defectId) || '—' }}</span></td>
-                                <td class="col-inspectionTime"><span class="cell-clamp">{{ (row.inspectionTime|date) || '—' }}</span></td>
-                                <td class="col-inspector"><span class="cell-clamp">{{ employeeLabel(row.inspectorId) || '—' }}</span></td>
-                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                <td class="col-defect"><span class="cell-clamp" [title]="defectLabel(row.defectId) || ''">{{ defectLabel(row.defectId) || '—' }}</span></td>
+                                <td class="col-inspectionTime"><span class="cell-clamp" [title]="(row.inspectionTime|date) || ''">{{ (row.inspectionTime|date) || '—' }}</span></td>
+                                <td class="col-inspector"><span class="cell-clamp" [title]="employeeLabel(row.inspectorId) || ''">{{ employeeLabel(row.inspectorId) || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -230,15 +230,15 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-6 col-lg-6">
                 <label for="e-executionNo">
                     {{ i18n.t('inspectionExecution.executionNo') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="e-executionNo" name="executionNo" [(ngModel)]="form.executionNo" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-6 col-lg-6">
                 <label for="e-inspectionRequestId">
                     {{ i18n.t('inspectionExecution.inspectionRequest') }}
                 </label>
@@ -248,7 +248,7 @@
                           [filter]="true" filterBy="label" [showClear]="true"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('inspectionExecution.inspectionRequest.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-6 col-lg-6">
                 <label for="e-inspectionPlanId">
                     {{ i18n.t('inspectionExecution.inspectionPlan') }}
                     <span class="req">*</span>
@@ -259,7 +259,7 @@
                           [filter]="true" filterBy="label" [showClear]="true"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('inspectionExecution.inspectionPlan.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-6 col-lg-6">
                 <label for="e-productId">
                     {{ i18n.t('inspectionExecution.product') }}
                     <span class="req">*</span>
@@ -307,22 +307,22 @@
             </div>
         </div>
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="e-lotNo">
                     {{ i18n.t('inspectionExecution.lotNo') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="e-lotNo" name="lotNo" [(ngModel)]="form.lotNo" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="e-serialNo">
                     {{ i18n.t('inspectionExecution.serialNo') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="e-serialNo" name="serialNo" [(ngModel)]="form.serialNo" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="e-productionOrderId">
                     {{ i18n.t('inspectionExecution.productionOrder') }}
                     <span class="req">*</span>
@@ -331,10 +331,7 @@
                           [(ngModel)]="form.productionOrderId" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('inspectionExecution.productionOrder.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="p-type">
                     {{ i18n.t('inspectionPlan.type') }}
                     <span class="req">*</span>
@@ -343,7 +340,7 @@
                           [(ngModel)]="form.inspectionType" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('inspectionPlan.type.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="p-status">
                     {{ i18n.t('inspectionPlan.status') }}
                     <span class="req">*</span>
@@ -353,8 +350,7 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('inspectionPlan.status.unset')" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="p-sampleSize">
                     {{ i18n.t('inspectionPlan.sampleSize') }}
                     <!-- <span class="req">*</span> -->
@@ -368,24 +364,21 @@
                                [maxFractionDigits]="2"
                                locale="en-US" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="e-startedAt">
                     {{ i18n.t('inspectionExecution.startedAt') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="e-startedAt" type="datetime-local" name="startedAt" [(ngModel)]="form.startedAt" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="e-completedAt">
                     {{ i18n.t('inspectionExecution.completedAt') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="e-completedAt" type="datetime-local" name="completedAt" [(ngModel)]="form.completedAt" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="e-inspectorId">
                     {{ i18n.t('inspectionExecution.inspector') }}
                     <!-- <span class="req">*</span> -->
@@ -395,10 +388,7 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('inspectionExecution.inspector.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="e-inspectedQuantity">
                     {{ i18n.t('inspectionExecution.inspectedQuantity') }}
                 </label>
@@ -411,7 +401,7 @@
                                [maxFractionDigits]="2"
                                locale="en-US" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-lg-8">
                 <label for="e-approvedForWarehouse">
                     {{ i18n.t('inspectionExecution.approvedForWarehouse') }}
                 </label>
