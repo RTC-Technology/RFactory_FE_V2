@@ -211,9 +211,11 @@ export class MenuService {
   /** Finds the sidebar entry owning `route`, so a tab opened straight from a URL can
    *  borrow the same label and icon the sidebar would have given it. */
   findByRoute(route: string): MenuItem | undefined {
+    const normalize = (r?: string) => (r === '/' ? '/dashboard' : r);
+    const target = normalize(route);
     const walk = (items: MenuItem[]): MenuItem | undefined => {
       for (const item of items) {
-        if (item.route === route) return item;
+        if (normalize(item.route) === target) return item;
         const found = item.children?.length ? walk(item.children) : undefined;
         if (found) return found;
       }

@@ -187,7 +187,9 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 		const typeMap = new Map(this.machineTypeApi.items().map(t => [t.id, t.machineTypeName]));
 		const groups = new Map<string, { label: string; items: { label: string; value: number }[] }>();
 
-		for (const m of this.machineApi.items()) {
+		const sorted = [...this.machineApi.items()]
+			.sort((a, b) => (a.status === 0 ? 1 : 0) - (b.status === 0 ? 1 : 0) || a.machineCode.localeCompare(b.machineCode));
+		for (const m of sorted) {
 			const key = m.machineTypeId != null ? String(m.machineTypeId) : '__none__';
 			const label = (m.machineTypeId != null ? typeMap.get(m.machineTypeId) : undefined) || '—';
 			let group = groups.get(key);
@@ -195,7 +197,7 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 				group = { label, items: [] };
 				groups.set(key, group);
 			}
-			group.items.push({ label: m.machineName, value: m.id });
+			group.items.push({ label: `${m.machineCode} · ${m.machineName}`, value: m.id });
 		}
 
 		const none = groups.get('__none__');
@@ -204,6 +206,12 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 		if (none) result.push(none);
 		return result;
 	});
+
+	machineLabel(id?: number | null, fallbackName?: string | null): string {
+		if (!id) return fallbackName ?? '';
+		const m = this.machineApi.items().find(x => x.id === id);
+		return m ? `${m.machineCode} · ${m.machineName}` : (fallbackName ?? `#${id}`);
+	}
 
 	// ─── Selection ──────────────────────────────────────────────────────────────
 
@@ -405,7 +413,7 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 		bom: ['bomCode', 'bomName', 'version'],
 		bomDetail: [],
 		routing: ['version'],
-		routingOp: ['routingOperationCode', 'routingOperationName', 'description'],
+		routingOp: ['routingOperationCode', 'routingOperationName', 'machineCode', 'machineName', 'description'],
 		conversion: [],
 	};
 
@@ -943,8 +951,8 @@ export class ProductComponent extends PermissionAwarePage implements OnInit {
 					const line = j + 1;
 
 					// if (!detail.sequence) return this.i18n.t('routingOperation.err.sequenceRequired', { line });
-					if (!detail.routingOperationCode) return this.i18n.t('routingOperation.err.codeRequired', { line });
-					if (!detail.routingOperationName) return this.i18n.t('routingOperation.err.nameRequired', { line });
+					if (!detail.routingOperationCode?.trim()) return this.i18n.t('routingOperation.err.codeRequired', { line });
+					if (!detail.routingOperationName?.trim()) return this.i18n.t('routingOperation.err.nameRequired', { line });
 
 				}
 			}

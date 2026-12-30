@@ -110,7 +110,7 @@ export class SidebarComponent {
   isActive(item: MenuItem): boolean {
     if (!item.route) return false;
     const activeTab = this.tabService.tabs.find(t => t.id === this.activeTabId());
-    return activeTab?.route === item.route;
+    return activeTab?.route === TabService.normalizeRoute(item.route);
   }
 
   /** True if any child of this group is the active tab */

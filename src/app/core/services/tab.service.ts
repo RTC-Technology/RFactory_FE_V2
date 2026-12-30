@@ -64,7 +64,7 @@ export class TabService {
   private _syncWithUrl(url: string): void {
     if (!this._isInsideShell()) return;
 
-    const route = url.split(/[?#]/, 1)[0];
+    const route = TabService.normalizeRoute(url);
 
     const existing = this.tabs.find(t => t.route === route);
     if (existing) {
@@ -86,6 +86,11 @@ export class TabService {
 
     this._tabs.next([...this.tabs, tab]);
     this.activeTabId.set(tab.id);
+  }
+
+  static normalizeRoute(route: string): string {
+    const clean = (route || '/').split(/[?#]/, 1)[0] || '/';
+    return clean === '/' ? '/dashboard' : clean;
   }
 
   /**
@@ -121,13 +126,14 @@ export class TabService {
 
   /** Mở tab mới hoặc focus tab đã tồn tại (không duplicate theo route) */
   openTab(tab: Omit<Tab, 'closeable'> & { closeable?: boolean }): void {
-    const existing = this.tabs.find(t => t.route === tab.route);
+    const route = TabService.normalizeRoute(tab.route);
+    const existing = this.tabs.find(t => t.route === route);
     if (existing) {
       this.setActiveTab(existing.id);
       return;
     }
 
-    const newTab: Tab = { closeable: true, ...tab };
+    const newTab: Tab = { closeable: true, ...tab, route };
     this._tabs.next([...this.tabs, newTab]);
     this.setActiveTab(newTab.id);
   }

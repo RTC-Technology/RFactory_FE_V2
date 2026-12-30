@@ -519,6 +519,10 @@ export class ProductionOrderComponent extends PermissionAwarePage implements OnI
 		row.sequence = routingOp?.sequence ?? row.sequence;
 		row.operationCode = routingOp?.routingOperationCode ?? row.operationCode;
 		row.operationName = routingOp?.routingOperationName ?? row.operationName;
+		if (routingOp) {
+			row.machineId = routingOp.machineId ?? null;
+			row.machineName = routingOp.machineName ?? null;
+		}
 	}
 
 	loadBomMaterialsPreview(bomId: number, qty: number): void {

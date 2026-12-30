@@ -265,9 +265,11 @@ export interface RoutingOperationDto {
 	isFinishOperation: boolean;
 	isOutputOperation: boolean;
 	machineId?: number | null;
+	machineCode?: string | null;
+	machineName?: string | null;
 }
 
-export type RoutingOperationRequest = Omit<RoutingOperationDto, 'id'>;
+export type RoutingOperationRequest = Omit<RoutingOperationDto, 'id' | 'machineCode' | 'machineName'>;
 
 export interface RoutingProductDto {
 	id: number;
