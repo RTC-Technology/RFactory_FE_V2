@@ -410,3 +410,18 @@
 .mt-4 {
   margin-top: 1rem !important;
 }
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
+
+	.grid--edit .p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
+}

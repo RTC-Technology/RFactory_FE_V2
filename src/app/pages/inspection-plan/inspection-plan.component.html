@@ -130,19 +130,19 @@
                         <ng-template #expandedrow let-row>
                             <tr class="row" [class.row--selected]="selectedPlan()?.id === row.id"
                                 (click)="selectPlan(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.planCode || '—' }}</td>
-                                <td class="col-planName">{{ row.planName || '—' }}</td>
-                                <td class="col-samplingPlan">{{ samplingPlanLabel(row.samplingPlanId) || '—' }}</td>
-                                <td class="col-routing">{{ routingLabel(row.routingId) || '—' }}</td>
-                                <td class="col-qualitySpecification">{{ specLabel(row.qualitySpecificationId) || '—' }}</td>
-                                <td class="col-inspectionType">{{ typeLabel(row.inspectionType) || '—' }}</td>
-                                <td class="col-version">{{ row.version || '—' }}</td>
-                                <td class="col-status">{{ statusLabel(row.status) || '—' }}</td>
-                                <td class="col-effectiveFrom">{{ (row.effectiveFrom|date) || '—' }}</td>
-                                <td class="col-effectiveTo">{{ (row.effectiveTo|date) || '—' }}</td>
-                                <td class="col-approvedBy">{{ employeeLabel(row.approvedBy) || '—' }}</td>
-                                <td class="col-approvedAt">{{ (row.approvedAt|date) || '—' }}</td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.planCode || ''">{{ row.planCode || '—' }}</span></td>
+                                <td class="col-planName"><span class="cell-clamp" [title]="row.planName || ''">{{ row.planName || '—' }}</span></td>
+                                <td class="col-samplingPlan"><span class="cell-clamp" [title]="samplingPlanLabel(row.samplingPlanId) || ''">{{ samplingPlanLabel(row.samplingPlanId) || '—' }}</span></td>
+                                <td class="col-routing"><span class="cell-clamp" [title]="routingLabel(row.routingId) || ''">{{ routingLabel(row.routingId) || '—' }}</span></td>
+                                <td class="col-qualitySpecification"><span class="cell-clamp" [title]="specLabel(row.qualitySpecificationId) || ''">{{ specLabel(row.qualitySpecificationId) || '—' }}</span></td>
+                                <td class="col-inspectionType"><span class="cell-clamp" [title]="typeLabel(row.inspectionType) || ''">{{ typeLabel(row.inspectionType) || '—' }}</span></td>
+                                <td class="col-version"><span class="cell-clamp" [title]="row.version || ''">{{ row.version || '—' }}</span></td>
+                                <td class="col-status"><span class="cell-clamp" [title]="statusLabel(row.status) || ''">{{ statusLabel(row.status) || '—' }}</span></td>
+                                <td class="col-effectiveFrom"><span class="cell-clamp" [title]="(row.effectiveFrom|date) || ''">{{ (row.effectiveFrom|date) || '—' }}</span></td>
+                                <td class="col-effectiveTo"><span class="cell-clamp" [title]="(row.effectiveTo|date) || ''">{{ (row.effectiveTo|date) || '—' }}</span></td>
+                                <td class="col-approvedBy"><span class="cell-clamp" [title]="employeeLabel(row.approvedBy) || ''">{{ employeeLabel(row.approvedBy) || '—' }}</span></td>
+                                <td class="col-approvedAt"><span class="cell-clamp" [title]="(row.approvedAt|date) || ''">{{ (row.approvedAt|date) || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -191,11 +191,11 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedItem()?.id === row.id"
                                 (click)="selectItem(row)" (dblclick)="openEdit()">
-                                <td class="col-code"><span class="cell-clamp">{{ row.sequenceNo || '—' }}</span></td>
-                                <td class="col-qualitySpecificationItem"><span class="cell-clamp">{{ specItemLabel(row.qualitySpecificationItemId) || '—' }}</span></td>
-                                <td class="col-inspectionMethod"><span class="cell-clamp">{{ row.inspectionMethod || '—' }}</span></td>
-                                <td class="col-sampleSize text-right"><span class="cell-clamp">{{ row.sampleSize != null ? (row.sampleSize|number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-frequency "><span class="cell-clamp">{{ row.frequency || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.sequenceNo || ''">{{ row.sequenceNo || '—' }}</span></td>
+                                <td class="col-qualitySpecificationItem"><span class="cell-clamp" [title]="specItemLabel(row.qualitySpecificationItemId) || ''">{{ specItemLabel(row.qualitySpecificationItemId) || '—' }}</span></td>
+                                <td class="col-inspectionMethod"><span class="cell-clamp" [title]="row.inspectionMethod || ''">{{ row.inspectionMethod || '—' }}</span></td>
+                                <td class="col-sampleSize text-right"><span class="cell-clamp" [title]="row.sampleSize != null ? (row.sampleSize|number:'1.0-2') : '0'">{{ row.sampleSize != null ? (row.sampleSize|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-frequency "><span class="cell-clamp" [title]="row.frequency || ''">{{ row.frequency || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.isRequired) {
                                     <p-tag severity="success" [value]="i18n.t('inspectionItem.required')" [rounded]="true" />
@@ -203,7 +203,7 @@
                                     <span class="muted">{{ i18n.t('inspectionItem.unRequired') }}</span>
                                     }
                                 </td>
-                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -231,29 +231,29 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="p-planCode">
                     {{ i18n.t('inspectionPlan.planCode') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="p-planCode" name="planCode" [(ngModel)]="form.planCode" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="p-planName">
                     {{ i18n.t('inspectionPlan.planName') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="p-planName" name="planName" [(ngModel)]="form.planName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-4">
                 <label for="p-version">
                     {{ i18n.t('inspectionPlan.version') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="p-version" name="version" [(ngModel)]="form.version" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="p-samplingPlanId">
                     {{ i18n.t('inspectionPlan.samplingPlan') }}
                     <span class="req">*</span>
@@ -264,8 +264,8 @@
             </div>
         </div>
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-8 col-lg-8">
                 <label for="p-productId">
                     {{ i18n.t('inspectionPlan.product') }}
                     <span class="req">*</span>
@@ -311,7 +311,7 @@
                     </ng-template>
                 </p-select>
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-8 col-lg-8">
                 <label for="p-routingId">
                     {{ i18n.t('inspectionPlan.routing') }}
                     <span class="req">*</span>
@@ -320,7 +320,7 @@
                           [(ngModel)]="form.routingId" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('inspectionPlan.routing.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-8 col-lg-8">
                 <label for="p-qualitySpecificationId">
                     {{ i18n.t('inspectionPlan.qualitySpecification') }}
                     <span class="req">*</span>
@@ -331,8 +331,8 @@
             </div>
         </div>
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="p-type">
                     {{ i18n.t('inspectionPlan.type') }}
                     <span class="req">*</span>
@@ -341,7 +341,7 @@
                           [(ngModel)]="form.inspectionType" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('inspectionPlan.type.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="p-status">
                     {{ i18n.t('inspectionPlan.status') }}
                     <span class="req">*</span>
@@ -351,15 +351,14 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('inspectionPlan.status.unset')" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="p-effectiveFrom">
                     {{ i18n.t('inspectionPlan.effectiveFrom') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="p-effectiveFrom" type="date" name="effectiveFrom" [(ngModel)]="form.effectiveFrom" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="p-effectiveTo">
                     {{ i18n.t('inspectionPlan.effectiveTo') }}
                     <!-- <span class="req">*</span> -->

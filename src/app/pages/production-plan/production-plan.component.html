@@ -139,8 +139,8 @@
                             <tr class="row" [class.row--selected]="selectedPlan()?.id === row.id"
                                 (click)="selectPlan(row)" (dblclick)="openEdit()">
                                 <td><p-tableCheckbox [value]="row" /></td>
-                                <td class="col-code">{{ row.planNo || '—' }}</td>
-                                <td class="col-name">{{ row.planName || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.planNo || ''">{{ row.planNo || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp" [title]="row.planName || ''">{{ row.planName || '—' }}</span></td>
                                 <td class="col-planType">
                                     @if (row.planType) {
                                     <p-tag [severity]="planTypeSeverity(row.planType)?.severity" [value]="planTypeLabel(row.planType)" [rounded]="true" />
@@ -149,9 +149,9 @@
                                     }
                                 </td>
                                 <!-- <td class="col-factory">{{ factoryLabel(row.factoryId) || '—' }}</td> -->
-                                <td class="col-planDate">{{ (row.planDate | date) || '—' }}</td>
-                                <td class="col-startDate">{{ (row.startDate | date) || '—' }}</td>
-                                <td class="col-endDate">{{ (row.endDate | date) || '—' }}</td>
+                                <td class="col-planDate"><span class="cell-clamp" [title]="(row.planDate | date) || ''">{{ (row.planDate | date) || '—' }}</span></td>
+                                <td class="col-startDate"><span class="cell-clamp" [title]="(row.startDate | date) || ''">{{ (row.startDate | date) || '—' }}</span></td>
+                                <td class="col-endDate"><span class="cell-clamp" [title]="(row.endDate | date) || ''">{{ (row.endDate | date) || '—' }}</span></td>
                                 <td class="col-priority">
                                     @if (row.priority) {
                                     <p-tag [severity]="prioritySeverity(row.priority)?.severity" [value]="priorityLabel(row.priority)" [rounded]="true" />
@@ -247,20 +247,20 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedDetail()?.id === row.id"
                                         (click)="selectDetail(row)" (dblclick)="openEdit()">
-                                        <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
-                                        <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
-                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.grossDemandQty != null ? (row.grossDemandQty | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.onHandQty != null ? (row.onHandQty | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.reservedQty != null ? (row.reservedQty | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.blockedQty != null ? (row.blockedQty | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.availableQty != null ? (row.availableQty | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.allocatedFgqty != null ? (row.allocatedFgqty | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.plannedQty != null ? (row.plannedQty | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.releasedQty != null ? (row.releasedQty | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.producedQty != null ? (row.producedQty | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.remainingQty != null ? (row.remainingQty | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-startDate"><span class="cell-clamp">{{ (row.startDate | date) || '—' }}</span></td>
-                                        <td class="col-endDate"><span class="cell-clamp">{{ (row.endDate | date) || '—' }}</span></td>
+                                        <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
+                                        <td class="col-unit"><span class="cell-clamp" [title]="unitLabel(row.unitId) || ''">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp" [title]="row.grossDemandQty != null ? (row.grossDemandQty | number:'1.0-2') : '0'">{{ row.grossDemandQty != null ? (row.grossDemandQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp" [title]="row.onHandQty != null ? (row.onHandQty | number:'1.0-2') : '0'">{{ row.onHandQty != null ? (row.onHandQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp" [title]="row.reservedQty != null ? (row.reservedQty | number:'1.0-2') : '0'">{{ row.reservedQty != null ? (row.reservedQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp" [title]="row.blockedQty != null ? (row.blockedQty | number:'1.0-2') : '0'">{{ row.blockedQty != null ? (row.blockedQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp" [title]="row.availableQty != null ? (row.availableQty | number:'1.0-2') : '0'">{{ row.availableQty != null ? (row.availableQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp" [title]="row.allocatedFgqty != null ? (row.allocatedFgqty | number:'1.0-2') : '0'">{{ row.allocatedFgqty != null ? (row.allocatedFgqty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp" [title]="row.plannedQty != null ? (row.plannedQty | number:'1.0-2') : '0'">{{ row.plannedQty != null ? (row.plannedQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp" [title]="row.releasedQty != null ? (row.releasedQty | number:'1.0-2') : '0'">{{ row.releasedQty != null ? (row.releasedQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp" [title]="row.producedQty != null ? (row.producedQty | number:'1.0-2') : '0'">{{ row.producedQty != null ? (row.producedQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp" [title]="row.remainingQty != null ? (row.remainingQty | number:'1.0-2') : '0'">{{ row.remainingQty != null ? (row.remainingQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-startDate"><span class="cell-clamp" [title]="(row.startDate | date) || ''">{{ (row.startDate | date) || '—' }}</span></td>
+                                        <td class="col-endDate"><span class="cell-clamp" [title]="(row.endDate | date) || ''">{{ (row.endDate | date) || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.status) {
                                             <p-tag [severity]="detailStatusSeverity(row.status)?.severity" [value]="detailStatusLabel(row.status)" [rounded]="true" />
@@ -316,10 +316,10 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedDemand()?.id === row.id"
                                         (click)="selectDemand(row)" (dblclick)="openEdit()">
-                                        <td class="col-product"><span class="cell-clamp">{{ demandSourceTypeLabel(row.demandSourceType) || '—' }}</span></td>
-                                        <td class="col-demandNo"><span class="cell-clamp">{{ row.demandNo || '—' }}</span></td>
-                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.demandQty != null ? (row.demandQty | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num text-right"><span class="cell-clamp">{{ row.allocatedQty != null ? (row.allocatedQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-product"><span class="cell-clamp" [title]="demandSourceTypeLabel(row.demandSourceType) || ''">{{ demandSourceTypeLabel(row.demandSourceType) || '—' }}</span></td>
+                                        <td class="col-demandNo"><span class="cell-clamp" [title]="row.demandNo || ''">{{ row.demandNo || '—' }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp" [title]="row.demandQty != null ? (row.demandQty | number:'1.0-2') : '0'">{{ row.demandQty != null ? (row.demandQty | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num text-right"><span class="cell-clamp" [title]="row.allocatedQty != null ? (row.allocatedQty | number:'1.0-2') : '0'">{{ row.allocatedQty != null ? (row.allocatedQty | number:'1.0-2') : 0 }}</span></td>
                                         <td class="col-remark">
                                             <span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span>
                                         </td>
@@ -353,95 +353,83 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="pp-planNo">
                     {{ i18n.t('productionPlan.planNo') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="pp-planNo" name="planNo" [(ngModel)]="form.planNo" autocomplete="off" [disabled]="true" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="pp-planName">
                     {{ i18n.t('productionPlan.planName') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="pp-planName" name="planName" [(ngModel)]="form.planName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="pp-planType">{{ i18n.t('productionPlan.planType') }}</label>
                 <p-select inputId="pp-planType" [options]="planTypeOptions()" optionLabel="label" optionValue="value"
                           [(ngModel)]="form.planType" [filter]="true" filterBy="label" [showClear]="true"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionPlan.planType.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pp-factoryId">{{ i18n.t('productionPlan.factory') }}</label>
                 <p-select inputId="pp-factoryId" [options]="factoryOptions()" optionLabel="label" optionValue="value"
                           [(ngModel)]="form.factoryId" [filter]="true" filterBy="label" [showClear]="true"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionPlan.factory.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pp-priority">{{ i18n.t('productionPlan.priority') }}</label>
                 <p-select inputId="pp-priority" [options]="priorityOptions()" optionLabel="label" optionValue="value"
                           [(ngModel)]="form.priority" [filter]="true" filterBy="label" [showClear]="true"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionPlan.priority.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pp-status">{{ i18n.t('productionPlan.status') }}</label>
                 <p-select inputId="pp-status" [options]="statusOptions()" optionLabel="label" optionValue="value"
                           [(ngModel)]="form.status" [filter]="true" filterBy="label" [showClear]="true"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionPlan.status.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pp-planDate">
                     {{ i18n.t('productionPlan.planDate') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="pp-planDate" type="date" name="planDate" [(ngModel)]="form.planDate" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pp-startDate">
                     {{ i18n.t('productionPlan.startDate') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="pp-startDate" type="date" name="startDate" [(ngModel)]="form.startDate" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pp-endDate">
                     {{ i18n.t('productionPlan.endDate') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="pp-endDate" type="date" name="endDate" [(ngModel)]="form.endDate" autocomplete="off" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pp-fgstatus">{{ i18n.t('productionPlan.fgStatus') }}</label>
                 <p-select inputId="pp-fgstatus" [options]="fgStatusOptions()" optionLabel="label" optionValue="value"
                           [(ngModel)]="form.fgstatus" [filter]="true" filterBy="label" [showClear]="true"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionPlan.fgStatus.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-lg-6">
                 <label for="pp-materialStatus">{{ i18n.t('productionPlan.materialStatus') }}</label>
                 <p-select inputId="pp-materialStatus" [options]="materialStatusOptions()" optionLabel="label" optionValue="value"
                           [(ngModel)]="form.materialStatus" [filter]="true" filterBy="label" [showClear]="true"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionPlan.materialStatus.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24">
                 <label for="pp-description">{{ i18n.t('productionPlan.description') }}</label>
                 <textarea pInputTextarea id="pp-description" name="description" [(ngModel)]="form.description" autocomplete="off" [rows]="2"></textarea>
             </div>
-            <div class="field">
+            <div class="field col-24">
                 <label for="pp-remark">{{ i18n.t('productionPlan.remark') }}</label>
                 <textarea pInputTextarea id="pp-remark" name="remark" [(ngModel)]="form.remark" autocomplete="off" [rows]="2"></textarea>
             </div>

@@ -664,3 +664,12 @@
   h3 { color: #334155; margin: 0 0 0.35rem 0; font-size: 1.1rem; }
   p { margin: 0; font-size: 11px; }
 }
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+:host ::ng-deep {
+	.p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
+}

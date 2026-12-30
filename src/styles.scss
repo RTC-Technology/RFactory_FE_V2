@@ -178,6 +178,69 @@ body {
   }
 }
 
+/* ─── Grouped select panels ──────────────────────────────────── */
+/* Automatically applies to every grouped `p-select` overlay (including `appendTo="body"`). */
+.p-select-overlay:has(.p-select-option-group) {
+  .p-select-list {
+    padding: 4px 0;
+  }
+
+  .p-select-option-group {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 5px 10px;
+    background: var(--bg-content);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .p-select-option-group:first-child {
+    border-top: 0;
+  }
+
+  .group-picker__head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+
+    .pi {
+      font-size: 10px;
+      opacity: 0.85;
+    }
+  }
+
+  .group-picker__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .group-picker__count {
+    flex-shrink: 0;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .p-select-option {
+    padding: 5px 12px 5px 24px;
+    font-size: 11px;
+  }
+}
+
 /* ─── Toasts ─────────────────────────────────────────────────── */
 /* PrimeNG pins a top-right toast at `top: 20px` through an inline style, which drops it
    straight onto the 40px shell header and covers the topbar's own buttons. Clearing the
@@ -269,4 +332,24 @@ body .p-inputnumber-stacked .p-inputnumber-increment-button {
 
 body .p-inputnumber-stacked .p-inputnumber-input {
   padding-inline-end: calc(1.5rem + 7px);
+}
+
+/* ─── Table cell clamp ───────────────────────────────────────── */
+/* Global fallback so custom tables outside `_master-detail.scss` also clamp
+   long read-only cell text to two lines with full text on hover via [title]. */
+.p-datatable:not(.grid--edit) .p-datatable-tbody > tr > td .cell-clamp,
+.p-treetable:not(.grid--edit) .p-treetable-tbody > tr > td .cell-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+/* ─── Active read-only table cell (click + Ctrl+C) ───────────── */
+.p-datatable:not(.grid--edit) .p-datatable-tbody > tr > td.cell--active,
+.p-treetable:not(.grid--edit) .p-treetable-tbody > tr > td.cell--active {
+  outline: 1.5px solid var(--accent);
+  outline-offset: -1.5px;
 }

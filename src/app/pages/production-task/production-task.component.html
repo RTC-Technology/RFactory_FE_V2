@@ -121,23 +121,23 @@
                                     <tr class="row" [class.row--selected]="selectedTask()?.id === row.id"
                                         (click)="selectTask(row)" (dblclick)="openEdit()">
                                         <td [style.text-align]="'center'"> <p-tableCheckbox [value]="row" /> </td>
-                                        <td class="col-code"><span class="cell-clamp">{{ row.taskNo || '—' }}</span></td>
-                                        <td class="col-name"><span class="cell-clamp">{{ productionScheduleLabel(row.productionScheduleId) || '—' }}</span></td>
-                                        <td class="col-name"><span class="cell-clamp">{{ productionOrderLabel(row.productionOrderId) || '—' }}</span></td>
-                                        <td class="col-name"><span class="cell-clamp">{{ routingOperationLabel(row.routingOperationId) || '—' }}</span></td>
-                                        <td class="col-name"><span class="cell-clamp">{{ factoryLabel(row.factoryId) || '—' }}</span></td>
-                                        <td class="col-name"><span class="cell-clamp">{{ workshopLabel(row.workshopId) || '—' }}</span></td>
-                                        <td class="col-name"><span class="cell-clamp">{{ machineLabel(row.machineId) || '—' }}</span></td>
-                                        <td class="col-name"><span class="cell-clamp">{{ productionTeamLabel(row.productionTeamId) || '—' }}</span></td>
-                                        <td class="col-num"><span class="cell-clamp">{{ row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num"><span class="cell-clamp">{{ row.startedQuantity != null ? (row.startedQuantity|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num"><span class="cell-clamp">{{ row.goodQuantity != null ? (row.goodQuantity|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num"><span class="cell-clamp">{{ row.defectQuantity != null ? (row.defectQuantity|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num"><span class="cell-clamp">{{ row.reworkQuantity != null ? (row.reworkQuantity|number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-date"><span class="cell-clamp">{{ (row.plannedStartDate | date) || '—' }}</span></td>
-                                        <td class="col-date"><span class="cell-clamp">{{ (row.plannedEndDate | date) || '—' }}</span></td>
-                                        <td class="col-date"><span class="cell-clamp">{{ (row.actualStartDate | date) || '—' }}</span></td>
-                                        <td class="col-date"><span class="cell-clamp">{{ (row.actualEndDate | date) || '—' }}</span></td>
+                                        <td class="col-code"><span class="cell-clamp" [title]="row.taskNo || ''">{{ row.taskNo || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp" [title]="productionScheduleLabel(row.productionScheduleId) || ''">{{ productionScheduleLabel(row.productionScheduleId) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp" [title]="productionOrderLabel(row.productionOrderId) || ''">{{ productionOrderLabel(row.productionOrderId) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp" [title]="routingOperationLabel(row.routingOperationId) || ''">{{ routingOperationLabel(row.routingOperationId) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp" [title]="factoryLabel(row.factoryId) || ''">{{ factoryLabel(row.factoryId) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp" [title]="workshopLabel(row.workshopId) || ''">{{ workshopLabel(row.workshopId) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp" [title]="machineLabel(row.machineId) || ''">{{ machineLabel(row.machineId) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp" [title]="productionTeamLabel(row.productionTeamId) || ''">{{ productionTeamLabel(row.productionTeamId) || '—' }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp" [title]="row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : '0'">{{ row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp" [title]="row.startedQuantity != null ? (row.startedQuantity|number:'1.0-2') : '0'">{{ row.startedQuantity != null ? (row.startedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp" [title]="row.goodQuantity != null ? (row.goodQuantity|number:'1.0-2') : '0'">{{ row.goodQuantity != null ? (row.goodQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp" [title]="row.defectQuantity != null ? (row.defectQuantity|number:'1.0-2') : '0'">{{ row.defectQuantity != null ? (row.defectQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp" [title]="row.reworkQuantity != null ? (row.reworkQuantity|number:'1.0-2') : '0'">{{ row.reworkQuantity != null ? (row.reworkQuantity|number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-date"><span class="cell-clamp" [title]="(row.plannedStartDate | date) || ''">{{ (row.plannedStartDate | date) || '—' }}</span></td>
+                                        <td class="col-date"><span class="cell-clamp" [title]="(row.plannedEndDate | date) || ''">{{ (row.plannedEndDate | date) || '—' }}</span></td>
+                                        <td class="col-date"><span class="cell-clamp" [title]="(row.actualStartDate | date) || ''">{{ (row.actualStartDate | date) || '—' }}</span></td>
+                                        <td class="col-date"><span class="cell-clamp" [title]="(row.actualEndDate | date) || ''">{{ (row.actualEndDate | date) || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.priority) {
                                             <p-tag [severity]="prioritySeverity(row.priority)?.severity" [value]="priorityLabel(row.priority)" [rounded]="true" />
@@ -203,7 +203,7 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedExecution()?.id === row.id"
                                         (click)="selectExecution(row)" (dblclick)="openExecution()">
-                                        <td class="col-name"><span class="cell-clamp">{{ employeeLabel(row.employeeId) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp" [title]="employeeLabel(row.employeeId) || ''">{{ employeeLabel(row.employeeId) || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.actionType) {
                                             <p-tag [severity]="executionActionTypeSeverity(row.actionType)?.severity"
@@ -212,7 +212,7 @@
                                             <span class="muted">—</span>
                                             }
                                         </td>
-                                        <td class="col-date"><span class="cell-clamp">{{ (row.actionDate | date:'MMM dd yyyy HH:mm') || '—' }}</span></td>
+                                        <td class="col-date"><span class="cell-clamp" [title]="(row.actionDate | date:'MMM dd yyyy HH:mm') || ''">{{ (row.actionDate | date:'MMM dd yyyy HH:mm') || '—' }}</span></td>
                                         <td class="col-description">
                                             <span class="cell-clamp" [title]="row.reason || ''">{{ row.reason || '—' }}</span>
                                         </td>
@@ -277,7 +277,7 @@
                                     <tr class="row" [class.row--selected]="selectedAssignment()?.id === row.id"
                                         (click)="selectAssignment(row)" (dblclick)="openEdit()">
                                         <td [style.text-align]="'center'"> <p-tableCheckbox [value]="row" /> </td>
-                                        <td class="col-name"><span class="cell-clamp">{{ employeeLabel(row.employeeId) || '—' }}</span></td>
+                                        <td class="col-name"><span class="cell-clamp" [title]="employeeLabel(row.employeeId) || ''">{{ employeeLabel(row.employeeId) || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.roleType) {
                                             <p-tag [severity]="assignmentRoleTypeSeverity(row.roleType)?.severity"
@@ -286,10 +286,10 @@
                                             <span class="muted">—</span>
                                             }
                                         </td>
-                                        <td class="col-num"><span class="cell-clamp">{{ row.plannedQuantity }}</span></td>
-                                        <td class="col-num"><span class="cell-clamp">{{ row.actualGoodQuantity }}</span></td>
-                                        <td class="col-num"><span class="cell-clamp">{{ row.actualDefectQuantity }}</span></td>
-                                        <td class="col-date"><span class="cell-clamp">{{ (row.assignedDate | date) || '—' }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp" [title]="row.plannedQuantity">{{ row.plannedQuantity }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp" [title]="row.actualGoodQuantity">{{ row.actualGoodQuantity }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp" [title]="row.actualDefectQuantity">{{ row.actualDefectQuantity }}</span></td>
+                                        <td class="col-date"><span class="cell-clamp" [title]="(row.assignedDate | date) || ''">{{ (row.assignedDate | date) || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.status) {
                                             <p-tag [severity]="assignmentStatusSeverity(row.status)?.severity"
@@ -348,10 +348,10 @@
                                     <tr class="row" [class.row--selected]="selectedResult()?.id === row.id"
                                         (click)="selectResult(row)" (dblclick)="openResult()">
                                         <!-- <td class="col-name"><span class="cell-clamp">{{ employeeLabel(row.employeeId) || '—' }}</span></td> -->
-                                        <td class="col-date"><span class="cell-clamp">{{ (row.reportDate | date:'MMM dd yyyy HH:mm') || '—' }}</span></td>
-                                        <td class="col-num"><span class="cell-clamp">{{ row.goodQuantity != null ? (row.goodQuantity | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num"><span class="cell-clamp">{{ row.defectQuantity != null ? (row.defectQuantity | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-num"><span class="cell-clamp">{{ row.reworkQuantity != null ? (row.reworkQuantity | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-date"><span class="cell-clamp" [title]="(row.reportDate | date:'MMM dd yyyy HH:mm') || ''">{{ (row.reportDate | date:'MMM dd yyyy HH:mm') || '—' }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp" [title]="row.goodQuantity != null ? (row.goodQuantity | number:'1.0-2') : '0'">{{ row.goodQuantity != null ? (row.goodQuantity | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp" [title]="row.defectQuantity != null ? (row.defectQuantity | number:'1.0-2') : '0'">{{ row.defectQuantity != null ? (row.defectQuantity | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-num"><span class="cell-clamp" [title]="row.reworkQuantity != null ? (row.reworkQuantity | number:'1.0-2') : '0'">{{ row.reworkQuantity != null ? (row.reworkQuantity | number:'1.0-2') : 0 }}</span></td>
                                         <td class="col-description">
                                             <span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span>
                                         </td>
@@ -393,15 +393,15 @@
                     <div class="form__error">{{ formError() }}</div>
                     }
 
-                    <div class="field-row">
-                        <div class="field">
+                    <div class="field-row field-row--24">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-taskNo">
                                 {{ i18n.t('productionTask.taskNo') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText id="pt-taskNo" name="taskNo" [(ngModel)]="tab.content.taskNo" autocomplete="off" disabled="" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-productionScheduleId">
                                 {{ i18n.t('productionTask.productionScheduleId') }}
                                 <span class="req">*</span>
@@ -411,7 +411,7 @@
                                       [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTask.productionScheduleId.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-productionScheduleDetailId">
                                 {{ i18n.t('productionTask.productionScheduleDetailId') }}
                             </label>
@@ -421,7 +421,7 @@
                                       [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTask.productionScheduleDetailId.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-priority">
                                 {{ i18n.t('productionTask.priority') }}
                                 <span class="req">*</span>
@@ -430,10 +430,7 @@
                                       [(ngModel)]="tab.content.priority" [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTask.priority.unset')" />
                         </div>
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-productionOrderId">
                                 {{ i18n.t('productionTask.productionOrderId') }}
                                 <span class="req">*</span>
@@ -443,7 +440,7 @@
                                       [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTask.productionOrderId.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-productionOrderOperationId">
                                 {{ i18n.t('productionTask.productionOrderOperationId') }}
                             </label>
@@ -453,7 +450,7 @@
                                       [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTask.productionOrderOperationId.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-routingOperationId">
                                 {{ i18n.t('productionTask.routingOperationId') }}
                             </label>
@@ -461,7 +458,7 @@
                                       [(ngModel)]="tab.content.routingOperationId" [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTask.routingOperationId.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-status">
                                 {{ i18n.t('productionTask.status') }}
                                 <span class="req">*</span>
@@ -470,10 +467,7 @@
                                       [(ngModel)]="tab.content.status" [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTask.status.unset')" />
                         </div>
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-factoryId">
                                 {{ i18n.t('productionTask.factoryId') }}
                                 <span class="req">*</span>
@@ -482,13 +476,13 @@
                                       [(ngModel)]="tab.content.factoryId" [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTask.factoryId.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-workshopId">{{ i18n.t('productionTask.workshopId') }}</label>
                             <p-select id="pt-workshopId" [options]="workshopOptions()" optionLabel="label" optionValue="value"
                                       [(ngModel)]="tab.content.workshopId" [filter]="true" filterBy="label" [showClear]="true"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTask.workshopId.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-machineId">
                                 {{ i18n.t('productionTask.machineId') }}
                                 <span class="req">*</span>
@@ -497,78 +491,69 @@
                                       [(ngModel)]="tab.content.machineId" [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTask.machineId.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-productionTeamId">{{ i18n.t('productionTask.productionTeamId') }}</label>
                             <p-select id="pt-productionTeamId" [options]="productionTeamOptions()" optionLabel="label" optionValue="value"
                                       [(ngModel)]="tab.content.productionTeamId" (ngModelChange)="onProductionTeamChange(tab,$event)"
                                       [filter]="true" filterBy="label" [showClear]="true"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTask.productionTeamId.unset')" />
                         </div>
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-plannedQuantity">{{ i18n.t('productionTask.plannedQuantity') }}</label>
                             <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
                                            inputId="pt-plannedQuantity" name="plannedQuantity" [(ngModel)]="tab.content.plannedQuantity"
                                            mode="decimal" [showButtons]="true" [min]="0" [max]="999999999999.99"
                                            [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-startedQuantity">{{ i18n.t('productionTask.startedQuantity') }}</label>
                             <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
                                            inputId="pt-startedQuantity" name="startedQuantity" [(ngModel)]="tab.content.startedQuantity"
                                            mode="decimal" [showButtons]="true" [min]="0" [max]="999999999999.99"
                                            [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-goodQuantity">{{ i18n.t('productionTask.goodQuantity') }}</label>
                             <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
                                            inputId="pt-goodQuantity" name="goodQuantity" [(ngModel)]="tab.content.goodQuantity"
                                            mode="decimal" [showButtons]="true" [min]="0" [max]="999999999999.99"
                                            [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-defectQuantity">{{ i18n.t('productionTask.defectQuantity') }}</label>
                             <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
                                            inputId="pt-defectQuantity" name="defectQuantity" [(ngModel)]="tab.content.defectQuantity"
                                            mode="decimal" [showButtons]="true" [min]="0" [max]="999999999999.99"
                                            [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-reworkQuantity">{{ i18n.t('productionTask.reworkQuantity') }}</label>
                             <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
                                            inputId="pt-reworkQuantity" name="reworkQuantity" [(ngModel)]="tab.content.reworkQuantity"
                                            mode="decimal" [showButtons]="true" [min]="0" [max]="999999999999.99"
                                            [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
                         </div>
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-plannedStartDate">{{ i18n.t('productionTask.plannedStartDate') }}</label>
                             <input pInputText id="pt-plannedStartDate" type="date" name="plannedStartDate" [(ngModel)]="tab.content.plannedStartDate" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-plannedEndDate">{{ i18n.t('productionTask.plannedEndDate') }}</label>
                             <input pInputText id="pt-plannedEndDate" type="date" name="plannedEndDate" [(ngModel)]="tab.content.plannedEndDate" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="pt-actualStartDate">{{ i18n.t('productionTask.actualStartDate') }}</label>
                             <input pInputText id="pt-actualStartDate" type="date" name="actualStartDate" [(ngModel)]="tab.content.actualStartDate" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24">
                             <label for="pt-actualEndDate">{{ i18n.t('productionTask.actualEndDate') }}</label>
                             <input pInputText id="pt-actualEndDate" type="date" name="actualEndDate" [(ngModel)]="tab.content.actualEndDate" autocomplete="off" />
                         </div>
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
+                        <div class="field col-24">
                             <label for="pt-description">{{ i18n.t('productionTask.description') }}</label>
                             <textarea pInputTextarea id="pt-description" name="description" [(ngModel)]="tab.content.description" autocomplete="off" [rows]="2"></textarea>
                         </div>
-                        <div class="field">
+                        <div class="field col-24">
                             <label for="pt-remark">{{ i18n.t('productionTask.remark') }}</label>
                             <textarea pInputTextarea id="pt-remark" name="remark" [(ngModel)]="tab.content.remark" autocomplete="off" [rows]="2"></textarea>
                         </div>

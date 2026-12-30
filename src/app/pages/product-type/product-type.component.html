@@ -52,7 +52,7 @@
 
     <div class="table-scroll">
       <p-table #typeTable [value]="types()" [showGridlines]="true" class="grid" [globalFilterFields]="filterFields"
-               (onFilter)="onFiltered($event.filteredValue)">
+               (onFilter)="onFiltered($event.filteredValue)" [scrollable]="true" scrollHeight="flex">
         <ng-template #header>
           <tr>
             <th class="col-order">{{ i18n.t('ptype.order') }}</th>
@@ -65,9 +65,9 @@
         <ng-template #body let-row>
           <tr class="row" [class.row--selected]="selected()?.id === row.id" (click)="select(row)"
               (dblclick)="openEdit()">
-            <td class="col-order"><span class="cell-clamp">{{ row.sortOrder ?? '—' }}</span></td>
-            <td class="col-code"><span class="cell-clamp">{{ row.productTypeCode }}</span></td>
-            <td><span class="cell-clamp">{{ row.productTypeName }}</span></td>
+            <td class="col-order"><span class="cell-clamp" [title]="row.sortOrder ?? ''">{{ row.sortOrder ?? '—' }}</span></td>
+            <td class="col-code"><span class="cell-clamp" [title]="row.productTypeCode">{{ row.productTypeCode }}</span></td>
+            <td><span class="cell-clamp" [title]="row.productTypeName">{{ row.productTypeName }}</span></td>
             <td class="col-desc">
               @if (row.description) {
               {{ row.description }}

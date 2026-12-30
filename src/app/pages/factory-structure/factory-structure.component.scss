@@ -2,3 +2,12 @@
    Each panel scrolls its own table; the page itself never scrolls. */
 
 @use '../../shared/styles/master-detail';
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
+}

@@ -1,1 +1,27 @@
 @use '../../shared/styles/master-detail';
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+.grid {
+	.col-typeName {
+		width: 190px;
+		min-width: 160px;
+	}
+
+	.col-shortName {
+		width: 190px;
+		min-width: 160px;
+	}
+
+	.col-description {
+		width: 240px;
+		min-width: 200px;
+	}
+}
+
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
+}

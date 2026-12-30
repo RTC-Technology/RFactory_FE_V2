@@ -81,18 +81,18 @@
                 <ng-template #body let-row>
                     <tr class="row" [class.row--selected]="selectedWorkshop()?.id === row.id"
                         (click)="selectWorkshop(row)" (dblclick)="openEdit()">
-                        <td class="col-company"><span class="cell-clamp">{{ companyLabel(row.companyId) || '—' }}</span></td>
-                        <td class="col-factory"><span class="cell-clamp">{{ factoryLabel(row.factoryId) || '—' }}</span></td>
-                        <td class="col-order"><span class="cell-clamp">{{ row.sortOrder || '—' }}</span></td>
-                        <td class="col-workshopCode"><span class="cell-clamp">{{ row.workshopCode || '—' }}</span></td>
-                        <td class="col-workshopName"><span class="cell-clamp">{{ row.workshopName || '—' }}</span></td>
-                        <td class="col-shortName"><span class="cell-clamp">{{ row.shortName || '—' }}</span></td>
-                        <td class="col-englishName"><span class="cell-clamp">{{ row.englishName || '—' }}</span></td>
-                        <td class="col-manager"><span class="cell-clamp">{{ employeeLabel(row.managerId) || '—' }}</span></td>
-                        <td class="col-phone"><span class="cell-clamp">{{ row.phone || '—' }}</span></td>
-                        <td class="col-email"><span class="cell-clamp">{{ row.email || '—' }}</span></td>
-                        <td class="col-location"><span class="cell-clamp">{{ row.location || '—' }}</span></td>
-                        <td class="col-description"><span class="cell-clamp">{{ row.description || '—' }}</span></td>
+                        <td class="col-company"><span class="cell-clamp" [title]="companyLabel(row.companyId) || ''">{{ companyLabel(row.companyId) || '—' }}</span></td>
+                        <td class="col-factory"><span class="cell-clamp" [title]="factoryLabel(row.factoryId) || ''">{{ factoryLabel(row.factoryId) || '—' }}</span></td>
+                        <td class="col-order"><span class="cell-clamp" [title]="row.sortOrder || ''">{{ row.sortOrder || '—' }}</span></td>
+                        <td class="col-workshopCode"><span class="cell-clamp" [title]="row.workshopCode || ''">{{ row.workshopCode || '—' }}</span></td>
+                        <td class="col-workshopName"><span class="cell-clamp" [title]="row.workshopName || ''">{{ row.workshopName || '—' }}</span></td>
+                        <td class="col-shortName"><span class="cell-clamp" [title]="row.shortName || ''">{{ row.shortName || '—' }}</span></td>
+                        <td class="col-englishName"><span class="cell-clamp" [title]="row.englishName || ''">{{ row.englishName || '—' }}</span></td>
+                        <td class="col-manager"><span class="cell-clamp" [title]="employeeLabel(row.managerId) || ''">{{ employeeLabel(row.managerId) || '—' }}</span></td>
+                        <td class="col-phone"><span class="cell-clamp" [title]="row.phone || ''">{{ row.phone || '—' }}</span></td>
+                        <td class="col-email"><span class="cell-clamp" [title]="row.email || ''">{{ row.email || '—' }}</span></td>
+                        <td class="col-location"><span class="cell-clamp" [title]="row.location || ''">{{ row.location || '—' }}</span></td>
+                        <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
                         <td class="col-status">
                             @if (row.isActive) {
                             <p-tag severity="success" [value]="i18n.t('workshop.active')" [rounded]="true" />
@@ -124,8 +124,8 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="w-code">
                     {{ i18n.t('workshop.company') }}
                     <span class="req">*</span>
@@ -135,7 +135,7 @@
                           [filter]="true" filterBy="label" appendTo="body" class="w-full"
                           [placeholder]="i18n.t('workshop.company.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="w-name">
                     {{ i18n.t('workshop.factory') }}
                     <span class="req">*</span>
@@ -146,48 +146,42 @@
                           [filter]="true" filterBy="label" appendTo="body" class="w-full"
                           [placeholder]="i18n.t('workshop.factory.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-4">
                 <label for="w-order">
                     {{ i18n.t('workshop.sortOrder') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText type="number" id="w-sortOrder" name="sortOrder" [(ngModel)]="form.sortOrder" autocomplete="off" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="w-code">
                     {{ i18n.t('workshop.workshopCode') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="w-code" name="code" [(ngModel)]="form.workshopCode" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-12">
                 <label for="w-name">
                     {{ i18n.t('workshop.workshopName') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="w-name" name="name" [(ngModel)]="form.workshopName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-12">
                 <label for="w-shortName">
                     {{ i18n.t('workshop.shortName') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="w-shortName" name="shortName" [(ngModel)]="form.shortName" autocomplete="off" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-12">
                 <label for="w-englishName">
                     {{ i18n.t('workshop.englishName') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="w-englishName" name="englishName" [(ngModel)]="form.englishName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="w-managerId">
                     {{ i18n.t('workshop.manager') }}
                     <span class="req">*</span>
@@ -196,24 +190,21 @@
                           [(ngModel)]="form.managerId" [filter]="true" filterBy="label" appendTo="body" class="w-full"
                           [placeholder]="i18n.t('workshop.manager.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="w-phone">
                     {{ i18n.t('workshop.phone') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="w-phone" name="phone" [(ngModel)]="form.phone" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-12">
                 <label for="w-email">
                     {{ i18n.t('workshop.email') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="w-email" name="email" [(ngModel)]="form.email" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-lg-12">
                 <label for="w-location">
                     {{ i18n.t('workshop.location') }}
                     <span class="req">*</span>

@@ -112,10 +112,10 @@
                         <ng-template #expandedrow let-row>
                             <tr class="row" [class.row--selected]="selectedOrder()?.id === row.id"
                                 (click)="selectOrder(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.orderNo || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.orderNo || ''">{{ row.orderNo || '—' }}</span></td>
                                 <!-- <td class="col-maintenancePlan">{{ maintenancePlanLabel(row.maintenancePlanId) || '—' }}</td> -->
-                                <td class="col-maintenanceType">{{ maintenanceTypeLabel(row.maintenanceTypeId) || '—' }}</td>
-                                <td class="col-machine">{{ machineLabel(row.machineId) || '—' }}</td>
+                                <td class="col-maintenanceType"><span class="cell-clamp" [title]="maintenanceTypeLabel(row.maintenanceTypeId) || ''">{{ maintenanceTypeLabel(row.maintenanceTypeId) || '—' }}</span></td>
+                                <td class="col-machine"><span class="cell-clamp" [title]="machineLabel(row.machineId) || ''">{{ machineLabel(row.machineId) || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.priority) {
                                     <p-tag [severity]="prioritySeverity(row.priority)?.severity" [value]="priorityLabel(row.priority)" [rounded]="true" />
@@ -130,14 +130,14 @@
                                     <span class="muted">—</span>
                                     }
                                 </td>
-                                <td class="col-plannedStartDate">{{ row.plannedStartDate ? (row.plannedStartDate | date) : '—' }}</td>
-                                <td class="col-plannedEndDate">{{ row.plannedEndDate ? (row.plannedEndDate | date) : '—' }}</td>
-                                <td class="col-actualStartDate">{{ row.actualStartDate ? (row.actualStartDate | date) : '—' }}</td>
-                                <td class="col-actualEndDate">{{ row.actualEndDate ? (row.actualEndDate | date) : '—' }}</td>
-                                <td class="col-responsibleEmployee">{{ employeeLabel(row.responsibleEmployeeId) || '—' }}</td>
-                                <td class="col-description">{{ row.description || '—' }}</td>
-                                <td class="col-completionNote">{{ row.completionNote || '—' }}</td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-plannedStartDate"><span class="cell-clamp" [title]="row.plannedStartDate ? (row.plannedStartDate | date) : ''">{{ row.plannedStartDate ? (row.plannedStartDate | date) : '—' }}</span></td>
+                                <td class="col-plannedEndDate"><span class="cell-clamp" [title]="row.plannedEndDate ? (row.plannedEndDate | date) : ''">{{ row.plannedEndDate ? (row.plannedEndDate | date) : '—' }}</span></td>
+                                <td class="col-actualStartDate"><span class="cell-clamp" [title]="row.actualStartDate ? (row.actualStartDate | date) : ''">{{ row.actualStartDate ? (row.actualStartDate | date) : '—' }}</span></td>
+                                <td class="col-actualEndDate"><span class="cell-clamp" [title]="row.actualEndDate ? (row.actualEndDate | date) : ''">{{ row.actualEndDate ? (row.actualEndDate | date) : '—' }}</span></td>
+                                <td class="col-responsibleEmployee"><span class="cell-clamp" [title]="employeeLabel(row.responsibleEmployeeId) || ''">{{ employeeLabel(row.responsibleEmployeeId) || '—' }}</span></td>
+                                <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
+                                <td class="col-completionNote"><span class="cell-clamp" [title]="row.completionNote || ''">{{ row.completionNote || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -191,10 +191,10 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedChecklist()?.id === row.id"
                                         (click)="selectChecklist(row)" (dblclick)="openEdit()">
-                                        <td class="col-maintenanceChecklist"><span class="cell-clamp">{{ maintenanceChecklistLabel(row.maintenanceChecklistId) || '—' }}</span></td>
+                                        <td class="col-maintenanceChecklist"><span class="cell-clamp" [title]="maintenanceChecklistLabel(row.maintenanceChecklistId) || ''">{{ maintenanceChecklistLabel(row.maintenanceChecklistId) || '—' }}</span></td>
                                         <!-- <td class="col-checklistCode"><span class="cell-clamp">{{ row.checklistCode || '—' }}</span></td>
                                                     <td class="col-checklistName"><span class="cell-clamp">{{row.checklistName || '—' }}</span></td> -->
-                                        <td class="col-checklistVersion"><span class="cell-clamp">{{row.checklistVersion || '—' }}</span></td>
+                                        <td class="col-checklistVersion"><span class="cell-clamp" [title]="row.checklistVersion || ''">{{row.checklistVersion || '—' }}</span></td>
                                         <td class="col-status">
                                             @if (row.status) {
                                             <p-tag [severity]="checklistStatusSeverity(row.status)?.severity" [value]="checklistStatusLabel(row.status)" [rounded]="true" />
@@ -202,10 +202,10 @@
                                             <span class="muted">—</span>
                                             }
                                         </td>
-                                        <td class="col-startedDate"><span class="cell-clamp">{{ row.startedDate ? (row.startedDate | date) : '—' }}</span></td>
-                                        <td class="col-completedDate"><span class="cell-clamp">{{ row.completedDate ? (row.completedDate | date) : '—' }}</span></td>
-                                        <td class="col-completedBy"><span class="cell-clamp">{{ employeeLabel(row.completedBy) || '—' }}</span></td>
-                                        <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                        <td class="col-startedDate"><span class="cell-clamp" [title]="row.startedDate ? (row.startedDate | date) : ''">{{ row.startedDate ? (row.startedDate | date) : '—' }}</span></td>
+                                        <td class="col-completedDate"><span class="cell-clamp" [title]="row.completedDate ? (row.completedDate | date) : ''">{{ row.completedDate ? (row.completedDate | date) : '—' }}</span></td>
+                                        <td class="col-completedBy"><span class="cell-clamp" [title]="employeeLabel(row.completedBy) || ''">{{ employeeLabel(row.completedBy) || '—' }}</span></td>
+                                        <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -261,20 +261,20 @@
                                 <ng-template #body let-row>
                                     <tr class="row" [class.row--selected]="selectedItem()?.id === row.id"
                                         (click)="selectItem(row)" (dblclick)="openEdit()">
-                                        <td class="col-code"><span class="cell-clamp">{{row.sequenceNo || '—' }}</span></td>
+                                        <td class="col-code"><span class="cell-clamp" [title]="row.sequenceNo || ''">{{row.sequenceNo || '—' }}</span></td>
                                         <td class="col-maintenanceChecklistItem">
                                             <p-tag [severity]="row.isRequired ? 'warn':'secondary'"
                                                    [value]="maintenanceChecklistItemLabel(row.maintenanceChecklistItemId) || '—' "
                                                    [rounded]="true" [title]="row.isRequired ? i18n.t('maintenanceOrderChecklistItem.required') : i18n.t('maintenanceOrderChecklistItem.unRequired') " />
                                         </td>
-                                        <td class="col-checkType"><span class="cell-clamp">{{ itemCheckTypeLabel(row.checkType) || '—' }}</span></td>
-                                        <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
-                                        <td class="col-targetValue"><span class="cell-clamp">{{ row.targetValue != null ? (row.targetValue | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-minValue"><span class="cell-clamp">{{ row.minValue != null ? (row.minValue | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-maxValue"><span class="cell-clamp">{{ row.maxValue != null ? (row.maxValue | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-expectedResult"><span class="cell-clamp">{{ row.expectedResult || '—' }}</span></td>
-                                        <td class="col-actualValue"><span class="cell-clamp">{{ row.actualValue != null ? (row.actualValue | number:'1.0-2') : 0 }}</span></td>
-                                        <td class="col-actualText"><span class="cell-clamp">{{ row.actualText || '—' }}</span></td>
+                                        <td class="col-checkType"><span class="cell-clamp" [title]="itemCheckTypeLabel(row.checkType) || ''">{{ itemCheckTypeLabel(row.checkType) || '—' }}</span></td>
+                                        <td class="col-unit"><span class="cell-clamp" [title]="unitLabel(row.unitId) || ''">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                        <td class="col-targetValue"><span class="cell-clamp" [title]="row.targetValue != null ? (row.targetValue | number:'1.0-2') : '0'">{{ row.targetValue != null ? (row.targetValue | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-minValue"><span class="cell-clamp" [title]="row.minValue != null ? (row.minValue | number:'1.0-2') : '0'">{{ row.minValue != null ? (row.minValue | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-maxValue"><span class="cell-clamp" [title]="row.maxValue != null ? (row.maxValue | number:'1.0-2') : '0'">{{ row.maxValue != null ? (row.maxValue | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-expectedResult"><span class="cell-clamp" [title]="row.expectedResult || ''">{{ row.expectedResult || '—' }}</span></td>
+                                        <td class="col-actualValue"><span class="cell-clamp" [title]="row.actualValue != null ? (row.actualValue | number:'1.0-2') : '0'">{{ row.actualValue != null ? (row.actualValue | number:'1.0-2') : 0 }}</span></td>
+                                        <td class="col-actualText"><span class="cell-clamp" [title]="row.actualText || ''">{{ row.actualText || '—' }}</span></td>
                                         <td class="col-result">
                                             @if (row.result) {
                                             <p-tag [severity]="checklistResultSeverity(row.result)?.severity" [value]="resultLabel(row.result)" [rounded]="true" />
@@ -282,10 +282,10 @@
                                             <span class="muted">—</span>
                                             }
                                         </td>
-                                        <td class="col-failureCode"><span class="cell-clamp">{{ failureCodeLabel(row.failureCodeId) || '—' }}</span></td>
-                                        <td class="col-completedDate"><span class="cell-clamp">{{ row.completedDate ? (row.completedDate | date) : '—' }}</span></td>
-                                        <td class="col-completedBy"><span class="cell-clamp">{{ employeeLabel(row.completedBy) || '—' }}</span></td>
-                                        <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                        <td class="col-failureCode"><span class="cell-clamp" [title]="failureCodeLabel(row.failureCodeId) || ''">{{ failureCodeLabel(row.failureCodeId) || '—' }}</span></td>
+                                        <td class="col-completedDate"><span class="cell-clamp" [title]="row.completedDate ? (row.completedDate | date) : ''">{{ row.completedDate ? (row.completedDate | date) : '—' }}</span></td>
+                                        <td class="col-completedBy"><span class="cell-clamp" [title]="employeeLabel(row.completedBy) || ''">{{ employeeLabel(row.completedBy) || '—' }}</span></td>
+                                        <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                                     </tr>
                                 </ng-template>
                                 <ng-template #emptymessage>
@@ -322,15 +322,15 @@
                     <div class="form__error">{{ formError() }}</div>
                     }
 
-                    <div class="field-row">
-                        <div class="field">
+                    <div class="field-row field-row--24">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="mo-orderNo">
                                 {{ i18n.t('maintenanceOrder.orderNo') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText id="mo-orderNo" name="orderNo" [(ngModel)]="form.orderNo" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="mo-maintenancePlanId">
                                 {{ i18n.t('maintenanceOrder.maintenancePlan') }}
                                 <!-- <span class="req">*</span> -->
@@ -341,7 +341,7 @@
                                       [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('maintenanceOrder.maintenancePlan.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="mo-machineId">
                                 {{ i18n.t('maintenanceOrder.machine') }}
                                 <span class="req">*</span>
@@ -351,7 +351,7 @@
                                       [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('maintenanceOrder.machine.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="mo-maintenanceTypeId">
                                 {{ i18n.t('maintenanceOrder.maintenanceType') }}
                                 <!-- <span class="req">*</span> -->
@@ -361,11 +361,7 @@
                                       [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('maintenanceOrder.maintenanceType.unset')" />
                         </div>
-
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="mo-priority">
                                 {{ i18n.t('maintenanceOrder.priority') }}
                                 <span class="req">*</span>
@@ -375,7 +371,7 @@
                                       [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('maintenanceOrder.priority.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="mo-status">
                                 {{ i18n.t('maintenanceOrder.status') }}
                                 <span class="req">*</span>
@@ -385,7 +381,7 @@
                                       [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('maintenanceOrder.status.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="mo-responsibleEmployeeId">
                                 {{ i18n.t('maintenanceOrder.responsibleEmployee') }}
                                 <!-- <span class="req">*</span>  -->
@@ -395,31 +391,28 @@
                                       [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('maintenanceOrder.responsibleEmployee.unset')" />
                         </div>
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="mo-plannedStartDate">
                                 {{ i18n.t('maintenanceOrder.plannedStartDate') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText type="date" id="mo-plannedStartDate" name="plannedStartDate" [(ngModel)]="form.plannedStartDate" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-8">
                             <label for="mo-plannedEndDate">
                                 {{ i18n.t('maintenanceOrder.plannedEndDate') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText type="date" id="mo-plannedEndDate" name="plannedEndDate" [(ngModel)]="form.plannedEndDate" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-8">
                             <label for="mo-actualStartDate">
                                 {{ i18n.t('maintenanceOrder.actualStartDate') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText type="date" id="mo-actualStartDate" name="actualStartDate" [(ngModel)]="form.actualStartDate" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-lg-8">
                             <label for="mo-actualEndDate">
                                 {{ i18n.t('maintenanceOrder.actualEndDate') }}
                                 <span class="req">*</span>
@@ -463,8 +456,8 @@
                                 @if (formError()) {
                                 <div class="form__error">{{ formError() }}</div>
                                 }
-                                <div class="field-row">
-                                    <div class="field">
+                                <div class="field-row field-row--24">
+                                    <div class="field col-24 col-md-12 col-lg-6">
                                         <label for="ch-maintenanceChecklistId">
                                             {{ i18n.t('maintenanceOrderChecklist.maintenanceChecklist') }}
                                             <!-- <span class="req">*</span> -->
@@ -475,28 +468,7 @@
                                                   [filter]="true" filterBy="label" [showClear]="false"
                                                   appendTo="body" class="w-full" [placeholder]="i18n.t('maintenanceOrderChecklist.maintenanceChecklist.unset')" />
                                     </div>
-                                    <!-- <div class="field">
-                                        <label for="ch-checklistCode">
-                                            {{ i18n.t('maintenanceOrderChecklist.checklistCode') }}
-                                            <span class="req">*</span>
-                                        </label>
-                                        <input pInputText id="ch-checklistCode" name="checklistCode" [(ngModel)]="check.checklistCode" autocomplete="off" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="ch-checklistName">
-                                            {{ i18n.t('maintenanceOrderChecklist.checklistName') }}
-                                            <span class="req">*</span>
-                                        </label>
-                                        <input pInputText id="ch-checklistName" name="checklistName" [(ngModel)]="check.checklistName" autocomplete="off" />
-                                    </div>
-                                    <div class="field">
-                                        <label for="ch-checklistName">
-                                            {{ i18n.t('maintenanceOrderChecklist.checklistVersion') }}
-                                            <span class="req">*</span>
-                                        </label>
-                                        <input pInputText id="ch-checklistVersion" name="checklistVersion" [(ngModel)]="check.checklistVersion" autocomplete="off" />
-                                    </div> -->
-                                    <div class="field">
+                                    <div class="field col-24 col-md-12 col-lg-6">
                                         <label for="ch-status">
                                             {{ i18n.t('maintenanceOrderChecklist.status') }}
                                             <span class="req">*</span>
@@ -506,16 +478,14 @@
                                                   [filter]="true" filterBy="label" [showClear]="false"
                                                   appendTo="body" class="w-full" [placeholder]="i18n.t('maintenanceOrderChecklist.status.unset')" />
                                     </div>
-
-                                    <div class="field">
+                                    <div class="field col-24 col-md-12 col-lg-6">
                                         <label for="ch-startedDate">
                                             {{ i18n.t('maintenanceOrderChecklist.startedDate') }}
                                             <span class="req">*</span>
                                         </label>
                                         <input pInputText type="date" id="ch-startedDate" name="startedDate" [(ngModel)]="check.startedDate" autocomplete="off" />
                                     </div>
-
-                                    <div class="field">
+                                    <div class="field col-24 col-md-12 col-lg-6">
                                         <label for="ch-completedDate">
                                             {{ i18n.t('maintenanceOrderChecklist.completedDate') }}
                                             <!-- <span class="req">*</span> -->

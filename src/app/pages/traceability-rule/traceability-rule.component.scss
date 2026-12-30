@@ -1,1 +1,50 @@
 @use '../../shared/styles/master-detail';
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+.grid {
+	.col-ruleName {
+		width: 220px;
+		min-width: 180px;
+	}
+
+	.col-traceDirection {
+		width: 150px;
+		min-width: 130px;
+	}
+
+	.col-description {
+		width: 240px;
+		min-width: 200px;
+	}
+
+	.col-traceType {
+		width: 150px;
+		min-width: 130px;
+	}
+}
+
+.grid--edit {
+	.col-traceType {
+		width: 150px;
+		min-width: 130px;
+	}
+
+	.col-description {
+		width: 240px;
+		min-width: 200px;
+	}
+}
+
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
+
+	.grid--edit .p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
+}

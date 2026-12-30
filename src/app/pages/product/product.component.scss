@@ -276,7 +276,7 @@
 	user-select: none;
 }
 
-.tool-check + .tool-search {
+.tool-check+.tool-search {
 	margin-left: 8px;
 }
 
@@ -531,6 +531,10 @@
 		@include col-width(200px);
 	}
 
+	.col-machine {
+		@include col-width(180px);
+	}
+
 	.col-description {
 		width: 240px;
 		min-width: 200px;
@@ -683,4 +687,21 @@
 		font-weight: 600;
 	}
 
+}
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+.grid--edit {
+	.col-total {
+		width: 130px;
+		min-width: 110px;
+		max-width: 150px;
+	}
+}
+
+:host ::ng-deep {
+	.grid--edit .p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
 }

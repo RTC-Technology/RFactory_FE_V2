@@ -224,9 +224,7 @@
 							<p-tableCheckbox [value]="row"></p-tableCheckbox>
 						</td>
 
-						<td class="col-code font-semibold text-primary">
-							{{ row.orderNo }}
-						</td>
+						<td class="col-code font-semibold text-primary"><span class="cell-clamp" [title]="row.orderNo">{{ row.orderNo }}</span></td>
 						<td class="col-lot text-center">
 							<span *ngIf="row.batchNo" class="batch-pill font-mono">{{ row.batchNo }}</span>
 							<span *ngIf="!row.batchNo" class="muted">—</span>
@@ -234,9 +232,7 @@
 						<td class="col-type text-center">
 							<span class="type-badge">{{ orderTypeInfo(row.orderType).code }}</span>
 						</td>
-						<td class="col-product">
-							{{productLabel(row.productId) || '—'}}
-						</td>
+						<td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{productLabel(row.productId) || '—'}}</span></td>
 						<td class="col-bom">
 							<div *ngIf="row.bomCode" class="text-xs">
 								<i class="pi pi-box mr-2"></i>{{ row.bomCode }} (v{{ row.bomVersion || '1' }})

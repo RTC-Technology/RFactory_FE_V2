@@ -128,13 +128,13 @@
                                 <td style="text-align: center;">
                                     <p-tableCheckbox [value]="row" />
                                 </td>
-                                <td class="col-code">{{ row.code || '—' }}</td>
-                                <td class="col-name">{{ row.name || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.code || ''">{{ row.code || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp" [title]="row.name || ''">{{ row.name || '—' }}</span></td>
                                 <!-- <td class="col-name">{{ factoryLabel(row.factoryId) || '—' }}</td> -->
-                                <td class="col-date">{{ (row.fromDate | date) || '—' }}</td>
-                                <td class="col-date">{{ (row.toDate | date) || '—' }}</td>
-                                <td class="col-date">{{ (row.publishedDate | date) || '—' }}</td>
-                                <td class="col-name">{{ userLabel(row.publishedBy) || '—' }}</td>
+                                <td class="col-date"><span class="cell-clamp" [title]="(row.fromDate | date) || ''">{{ (row.fromDate | date) || '—' }}</span></td>
+                                <td class="col-date"><span class="cell-clamp" [title]="(row.toDate | date) || ''">{{ (row.toDate | date) || '—' }}</span></td>
+                                <td class="col-date"><span class="cell-clamp" [title]="(row.publishedDate | date) || ''">{{ (row.publishedDate | date) || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp" [title]="userLabel(row.publishedBy) || ''">{{ userLabel(row.publishedBy) || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.status) {
                                     <p-tag [severity]="statusSeverity(row.status)?.severity" [value]="statusLabel(row.status)" [rounded]="true" />
@@ -206,18 +206,18 @@
                                 <td style="text-align: center;">
                                     <p-tableCheckbox [value]="row" />
                                 </td>
-                                <td class="col-idx"><span class="cell-clamp">{{ row.sequence }}</span></td>
-                                <td class="col-name"><span class="cell-clamp">{{ productionOrderLabel(row.productionOrderId) || '—' }}</span></td>
-                                <td class="col-name"><span class="cell-clamp">{{ routingOperationLabel(row.routingOperationId) || '—' }}</span></td>
-                                <td class="col-name"><span class="cell-clamp">{{ machineLabel(row.machineId) || '—' }}</span></td>
-                                <td class="col-num"><span class="cell-clamp">{{ row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-num"><span class="cell-clamp">{{ row.completedQuantity != null ? (row.completedQuantity|number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-num"><span class="cell-clamp">{{ row.setupTime != null ? (row.setupTime|number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-num"><span class="cell-clamp">{{ row.productionTime != null ? (row.productionTime|number:'1.0-2') : 0 }}</span></td>
-                                <td class="col-date"><span class="cell-clamp">{{ (row.plannedStart | date) || '—' }}</span></td>
-                                <td class="col-date"><span class="cell-clamp">{{ (row.plannedEnd | date) || '—' }}</span></td>
-                                <td class="col-date"><span class="cell-clamp">{{ (row.actualStart | date) || '—' }}</span></td>
-                                <td class="col-date"><span class="cell-clamp">{{ (row.actualEnd | date) || '—' }}</span></td>
+                                <td class="col-idx"><span class="cell-clamp" [title]="row.sequence">{{ row.sequence }}</span></td>
+                                <td class="col-name"><span class="cell-clamp" [title]="productionOrderLabel(row.productionOrderId) || ''">{{ productionOrderLabel(row.productionOrderId) || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp" [title]="routingOperationLabel(row.routingOperationId) || ''">{{ routingOperationLabel(row.routingOperationId) || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp" [title]="machineLabel(row.machineId) || ''">{{ machineLabel(row.machineId) || '—' }}</span></td>
+                                <td class="col-num"><span class="cell-clamp" [title]="row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : '0'">{{ row.plannedQuantity != null ? (row.plannedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num"><span class="cell-clamp" [title]="row.completedQuantity != null ? (row.completedQuantity|number:'1.0-2') : '0'">{{ row.completedQuantity != null ? (row.completedQuantity|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num"><span class="cell-clamp" [title]="row.setupTime != null ? (row.setupTime|number:'1.0-2') : '0'">{{ row.setupTime != null ? (row.setupTime|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-num"><span class="cell-clamp" [title]="row.productionTime != null ? (row.productionTime|number:'1.0-2') : '0'">{{ row.productionTime != null ? (row.productionTime|number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-date"><span class="cell-clamp" [title]="(row.plannedStart | date) || ''">{{ (row.plannedStart | date) || '—' }}</span></td>
+                                <td class="col-date"><span class="cell-clamp" [title]="(row.plannedEnd | date) || ''">{{ (row.plannedEnd | date) || '—' }}</span></td>
+                                <td class="col-date"><span class="cell-clamp" [title]="(row.actualStart | date) || ''">{{ (row.actualStart | date) || '—' }}</span></td>
+                                <td class="col-date"><span class="cell-clamp" [title]="(row.actualEnd | date) || ''">{{ (row.actualEnd | date) || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.priority) {
                                     <p-tag [severity]="detailPrioritySeverity(row.priority)?.severity"
@@ -265,22 +265,22 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="ps-code">
                     {{ i18n.t('productionSchedule.code') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="ps-code" name="code" [(ngModel)]="form.code" autocomplete="off" disabled="" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="ps-name">
                     {{ i18n.t('productionSchedule.name') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="ps-name" name="name" [(ngModel)]="form.name" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="ps-factoryId">
                     {{ i18n.t('productionSchedule.factoryId') }}
                     <span class="req">*</span>
@@ -289,7 +289,7 @@
                           [(ngModel)]="form.factoryId" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionSchedule.factoryId.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="ps-status">
                     {{ i18n.t('productionSchedule.status') }}
                     <span class="req">*</span>
@@ -298,37 +298,31 @@
                           [(ngModel)]="form.status" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionSchedule.status.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="ps-fromDate">
                     {{ i18n.t('productionSchedule.fromDate') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="ps-fromDate" type="date" name="fromDate" [(ngModel)]="form.fromDate" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="ps-toDate">
                     {{ i18n.t('productionSchedule.toDate') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="ps-toDate" type="date" name="toDate" [(ngModel)]="form.toDate" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="ps-publishedDate">{{ i18n.t('productionSchedule.publishedDate') }}</label>
                 <input pInputText id="ps-publishedDate" type="date" name="publishedDate" [(ngModel)]="form.publishedDate" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-24">
                 <label for="ps-publishedBy">{{ i18n.t('productionSchedule.publishedBy') }}</label>
                 <p-select id="ps-publishedBy" [options]="userOptions()" optionLabel="label" optionValue="value"
                           [(ngModel)]="form.publishedBy" [filter]="true" filterBy="label" [showClear]="true"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionSchedule.publishedBy.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24">
                 <label for="ps-description">{{ i18n.t('productionSchedule.description') }}</label>
                 <textarea pInputTextarea id="ps-description" name="description" [(ngModel)]="form.description" autocomplete="off" [rows]="2"></textarea>
             </div>
@@ -584,70 +578,58 @@
                                           [placeholder]="i18n.t('productionScheduleDetail.machineId.unset')" />
                             </div>
 
-                            <div class="field-row">
-                                <div class="field">
+                            <div class="field-row field-row--24">
+                                <div class="field col-24 col-md-12 col-lg-6">
                                     <label for="psd-plannedQuantity">{{ i18n.t('productionScheduleDetail.plannedQuantity') }}</label>
                                     <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
                                                    inputId="psd-plannedQuantity" name="psd-plannedQuantity" [(ngModel)]="detail.plannedQuantity"
                                                    mode="decimal" [showButtons]="true" [min]="0" [max]="999999999999.99"
                                                    [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
                                 </div>
-                                <div class="field">
+                                <div class="field col-24 col-md-12 col-lg-6">
                                     <label for="psd-completedQuantity">{{ i18n.t('productionScheduleDetail.completedQuantity') }}</label>
                                     <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
                                                    inputId="psd-completedQuantity" name="psd-completedQuantity" [(ngModel)]="detail.completedQuantity"
                                                    mode="decimal" [showButtons]="true" [min]="0" [max]="999999999999.99"
                                                    [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
                                 </div>
-                            </div>
-
-                            <div class="field-row">
-                                <div class="field">
+                                <div class="field col-24 col-md-12 col-lg-6">
                                     <label for="psd-setupTime">{{ i18n.t('productionScheduleDetail.setupTime') }}</label>
                                     <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
                                                    inputId="psd-setupTime" name="psd-setupTime" [(ngModel)]="detail.setupTime"
                                                    mode="decimal" [showButtons]="true" [min]="0" [max]="999999999999.99"
                                                    [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
                                 </div>
-                                <div class="field">
+                                <div class="field col-24 col-md-12 col-lg-6">
                                     <label for="psd-productionTime">{{ i18n.t('productionScheduleDetail.productionTime') }}</label>
                                     <p-inputnumber inputStyleClass="cell-input cell-input--num" class="w-full"
                                                    inputId="psd-productionTime" name="psd-productionTime" [(ngModel)]="detail.productionTime"
                                                    mode="decimal" [showButtons]="true" [min]="0" [max]="999999999999.99"
                                                    [minFractionDigits]="2" [maxFractionDigits]="2" locale="en-US" />
                                 </div>
-                            </div>
-
-                            <div class="field-row">
-                                <div class="field">
+                                <div class="field col-24 col-md-12 col-lg-6">
                                     <label for="psd-plannedStart">{{ i18n.t('productionScheduleDetail.plannedStart') }}</label>
                                     <input pInputText id="psd-plannedStart" type="date" name="psd-plannedStart" [(ngModel)]="detail.plannedStart" autocomplete="off" />
                                 </div>
-                                <div class="field">
+                                <div class="field col-24 col-md-12 col-lg-6">
                                     <label for="psd-plannedEnd">{{ i18n.t('productionScheduleDetail.plannedEnd') }}</label>
                                     <input pInputText id="psd-plannedEnd" type="date" name="psd-plannedEnd" [(ngModel)]="detail.plannedEnd" autocomplete="off" />
                                 </div>
-                            </div>
-
-                            <div class="field-row">
-                                <div class="field">
+                                <div class="field col-24 col-md-12 col-lg-6">
                                     <label for="psd-actualStart">{{ i18n.t('productionScheduleDetail.actualStart') }}</label>
                                     <input pInputText id="psd-actualStart" type="date" name="psd-actualStart" [(ngModel)]="detail.actualStart" autocomplete="off" />
                                 </div>
-                                <div class="field">
+                                <div class="field col-24 col-md-12 col-lg-6">
                                     <label for="psd-actualEnd">{{ i18n.t('productionScheduleDetail.actualEnd') }}</label>
                                     <input pInputText id="psd-actualEnd" type="date" name="psd-actualEnd" [(ngModel)]="detail.actualEnd" autocomplete="off" />
                                 </div>
-                            </div>
-
-                            <div class="field-row">
-                                <div class="field">
+                                <div class="field col-24 col-md-12 col-lg-12">
                                     <label for="psd-priority">{{ i18n.t('productionScheduleDetail.priority') }}</label>
                                     <p-select inputId="psd-priority" [options]="detailPriorityOptions()" optionLabel="label" optionValue="value"
                                               [(ngModel)]="detail.priority" appendTo="body" class="w-full"
                                               [placeholder]="i18n.t('productionScheduleDetail.priority.unset')" />
                                 </div>
-                                <div class="field">
+                                <div class="field col-24 col-md-12 col-lg-12">
                                     <label for="psd-status">{{ i18n.t('productionScheduleDetail.status') }}</label>
                                     <p-select inputId="psd-status" [options]="detailStatusOptions()" optionLabel="label" optionValue="value"
                                               [(ngModel)]="detail.status" appendTo="body" class="w-full"

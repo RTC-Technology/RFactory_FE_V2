@@ -118,17 +118,17 @@
                         <ng-template #expandedrow let-row>
                             <tr class="row" [class.row--selected]="selectedPlan()?.id === row.id"
                                 (click)="selectPlan(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.planCode || '—' }}</td>
-                                <td class="col-planName">{{ row.planName || '—' }}</td>
-                                <td class="col-maintenanceType">{{ maintenanceTypeLabel(row.maintenanceTypeId)|| '—' }}</td>
-                                <td class="col-workCenter">{{ workCenterLabel(row.workCenterId) || '—' }}</td>
-                                <td class="col-maintenanceChecklist">{{checklistLabel(row.maintenanceChecklistId) || '—' }}</td>
-                                <td class="col-frequency text-right">{{row.frequency != null ? (row.frequency | number:'1.0-2') : 0 }}</td>
-                                <td class="col-frequencyUnit">{{frequencyUnitLabel(row.frequencyUnit) || '—' }}</td>
-                                <td class="col-startDate">{{ row.startDate ? (row.startDate| date) : '—' }}</td>
-                                <td class="col-endDate">{{ row.endDate ? (row.endDate| date) : '—' }}</td>
-                                <td class="col-lastMaintenanceDate">{{ row.lastMaintenanceDate ? (row.lastMaintenanceDate| date) : '—' }}</td>
-                                <td class="col-nextMaintenanceDate">{{ row.nextMaintenanceDate ? (row.nextMaintenanceDate| date) : '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.planCode || ''">{{ row.planCode || '—' }}</span></td>
+                                <td class="col-planName"><span class="cell-clamp" [title]="row.planName || ''">{{ row.planName || '—' }}</span></td>
+                                <td class="col-maintenanceType"><span class="cell-clamp" [title]="maintenanceTypeLabel(row.maintenanceTypeId)|| ''">{{ maintenanceTypeLabel(row.maintenanceTypeId)|| '—' }}</span></td>
+                                <td class="col-workCenter"><span class="cell-clamp" [title]="workCenterLabel(row.workCenterId) || ''">{{ workCenterLabel(row.workCenterId) || '—' }}</span></td>
+                                <td class="col-maintenanceChecklist"><span class="cell-clamp" [title]="checklistLabel(row.maintenanceChecklistId) || ''">{{checklistLabel(row.maintenanceChecklistId) || '—' }}</span></td>
+                                <td class="col-frequency text-right"><span class="cell-clamp" [title]="row.frequency != null ? (row.frequency | number:'1.0-2') : '0'">{{row.frequency != null ? (row.frequency | number:'1.0-2') : 0 }}</span></td>
+                                <td class="col-frequencyUnit"><span class="cell-clamp" [title]="frequencyUnitLabel(row.frequencyUnit) || ''">{{frequencyUnitLabel(row.frequencyUnit) || '—' }}</span></td>
+                                <td class="col-startDate"><span class="cell-clamp" [title]="row.startDate ? (row.startDate| date) : ''">{{ row.startDate ? (row.startDate| date) : '—' }}</span></td>
+                                <td class="col-endDate"><span class="cell-clamp" [title]="row.endDate ? (row.endDate| date) : ''">{{ row.endDate ? (row.endDate| date) : '—' }}</span></td>
+                                <td class="col-lastMaintenanceDate"><span class="cell-clamp" [title]="row.lastMaintenanceDate ? (row.lastMaintenanceDate| date) : ''">{{ row.lastMaintenanceDate ? (row.lastMaintenanceDate| date) : '—' }}</span></td>
+                                <td class="col-nextMaintenanceDate"><span class="cell-clamp" [title]="row.nextMaintenanceDate ? (row.nextMaintenanceDate| date) : ''">{{ row.nextMaintenanceDate ? (row.nextMaintenanceDate| date) : '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.priority) {
                                     <p-tag [severity]="prioritySeverity(row.priority)?.severity" [value]="priorityLabel(row.priority)" [rounded]="true" />
@@ -143,9 +143,9 @@
                                     <span class="muted">—</span>
                                     }
                                 </td>
-                                <td class="col-responsibleDepartment">{{ departmentLabel(row.responsibleDepartmentId) || '—' }}</td>
-                                <td class="col-responsibleEmployee">{{ employeeLabel(row.responsibleEmployeeId) || '—' }}</td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-responsibleDepartment"><span class="cell-clamp" [title]="departmentLabel(row.responsibleDepartmentId) || ''">{{ departmentLabel(row.responsibleDepartmentId) || '—' }}</span></td>
+                                <td class="col-responsibleEmployee"><span class="cell-clamp" [title]="employeeLabel(row.responsibleEmployeeId) || ''">{{ employeeLabel(row.responsibleEmployeeId) || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -174,22 +174,22 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="m-planCode">
                     {{ i18n.t('maintenancePlan.planCode') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="m-planCode" name="planCode" [(ngModel)]="form.planCode" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="m-planName">
                     {{ i18n.t('maintenancePlan.planName') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="m-planName" name="planName" [(ngModel)]="form.planName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="m-maintenanceTypeId">
                     {{ i18n.t('maintenancePlan.maintenanceType') }}
                     <span class="req">*</span>
@@ -199,10 +199,7 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('maintenancePlan.maintenanceType.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="m-machineId">
                     {{ i18n.t('maintenancePlan.machine') }}
                     <span class="req">*</span>
@@ -212,7 +209,7 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('maintenancePlan.machine.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="m-workCenterId">
                     {{ i18n.t('maintenancePlan.workCenter') }}
                     <!-- <span class="req">*</span> -->
@@ -222,7 +219,7 @@
                           [filter]="true" filterBy="label" [showClear]="true"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('maintenancePlan.workCenter.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="m-maintenanceChecklistId">
                     {{ i18n.t('maintenancePlan.maintenanceChecklist') }}
                     <!-- <span class="req">*</span> -->
@@ -232,10 +229,7 @@
                           [filter]="true" filterBy="label" [showClear]="true"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('maintenancePlan.maintenanceChecklist.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="m-frequency">
                     {{ i18n.t('maintenancePlan.frequency') }}
                     <span class="req">*</span>
@@ -249,7 +243,7 @@
                                [maxFractionDigits]="2"
                                locale="en-US" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="m-frequencyUnit">
                     {{ i18n.t('maintenancePlan.frequencyUnit') }}
                     <span class="req">*</span>
@@ -259,41 +253,35 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('maintenancePlan.frequencyUnit.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="m-startDate">
                     {{ i18n.t('maintenancePlan.startDate') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="m-startDate" type="date" name="startDate" [(ngModel)]="form.startDate" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="m-endDate">
                     {{ i18n.t('maintenancePlan.endDate') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="m-endDate" type="date" name="endDate" [(ngModel)]="form.endDate" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="m-lastMaintenanceDate">
                     {{ i18n.t('maintenancePlan.lastMaintenanceDate') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="m-lastMaintenanceDate" type="date" name="lastMaintenanceDate" [(ngModel)]="form.lastMaintenanceDate" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="m-nextMaintenanceDate">
                     {{ i18n.t('maintenancePlan.nextMaintenanceDate') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="m-nextMaintenanceDate" type="date" name="nextMaintenanceDate" [(ngModel)]="form.nextMaintenanceDate" autocomplete="off" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="m-priority">
                     {{ i18n.t('maintenancePlan.priority') }}
                     <span class="req">*</span>
@@ -303,7 +291,7 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('maintenancePlan.priority.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="m-status">
                     {{ i18n.t('maintenancePlan.status') }}
                     <span class="req">*</span>
@@ -313,7 +301,7 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('maintenancePlan.status.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="m-responsibleDepartmentId">
                     {{ i18n.t('maintenancePlan.responsibleDepartment') }}
                     <span class="req">*</span>
@@ -323,7 +311,7 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('maintenancePlan.responsibleDepartment.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-24">
                 <label for="m-responsibleEmployeeId">
                     {{ i18n.t('maintenancePlan.responsibleEmployee') }}
                     <span class="req">*</span>

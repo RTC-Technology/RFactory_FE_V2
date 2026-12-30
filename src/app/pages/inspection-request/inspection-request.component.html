@@ -101,20 +101,18 @@
 
       <ng-template #body let-row>
         <tr (dblclick)="openDetail(row)">
-          <td>{{ row.requestDate | date:'dd/MM/yyyy' }}</td>
-          <td class="font-semibold text-primary cursor-pointer" (click)="openDetail(row)">
-            {{ row.requestNo }}
-          </td>
-          <td>{{ row.inspectionPurposeName }}</td>
+          <td><span class="cell-clamp" [title]="(row.requestDate | date:'dd/MM/yyyy') || ''">{{ row.requestDate | date:'dd/MM/yyyy' }}</span></td>
+          <td class="font-semibold text-primary cursor-pointer" (click)="openDetail(row)"><span class="cell-clamp" [title]="row.requestNo">{{ row.requestNo }}</span></td>
+          <td><span class="cell-clamp" [title]="row.inspectionPurposeName">{{ row.inspectionPurposeName }}</span></td>
           <td>
             <span>{{ row.inspectionObjectName }}</span>
             @if (row.operationName) {
               <div class="sub-text">{{ row.operationName }}</div>
             }
           </td>
-          <td>{{ row.inspectionDueDate | date:'dd/MM/yyyy' }}</td>
-          <td>{{ row.productionOrderNo || '—' }}</td>
-          <td>{{ row.outsourcingOrderNo || '—' }}</td>
+          <td><span class="cell-clamp" [title]="(row.inspectionDueDate | date:'dd/MM/yyyy') || ''">{{ row.inspectionDueDate | date:'dd/MM/yyyy' }}</span></td>
+          <td><span class="cell-clamp" [title]="row.productionOrderNo || ''">{{ row.productionOrderNo || '—' }}</span></td>
+          <td><span class="cell-clamp" [title]="row.outsourcingOrderNo || ''">{{ row.outsourcingOrderNo || '—' }}</span></td>
           <td>
             @if (row.productCode || row.productName) {
               <div class="font-medium">{{ row.productCode }}</div>
@@ -457,12 +455,12 @@
       </ng-template>
       <ng-template #body let-ex>
         <tr>
-          <td class="font-semibold">{{ ex.executionNo }}</td>
-          <td>{{ ex.lotNo || '—' }}</td>
-          <td class="text-right">{{ ex.sampleSize ?? '—' }}</td>
-          <td>{{ ex.startedAt ? (ex.startedAt | date:'dd/MM/yyyy HH:mm') : '—' }}</td>
-          <td>{{ ex.completedAt ? (ex.completedAt | date:'dd/MM/yyyy HH:mm') : '—' }}</td>
-          <td>{{ executionStatusLabel(ex.status) }}</td>
+          <td class="font-semibold"><span class="cell-clamp" [title]="ex.executionNo">{{ ex.executionNo }}</span></td>
+          <td><span class="cell-clamp" [title]="ex.lotNo || ''">{{ ex.lotNo || '—' }}</span></td>
+          <td class="text-right"><span class="cell-clamp" [title]="ex.sampleSize ?? ''">{{ ex.sampleSize ?? '—' }}</span></td>
+          <td><span class="cell-clamp" [title]="ex.startedAt ? (ex.startedAt | date:'dd/MM/yyyy HH:mm') : ''">{{ ex.startedAt ? (ex.startedAt | date:'dd/MM/yyyy HH:mm') : '—' }}</span></td>
+          <td><span class="cell-clamp" [title]="ex.completedAt ? (ex.completedAt | date:'dd/MM/yyyy HH:mm') : ''">{{ ex.completedAt ? (ex.completedAt | date:'dd/MM/yyyy HH:mm') : '—' }}</span></td>
+          <td><span class="cell-clamp" [title]="executionStatusLabel(ex.status)">{{ executionStatusLabel(ex.status) }}</span></td>
         </tr>
       </ng-template>
       <ng-template #emptymessage>

@@ -102,16 +102,16 @@
                     <tr class="row" [class.row--selected]="selectedWorkCenter()?.id === row.id"
                         (click)="selectWorkCenter(row)" (dblclick)="openEdit()">
                         <!-- <td class="col-factory">{{ factoryLabel(row.factoryId) || '—' }}</td> -->
-                        <td class="col-workshop">{{ workshopLabel(row.workshopId) || '—' }}</td>
-                        <td class="col-sortOrder">{{ row.sortOrder || '—' }}</td>
-                        <td class="col-code">{{ row.workCenterCode || '—' }}</td>
-                        <td class="col-workcenterName">{{ row.workCenterName || '—' }}</td>
-                        <td class="col-shortName">{{ row.shortName || '—' }}</td>
-                        <td class="col-englishName">{{ row.englishName || '—' }}</td>
-                        <td class="col-type">{{ typeLabel(row.workCenterType) || '—' }}</td>
-                        <td class="col-manager">{{ employeeLabel(row.managerId) || '—' }}</td>
-                        <td class="col-location">{{ row.location || '—' }}</td>
-                        <td class="col-description">{{ row.description || '—' }}</td>
+                        <td class="col-workshop"><span class="cell-clamp" [title]="workshopLabel(row.workshopId) || ''">{{ workshopLabel(row.workshopId) || '—' }}</span></td>
+                        <td class="col-sortOrder"><span class="cell-clamp" [title]="row.sortOrder || ''">{{ row.sortOrder || '—' }}</span></td>
+                        <td class="col-code"><span class="cell-clamp" [title]="row.workCenterCode || ''">{{ row.workCenterCode || '—' }}</span></td>
+                        <td class="col-workcenterName"><span class="cell-clamp" [title]="row.workCenterName || ''">{{ row.workCenterName || '—' }}</span></td>
+                        <td class="col-shortName"><span class="cell-clamp" [title]="row.shortName || ''">{{ row.shortName || '—' }}</span></td>
+                        <td class="col-englishName"><span class="cell-clamp" [title]="row.englishName || ''">{{ row.englishName || '—' }}</span></td>
+                        <td class="col-type"><span class="cell-clamp" [title]="typeLabel(row.workCenterType) || ''">{{ typeLabel(row.workCenterType) || '—' }}</span></td>
+                        <td class="col-manager"><span class="cell-clamp" [title]="employeeLabel(row.managerId) || ''">{{ employeeLabel(row.managerId) || '—' }}</span></td>
+                        <td class="col-location"><span class="cell-clamp" [title]="row.location || ''">{{ row.location || '—' }}</span></td>
+                        <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
                         <td class="col-status text-center">
                             @if (statusOf(row.status); as status) {
                             <p-tag [severity]="status.severity" [value]="i18n.t(status.labelKey)" [rounded]="true" />
@@ -143,9 +143,8 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="w-factoryId">
                     {{ i18n.t('workcenter.factory') }}
                     <!-- <span class="req">*</span> -->
@@ -156,7 +155,7 @@
                           [filter]="true" filterBy="label" [showClear]="true" appendTo="body" class="w-full"
                           [placeholder]="i18n.t('workcenter.factory.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="w-workshopId">
                     {{ i18n.t('workcenter.workshop') }}
                     <!-- <span class="req">*</span> -->
@@ -165,7 +164,7 @@
                           [(ngModel)]="form.workshopId" [filter]="true" filterBy="label" [showClear]="true"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('workcenter.workshop.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="w-type">
                     {{ i18n.t('workcenter.type') }}
                     <span class="req">*</span>
@@ -174,47 +173,42 @@
                           [(ngModel)]="form.workCenterType" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('workcenter.type.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="w-sortOrder">
                     {{ i18n.t('workcenter.sortOrder') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText type="number" min="0" id="w-sortOrder" name="sortOrder" [(ngModel)]="form.sortOrder" autocomplete="off" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="w-workcenterCode">
                     {{ i18n.t('workcenter.workcenterCode') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="w-workcenterCode" name="workcenterCode" [(ngModel)]="form.workCenterCode" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="w-workcenterName">
                     {{ i18n.t('workcenter.workcenterName') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="w-workcenterName" name="workcenterName" [(ngModel)]="form.workCenterName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="w-shortName">
                     {{ i18n.t('workcenter.shortName') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="w-shortName" name="shortName" [(ngModel)]="form.shortName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-12">
                 <label for="w-englishName">
                     {{ i18n.t('workcenter.englishName') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="w-englishName" name="englishName" [(ngModel)]="form.englishName" autocomplete="off" />
             </div>
-        </div>
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="w-managerId">
                     {{ i18n.t('workcenter.manager') }}
                     <!-- <span class="req">*</span> -->
@@ -223,16 +217,14 @@
                           [(ngModel)]="form.managerId" [filter]="true" filterBy="label" [showClear]="false" appendTo="body"
                           class="w-full" [placeholder]="i18n.t('workcenter.manager.unset')" />
             </div>
-
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="d-location">
                     {{ i18n.t('workcenter.location') }}
                     <!-- <span class="req">*</span> -->
                 </label>
                 <input pInputText id="d-location" name="location" [(ngModel)]="form.location" autocomplete="off" />
             </div>
-
-            <div class="field">
+            <div class="field col-24">
                 <label for="w-status">
                     {{ i18n.t('workcenter.status') }}
                     <span class="req">*</span>

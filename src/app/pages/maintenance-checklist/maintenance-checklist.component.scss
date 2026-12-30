@@ -63,3 +63,42 @@
         }
     }
 }
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+.grid {
+	.col-checklistName {
+		width: 220px;
+		min-width: 180px;
+	}
+
+	.col-version {
+		width: 95px;
+		min-width: 90px;
+		max-width: 105px;
+		text-align: center;
+	}
+
+	.col-description {
+		width: 240px;
+		min-width: 200px;
+	}
+
+	.col-type {
+		width: 150px;
+		min-width: 130px;
+	}
+}
+
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
+
+	.grid--edit .p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
+}

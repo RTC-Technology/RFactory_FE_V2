@@ -3,3 +3,83 @@
 :host ::ng-deep .form {
     min-height: unset !important;
 }
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+.grid {
+	.col-company {
+		width: 150px;
+		min-width: 130px;
+	}
+
+	.col-factory {
+		width: 185px;
+		min-width: 155px;
+	}
+
+	.col-order {
+		width: 80px;
+		min-width: 80px;
+		max-width: 80px;
+		text-align: center;
+	}
+
+	.col-workshopCode {
+		width: 150px;
+		min-width: 130px;
+	}
+
+	.col-workshopName {
+		width: 220px;
+		min-width: 180px;
+	}
+
+	.col-shortName {
+		width: 190px;
+		min-width: 160px;
+	}
+
+	.col-englishName {
+		width: 220px;
+		min-width: 180px;
+	}
+
+	.col-manager {
+		width: 165px;
+		min-width: 140px;
+	}
+
+	.col-phone {
+		width: 150px;
+		min-width: 130px;
+	}
+
+	.col-email {
+		width: 150px;
+		min-width: 130px;
+	}
+
+	.col-location {
+		width: 185px;
+		min-width: 155px;
+	}
+
+	.col-description {
+		width: 240px;
+		min-width: 200px;
+	}
+
+	.col-isActive {
+		width: 130px;
+		min-width: 115px;
+		max-width: 145px;
+		text-align: center;
+	}
+}
+
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
+}

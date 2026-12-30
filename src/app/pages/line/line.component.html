@@ -63,7 +63,7 @@
 
     <div class="table-scroll">
       <p-table #lineTable [value]="lines()" [showGridlines]="true" class="grid" [globalFilterFields]="filterFields"
-        (onFilter)="onFiltered($event.filteredValue)">
+        (onFilter)="onFiltered($event.filteredValue)" [scrollable]="true" scrollHeight="flex">
         <ng-template #header>
           <tr>
             <th class="col-code">{{ i18n.t('plant.lineCode') }}</th>
@@ -76,8 +76,8 @@
         <ng-template #body let-row>
           <tr class="row" [class.row--selected]="selected()?.id === row.id" (click)="select(row)"
             (dblclick)="openEdit()">
-            <td class="col-code"><span class="cell-clamp">{{ row.lineCode }}</span></td>
-            <td><span class="cell-clamp">{{ row.lineName }}</span></td>
+            <td class="col-code"><span class="cell-clamp" [title]="row.lineCode">{{ row.lineCode }}</span></td>
+            <td><span class="cell-clamp" [title]="row.lineName">{{ row.lineName }}</span></td>
             <td class="col-area">
               @if (areaLabel(row.areaId); as label) {
                 {{ label }}

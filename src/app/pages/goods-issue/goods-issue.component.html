@@ -287,15 +287,14 @@
                 <p-tabpanel value="general">
                     <div class="form">
                         <div class="field-row field-row--24">
-                            <div class="field col-24 col-md-12 col-lg-4">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="gi-issueNo">
                                     {{ i18n.t('goodsIssue.issueNo') }}
                                     <span class="req">*</span>
                                 </label>
                                 <input pInputText id="gi-issueNo" name="issueNo" [(ngModel)]="form.issueNo" autocomplete="off" />
                             </div>
-
-                            <div class="field col-24 col-md-12 col-lg-4">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="gi-warehouseId">
                                     {{ i18n.t('goodsIssue.warehouse') }}
                                     <span class="req">*</span>
@@ -304,14 +303,13 @@
                                           optionValue="value" [(ngModel)]="form.warehouseId"
                                           [placeholder]="i18n.t('goodsIssue.warehouse.unset')" appendTo="body" class="w-full" />
                             </div>
-
-                            <div class="field col-24 col-md-12 col-lg-12">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="gi-customerId">{{ i18n.t('goodsIssue.customer') }}</label>
                                 <p-select inputId="gi-customerId" [options]="customerOptions()" optionLabel="label" optionValue="value"
                                           [(ngModel)]="form.customerId" [placeholder]="i18n.t('goodsIssue.customer.unset')" appendTo="body"
                                           class="w-full" [showClear]="true" />
                             </div>
-                            <div class="field col-24 col-md-12 col-lg-4">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="gi-status">
                                     {{ i18n.t('goodsIssue.status') }}
                                     <span class="req">*</span>
@@ -320,9 +318,6 @@
                                           [(ngModel)]="form.status" [placeholder]="i18n.t('goodsIssue.status.unset')" appendTo="body"
                                           class="w-full" />
                             </div>
-                        </div>
-
-                        <div class="field-row field-row--24">
                             <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="gi-issueDate">
                                     {{ i18n.t('goodsIssue.issueDate') }}
@@ -331,7 +326,6 @@
                                 <input pInputText id="gi-issueDate" name="issueDate" type="datetime-local"
                                        [(ngModel)]="form.issueDate" />
                             </div>
-
                             <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="gi-issueType">
                                     {{ i18n.t('goodsIssue.issueType') }}
@@ -341,13 +335,11 @@
                                           [(ngModel)]="form.issueType" [placeholder]="i18n.t('goodsIssue.issueType.unset')" appendTo="body"
                                           class="w-full" />
                             </div>
-
                             <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="gi-referenceType">{{ i18n.t('goodsIssue.referenceType') }}</label>
                                 <input pInputText id="gi-referenceType" name="referenceType" [(ngModel)]="form.referenceType"
                                        autocomplete="off" />
                             </div>
-
                             <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="gi-referenceId">{{ i18n.t('goodsIssue.reference') }}</label>
                                 <input pInputText type="number" min="0" id="gi-referenceId" name="referenceId"
@@ -364,20 +356,18 @@
 
                 <p-tabpanel value="request">
                     <div class="form">
-                        <div class="field-row">
-                            <div class="field">
+                        <div class="field-row field-row--24">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="gi-requestDate">{{ i18n.t('goodsIssue.requestDate') }}</label>
                                 <input pInputText id="gi-requestDate" name="requestDate" type="datetime-local"
                                        [(ngModel)]="form.requestDate" />
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="gi-requiredDate">{{ i18n.t('goodsIssue.requiredDate') }}</label>
                                 <input pInputText id="gi-requiredDate" name="requiredDate" type="datetime-local"
                                        [(ngModel)]="form.requiredDate" />
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="gi-requestBy">{{ i18n.t('goodsIssue.requestBy') }}</label>
                                 <p-select inputId="gi-requestBy" [options]="employeeOptions()" optionLabel="label"
                                           optionValue="value" [(ngModel)]="form.requestBy" [filter]="true"
@@ -385,8 +375,7 @@
                                           [placeholder]="i18n.t('goodsIssue.customer.unset')" appendTo="body"
                                           class="w-full" />
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-6">
                                 <label for="gi-factoryId">{{ i18n.t('goodsIssue.factory') }}</label>
                                 <p-select inputId="gi-factoryId" [options]="factoryOptions()" optionLabel="label"
                                           optionValue="value" [(ngModel)]="form.factoryId" [filter]="true"
@@ -394,10 +383,7 @@
                                           [placeholder]="i18n.t('goodsIssue.customer.unset')" appendTo="body"
                                           class="w-full" />
                             </div>
-                        </div>
-
-                        <div class="field-row">
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-8">
                                 <label for="gi-calculationGroupId">{{ i18n.t('goodsIssue.calculationGroup') }}</label>
                                 <p-select inputId="gi-calculationGroupId" [options]="calculationOptions()"
                                           optionLabel="label" optionValue="value" [(ngModel)]="form.calculationGroupId"
@@ -405,8 +391,7 @@
                                           [placeholder]="i18n.t('goodsIssue.customer.unset')" appendTo="body"
                                           class="w-full" />
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24 col-md-12 col-lg-8">
                                 <label for="gi-productionPlanId">{{ i18n.t('goodsIssue.productionPlan') }}</label>
                                 <p-select inputId="gi-productionPlanId" [options]="productionPlanOptions()"
                                           optionLabel="label" optionValue="value" [(ngModel)]="form.productionPlanId"
@@ -414,8 +399,7 @@
                                           [placeholder]="i18n.t('goodsIssue.customer.unset')" appendTo="body"
                                           class="w-full" />
                             </div>
-
-                            <div class="field">
+                            <div class="field col-24 col-lg-8">
                                 <label for="gi-productionOrderId">{{ i18n.t('goodsIssue.productionOrder') }}</label>
                                 <p-select inputId="gi-productionOrderId" [options]="productionOrderOptions()"
                                           optionLabel="label" optionValue="value" [(ngModel)]="form.productionOrderId"

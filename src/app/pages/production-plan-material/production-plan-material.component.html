@@ -161,15 +161,15 @@
                                     <p-tableCheckbox [value]="row" />
                                 </td>
                                 <!-- <td class="col-code">{{ calculationLabel(row.productionPlanCalculationId) || '—' }}</td> -->
-                                <td class="col-product">{{ productLabel(row.productId) || '—' }}</td>
-                                <td class="col-unit">{{ unitLabel(row.unitId) || '—' }}</td>
-                                <td class="col-qty text-right">{{ row.requiredQty | number:'1.0-2' }}</td>
-                                <td class="col-qty text-right">{{ row.reservedQty | number:'1.0-2' }}</td>
-                                <td class="col-qty text-right">{{ row.onHandQty | number:'1.0-2' }}</td>
-                                <td class="col-qty text-right">{{ row.blockedQty | number:'1.0-2' }}</td>
-                                <td class="col-qty text-right">{{ row.availableQty | number:'1.0-2' }}</td>
-                                <td class="col-qty text-right">{{ row.incomingQty | number:'1.0-2' }}</td>
-                                <td class="col-qty text-right">{{ row.shortageQty | number:'1.0-2' }}</td>
+                                <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
+                                <td class="col-unit"><span class="cell-clamp" [title]="unitLabel(row.unitId) || ''">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.requiredQty | number:'1.0-2') || ''">{{ row.requiredQty | number:'1.0-2' }}</span></td>
+                                <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.reservedQty | number:'1.0-2') || ''">{{ row.reservedQty | number:'1.0-2' }}</span></td>
+                                <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.onHandQty | number:'1.0-2') || ''">{{ row.onHandQty | number:'1.0-2' }}</span></td>
+                                <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.blockedQty | number:'1.0-2') || ''">{{ row.blockedQty | number:'1.0-2' }}</span></td>
+                                <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.availableQty | number:'1.0-2') || ''">{{ row.availableQty | number:'1.0-2' }}</span></td>
+                                <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.incomingQty | number:'1.0-2') || ''">{{ row.incomingQty | number:'1.0-2' }}</span></td>
+                                <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.shortageQty | number:'1.0-2') || ''">{{ row.shortageQty | number:'1.0-2' }}</span></td>
                                 <td class="col-status">
                                     @if (row.status) {
                                     <p-tag [severity]="materialStatusSeverity(row.status)?.severity" [value]="materialStatusLabel(row.status)" [rounded]="true" />
@@ -177,7 +177,7 @@
                                     <span class="muted">—</span>
                                     }
                                 </td>
-                                <td class="col-remark">{{ row.remark || '—' }}</td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -231,18 +231,18 @@
                                     <ng-template #body let-row>
                                         <tr class="row" [class.row--selected]="selectedMaterialSource()?.id === row.id"
                                             (click)="selectMaterialSource(row)">
-                                            <td class="col-code"><span class="cell-clamp">{{ calculationLabel(row.productionPlanCalculationId) || '—' }}</span></td>
-                                            <td class="col-product"><span class="cell-clamp">{{ productionPlanLabel(row.productionPlanDetailId) || '—' }}</span></td>
-                                            <td class="col-product"><span class="cell-clamp">{{ productionPlanDetailLabel(row.productionPlanDetailId) || '—' }}</span></td>
-                                            <td class="col-code"><span class="cell-clamp">{{ bomLabel(row.bomid) || '—' }}</span></td>
-                                            <td class="col-code"><span class="cell-clamp">{{ row.bomversion || '—' }}</span></td>
-                                            <td class="col-product"><span class="cell-clamp">{{ productLabel(row.parentProductId) || '—' }}</span></td>
-                                            <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
-                                            <td class="col-unit"><span class="cell-clamp">{{ unitLabel(row.unitId) || '—' }}</span></td>
-                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.level }}</span></td>
-                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.qtyPer | number:'1.0-4' }}</span></td>
-                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.scrapRate | number:'1.0-2' }}</span></td>
-                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.requiredQty | number:'1.0-2' }}</span></td>
+                                            <td class="col-code"><span class="cell-clamp" [title]="calculationLabel(row.productionPlanCalculationId) || ''">{{ calculationLabel(row.productionPlanCalculationId) || '—' }}</span></td>
+                                            <td class="col-product"><span class="cell-clamp" [title]="productionPlanLabel(row.productionPlanDetailId) || ''">{{ productionPlanLabel(row.productionPlanDetailId) || '—' }}</span></td>
+                                            <td class="col-product"><span class="cell-clamp" [title]="productionPlanDetailLabel(row.productionPlanDetailId) || ''">{{ productionPlanDetailLabel(row.productionPlanDetailId) || '—' }}</span></td>
+                                            <td class="col-code"><span class="cell-clamp" [title]="bomLabel(row.bomid) || ''">{{ bomLabel(row.bomid) || '—' }}</span></td>
+                                            <td class="col-code"><span class="cell-clamp" [title]="row.bomversion || ''">{{ row.bomversion || '—' }}</span></td>
+                                            <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.parentProductId) || ''">{{ productLabel(row.parentProductId) || '—' }}</span></td>
+                                            <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
+                                            <td class="col-unit"><span class="cell-clamp" [title]="unitLabel(row.unitId) || ''">{{ unitLabel(row.unitId) || '—' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp" [title]="row.level">{{ row.level }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.qtyPer | number:'1.0-4') || ''">{{ row.qtyPer | number:'1.0-4' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.scrapRate | number:'1.0-2') || ''">{{ row.scrapRate | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.requiredQty | number:'1.0-2') || ''">{{ row.requiredQty | number:'1.0-2' }}</span></td>
                                         </tr>
                                     </ng-template>
                                     <ng-template #emptymessage>
@@ -294,15 +294,15 @@
                                         <tr class="row" [class.row--selected]="selectedMaterialBalance()?.id === row.id"
                                             (click)="selectMaterialBalance(row)">
                                             <!-- <td class="col-code"><span class="cell-clamp">{{ calculationLabel(row.productionPlanCalculationId) || '—' }}</span></td> -->
-                                            <td class="col-warehouse"><span class="cell-clamp">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
+                                            <td class="col-warehouse"><span class="cell-clamp" [title]="warehouseLabel(row.warehouseId) || ''">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
                                             <!-- <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td> -->
-                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.onHandQty | number:'1.0-2' }}</span></td>
-                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.reservedQty | number:'1.0-2' }}</span></td>
-                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.blockedQty | number:'1.0-2' }}</span></td>
-                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.availableQty | number:'1.0-2' }}</span></td>
-                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.incomingQty | number:'1.0-2' }}</span></td>
-                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.allocatedQty | number:'1.0-2' }}</span></td>
-                                            <td class="col-qty text-right"><span class="cell-clamp">{{ row.shortageQty | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.onHandQty | number:'1.0-2') || ''">{{ row.onHandQty | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.reservedQty | number:'1.0-2') || ''">{{ row.reservedQty | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.blockedQty | number:'1.0-2') || ''">{{ row.blockedQty | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.availableQty | number:'1.0-2') || ''">{{ row.availableQty | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.incomingQty | number:'1.0-2') || ''">{{ row.incomingQty | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.allocatedQty | number:'1.0-2') || ''">{{ row.allocatedQty | number:'1.0-2' }}</span></td>
+                                            <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.shortageQty | number:'1.0-2') || ''">{{ row.shortageQty | number:'1.0-2' }}</span></td>
                                         </tr>
                                     </ng-template>
                                     <ng-template #emptymessage>
@@ -334,14 +334,14 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="ppm-calculationId">{{ i18n.t('productionPlanMaterial.calculation') }}</label>
                 <p-select id="ppm-calculationId" [options]="calculationOptions()" optionLabel="label" optionValue="value"
                           [(ngModel)]="form.productionPlanCalculationId" [filter]="true" filterBy="label" [showClear]="true"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionPlanMaterial.calculation.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="ppm-productId">
                     {{ i18n.t('productionPlanMaterial.product') }}
                     <span class="req">*</span>
@@ -351,7 +351,7 @@
                           [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionPlanMaterial.product.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="ppm-unitId">
                     {{ i18n.t('productionPlanMaterial.unit') }}
                     <span class="req">*</span>
@@ -360,44 +360,35 @@
                           [(ngModel)]="form.unitId" [filter]="true" filterBy="label" [showClear]="false"
                           appendTo="body" class="w-full" [placeholder]="i18n.t('productionPlanMaterial.unit.unset')" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="ppm-requiredQty">{{ i18n.t('productionPlanMaterial.requiredQty') }}</label>
                 <p-inputnumber id="ppm-requiredQty" [(ngModel)]="form.requiredQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="ppm-reservedQty">{{ i18n.t('productionPlanMaterial.reservedQty') }}</label>
                 <p-inputnumber id="ppm-reservedQty" [(ngModel)]="form.reservedQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="ppm-onHandQty">{{ i18n.t('productionPlanMaterial.onHandQty') }}</label>
                 <p-inputnumber id="ppm-onHandQty" [(ngModel)]="form.onHandQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="ppm-blockedQty">{{ i18n.t('productionPlanMaterial.blockedQty') }}</label>
                 <p-inputnumber id="ppm-blockedQty" [(ngModel)]="form.blockedQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="ppm-availableQty">{{ i18n.t('productionPlanMaterial.availableQty') }}</label>
                 <p-inputnumber id="ppm-availableQty" [(ngModel)]="form.availableQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="ppm-incomingQty">{{ i18n.t('productionPlanMaterial.incomingQty') }}</label>
                 <p-inputnumber id="ppm-incomingQty" [(ngModel)]="form.incomingQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
             </div>
-        </div>
-
-        <div class="field-row">
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-8">
                 <label for="ppm-shortageQty">{{ i18n.t('productionPlanMaterial.shortageQty') }}</label>
                 <p-inputnumber id="ppm-shortageQty" [(ngModel)]="form.shortageQty" [min]="0" [maxFractionDigits]="4" class="w-full" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-lg-8">
                 <label for="ppm-status">{{ i18n.t('productionPlanMaterial.status') }}</label>
                 <p-select id="ppm-status" [options]="materialStatusOptions()" optionLabel="label" optionValue="value"
                           [(ngModel)]="form.status" [filter]="true" filterBy="label" [showClear]="false"

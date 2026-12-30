@@ -99,9 +99,9 @@
                         <ng-template #expandedrow let-row>
                             <tr class="row" [class.row--selected]="selectedRule()?.id === row.id"
                                 (click)="selectRule(row)" (dblclick)="openEdit()">
-                                <td class="col-code">{{ row.ruleCode || '—' }}</td>
-                                <td class="col-ruleName">{{ row.ruleName || '—' }}</td>
-                                <td class="col-traceDirection">{{ directionLabel(row.traceDirection) || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.ruleCode || ''">{{ row.ruleCode || '—' }}</span></td>
+                                <td class="col-ruleName"><span class="cell-clamp" [title]="row.ruleName || ''">{{ row.ruleName || '—' }}</span></td>
+                                <td class="col-traceDirection"><span class="cell-clamp" [title]="directionLabel(row.traceDirection) || ''">{{ directionLabel(row.traceDirection) || '—' }}</span></td>
                                 <td class="col-status">
                                     @if (row.isActive) {
                                     <p-tag severity="success" [value]="i18n.t('traceabilityRule.active')" [rounded]="true" />
@@ -109,7 +109,7 @@
                                     <p-tag severity="secondary" [value]="i18n.t('traceabilityRule.inactive')" [rounded]="true" />
                                     }
                                 </td>
-                                <td class="col-description">{{ row.description || '—' }}</td>
+                                <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{ row.description || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -153,15 +153,16 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedItem()?.id === row.id"
                                 (click)="selectItem(row)" (dblclick)="openEdit()">
-                                <td class="col-code"><span class="cell-clamp">{{ row.sortOrder || '—' }}</span></td>
-                                <td class="col-traceType"
-                                    [ngStyle]="{'display': 'flex', 'justify-content': 'space-between', 'align-items': 'center'}">
-                                    {{ typeLabel(row.traceTypeId) || '—' }}
-                                    @if (row.isRequired) {
-                                    <p-tag severity="success" [value]="i18n.t('traceabilityRuleItem.required')" [rounded]="true" />
-                                    }
+                                <td class="col-code"><span class="cell-clamp" [title]="row.sortOrder || ''">{{ row.sortOrder || '—' }}</span></td>
+                                <td class="col-traceType">
+                                    <div [ngStyle]="{'display': 'flex', 'justify-content': 'space-between', 'align-items': 'center','flex-wrap':'wrap'}">
+                                        <span>{{ typeLabel(row.traceTypeId) || '—' }}</span>
+                                        @if (row.isRequired) {
+                                        <p-tag severity="success" [value]="i18n.t('traceabilityRuleItem.required')" [rounded]="true" />
+                                        }
+                                    </div>
                                 </td>
-                                <td class="col-description"><span class="cell-clamp">{{row.description || '—' }}</span></td>
+                                <td class="col-description"><span class="cell-clamp" [title]="row.description || ''">{{row.description || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -188,22 +189,22 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="t-ruleCode">
                     {{ i18n.t('traceabilityRule.ruleCode') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="t-ruleCode" name="ruleCode" [(ngModel)]="form.ruleCode" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="t-ruleName">
                     {{ i18n.t('traceabilityRule.ruleName') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="t-ruleName" name="ruleName" [(ngModel)]="form.ruleName" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="t-productId">
                     {{ i18n.t('traceabilityRule.product') }}
                     <span class="req">*</span>
@@ -250,7 +251,7 @@
                 </p-select>
             </div>
 
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="t-traceDirection">
                     {{ i18n.t('traceabilityRule.traceDirection') }}
                     <span class="req">*</span>
@@ -264,7 +265,7 @@
 
         <div class="field field--inline">
             <p-toggleswitch inputId="t-isActive" [(ngModel)]="form.isActive" />
-            <label for="t-isActive">{{ i18n.t('traceabilityRule.isActive') }}</label>
+            <label for="t-isActive">{{ i18n.t('traceabilityRule.active') }}</label>
         </div>
 
         <div class="field">

@@ -64,7 +64,7 @@
       <div class="table-scroll">
         <p-table
           #warehouseTable [value]="warehouses()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields.warehouse" (onFilter)="onFiltered('warehouse', $event.filteredValue)">
+          [globalFilterFields]="filterFields.warehouse" (onFilter)="onFiltered('warehouse', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-code">{{ i18n.t('wh.warehouseCode') }}</th>
@@ -76,8 +76,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedWarehouse()?.id === row.id"
                 (click)="selectWarehouse(row)" (dblclick)="openEdit('warehouse')">
-              <td class="col-code"><span class="cell-clamp">{{ row.warehouseCode }}</span></td>
-              <td><span class="cell-clamp">{{ row.warehouseName }}</span></td>
+              <td class="col-code"><span class="cell-clamp" [title]="row.warehouseCode">{{ row.warehouseCode }}</span></td>
+              <td><span class="cell-clamp" [title]="row.warehouseName">{{ row.warehouseName }}</span></td>
               <td class="col-type">
                 @if (typeOf(row.warehouseType); as wType) {
                   <p-tag [severity]="wType.severity" [value]="i18n.t(wType.labelKey)" [rounded]="true" />
@@ -125,7 +125,7 @@
       <div class="table-scroll">
         <p-table
           #zoneTable [value]="zones()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields.zone" (onFilter)="onFiltered('zone', $event.filteredValue)">
+          [globalFilterFields]="filterFields.zone" (onFilter)="onFiltered('zone', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-code">{{ i18n.t('wh.zoneCode') }}</th>
@@ -135,8 +135,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedZone()?.id === row.id"
                 (click)="selectZone(row)" (dblclick)="openEdit('zone')">
-              <td class="col-code"><span class="cell-clamp">{{ row.warehouseZoneCode }}</span></td>
-              <td><span class="cell-clamp">{{ row.warehouseZoneName }}</span></td>
+              <td class="col-code"><span class="cell-clamp" [title]="row.warehouseZoneCode">{{ row.warehouseZoneCode }}</span></td>
+              <td><span class="cell-clamp" [title]="row.warehouseZoneName">{{ row.warehouseZoneName }}</span></td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -169,7 +169,7 @@
       <div class="table-scroll">
         <p-table
           #locationTable [value]="locations()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields.location" (onFilter)="onFiltered('location', $event.filteredValue)">
+          [globalFilterFields]="filterFields.location" (onFilter)="onFiltered('location', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-code">{{ i18n.t('wh.locationCode') }}</th>
@@ -182,9 +182,9 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedLocation()?.id === row.id"
                 (click)="selectLocation(row)" (dblclick)="openEdit('location')">
-              <td class="col-code"><span class="cell-clamp">{{ row.warehouseLocationCode }}</span></td>
-              <td><span class="cell-clamp">{{ row.warehouseLocationName }}</span></td>
-              <td class="col-capacity"><span class="cell-clamp">{{ row.maxCapacity ?? '—' }}</span></td>
+              <td class="col-code"><span class="cell-clamp" [title]="row.warehouseLocationCode">{{ row.warehouseLocationCode }}</span></td>
+              <td><span class="cell-clamp" [title]="row.warehouseLocationName">{{ row.warehouseLocationName }}</span></td>
+              <td class="col-capacity"><span class="cell-clamp" [title]="row.maxCapacity ?? ''">{{ row.maxCapacity ?? '—' }}</span></td>
               <td class="col-picking">
                 @if (row.isPickingLocation != null) {
                   <p-tag [severity]="row.isPickingLocation ? 'success' : 'secondary'"

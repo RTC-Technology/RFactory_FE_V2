@@ -108,13 +108,13 @@
                         <ng-template #expandedrow let-row>
                             <tr class="row" [class.row--selected]="selectedTeam()?.id === row.id"
                                 (click)="selectTeam(row)" (dblclick)="openEdit('productionTeam')">
-                                <td class="col-code">{{ row.sortOrder || '—' }}</td>
-                                <td class="col-code">{{ row.teamCode || '—' }}</td>
-                                <td class="col-name">{{ row.teamName || '—' }}</td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.sortOrder || ''">{{ row.sortOrder || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.teamCode || ''">{{ row.teamCode || '—' }}</span></td>
+                                <td class="col-name"><span class="cell-clamp" [title]="row.teamName || ''">{{ row.teamName || '—' }}</span></td>
                                 <!-- <td class="col-shortName">{{ row.shortName || '—' }}</td>
                                 <td class="col-englishName">{{ row.englishName || '—' }}</td> -->
-                                <td class="col-teamLeader">{{ employeeLabel(row.teamLeaderId) || '—' }}</td>
-                                <td class="col-deputyLeader">{{ employeeLabel(row.deputyLeaderId) || '—' }}</td>
+                                <td class="col-teamLeader"><span class="cell-clamp" [title]="employeeLabel(row.teamLeaderId) || ''">{{ employeeLabel(row.teamLeaderId) || '—' }}</span></td>
+                                <td class="col-deputyLeader"><span class="cell-clamp" [title]="employeeLabel(row.deputyLeaderId) || ''">{{ employeeLabel(row.deputyLeaderId) || '—' }}</span></td>
                                 <!-- <td class="col-phone">{{ row.phone || '—' }}</td>
                                 <td class="col-email">{{ row.email || '—' }}</td>
                                 <td class="col-location">{{ row.location || '—' }}</td>
@@ -177,10 +177,10 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedEmployee()?.id === row.id"
                                 (click)="selectEmployee(row)" (dblclick)="openEdit('productionTeamEmployee')">
-                                <td class="col-employee"><span class="cell-clamp">{{ employeeLabel(row.employeeId) || '—' }}</span></td>
-                                <td class="col-fromDate"><span class="cell-clamp">{{ (row.fromDate | date) || '—' }}</span></td>
-                                <td class="col-toDate"><span class="cell-clamp">{{ (row.toDate | date) || '—' }}</span></td>
-                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                <td class="col-employee"><span class="cell-clamp" [title]="employeeLabel(row.employeeId) || ''">{{ employeeLabel(row.employeeId) || '—' }}</span></td>
+                                <td class="col-fromDate"><span class="cell-clamp" [title]="(row.fromDate | date) || ''">{{ (row.fromDate | date) || '—' }}</span></td>
+                                <td class="col-toDate"><span class="cell-clamp" [title]="(row.toDate | date) || ''">{{ (row.toDate | date) || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                                 <td class="col-status text-center">
                                     @if (row.isPrimary) {
                                     <p-tag severity="success" [value]="i18n.t('productionTeamEmployee.primary')" [rounded]="true" />
@@ -223,8 +223,8 @@
                     <div class="form__error">{{ formError() }}</div>
                     }
 
-                    <div class="field-row">
-                        <div class="field">
+                    <div class="field-row field-row--24">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="t-companyId">
                                 {{ i18n.t('productionTeam.company') }}
                                 <!-- <span class="req">*</span> -->
@@ -234,7 +234,7 @@
                                       [filter]="true" filterBy="label" [showClear]="true" appendTo="body" class="w-full"
                                       [placeholder]="i18n.t('productionTeam.company.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="t-factoryId">
                                 {{ i18n.t('productionTeam.factory') }}
                                 <!-- <span class="req">*</span> -->
@@ -244,7 +244,7 @@
                                       [filter]="true" filterBy="label" [showClear]="true" appendTo="body" class="w-full"
                                       [placeholder]="i18n.t('productionTeam.factory.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="t-workshopId">
                                 {{ i18n.t('productionTeam.workshop') }}
                                 <!-- <span class="req">*</span> -->
@@ -253,10 +253,7 @@
                                       [(ngModel)]="form.workshopId" [filter]="true" filterBy="label" [showClear]="true"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTeam.workshop.unset')" />
                         </div>
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="t-department">
                                 {{ i18n.t('productionTeam.department') }}
                                 <span class="req">*</span>
@@ -267,46 +264,42 @@
                                       [filter]="true" filterBy="label" [showClear]="false"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTeam.department.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-4">
                             <label for="t-sortOrder">
                                 {{ i18n.t('productionTeam.sortOrder') }}
                                 <!-- <span class="req">*</span> -->
                             </label>
                             <input pInputText type="number" min="0" id="t-sortOrder" name="sortOrder" [(ngModel)]="form.sortOrder" autocomplete="off" />
                         </div>
-
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="t-teamCode">
                                 {{ i18n.t('productionTeam.teamCode') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText id="t-teamCode" name="teamCode" [(ngModel)]="form.teamCode" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-8">
                             <label for="t-teamName">
                                 {{ i18n.t('productionTeam.teamName') }}
                                 <span class="req">*</span>
                             </label>
                             <input pInputText id="t-teamName" name="teamName" [(ngModel)]="form.teamName" autocomplete="off" />
                         </div>
-                    </div>
-
-                    <div class="field-row">
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="t-shortName">
                                 {{ i18n.t('productionTeam.shortName') }}
                                 <!-- <span class="req">*</span> -->
                             </label>
                             <input pInputText id="t-shortName" name="shortName" [(ngModel)]="form.shortName" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-12">
                             <label for="t-englishName">
                                 {{ i18n.t('productionTeam.englishName') }}
                                 <!-- <span class="req">*</span> -->
                             </label>
                             <input pInputText id="t-englishName" name="englishName" [(ngModel)]="form.englishName" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="t-teamLeaderId">
                                 {{ i18n.t('productionTeam.teamLeader') }}
                                 <span class="req">*</span>
@@ -316,7 +309,7 @@
                                       [filter]="true" filterBy="label" [showClear]="true"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTeam.teamLeader.unset')" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="t-deputyLeaderId">
                                 {{ i18n.t('productionTeam.deputyLeader') }}
                                 <!-- <span class="req">*</span> -->
@@ -326,23 +319,21 @@
                                       [filter]="true" filterBy="label" [showClear]="true"
                                       appendTo="body" class="w-full" [placeholder]="i18n.t('productionTeam.deputyLeader.unset')" />
                         </div>
-                    </div>
-                    <div class="field-row">
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="t-phone">
                                 {{ i18n.t('productionTeam.phone') }}
                                 <!-- <span class="req">*</span> -->
                             </label>
                             <input pInputText id="t-phone" name="phone" [(ngModel)]="form.phone" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-12">
                             <label for="t-email">
                                 {{ i18n.t('productionTeam.email') }}
                                 <!-- <span class="req">*</span> -->
                             </label>
                             <input pInputText id="t-email" name="email" [(ngModel)]="form.email" autocomplete="off" />
                         </div>
-                        <div class="field">
+                        <div class="field col-24 col-md-12 col-lg-6">
                             <label for="t-location">
                                 {{ i18n.t('productionTeam.location') }}
                                 <!-- <span class="req">*</span> -->

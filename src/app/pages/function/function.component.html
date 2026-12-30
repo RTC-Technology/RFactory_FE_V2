@@ -86,7 +86,7 @@
       <div class="table-scroll">
         <p-table
           #groupTable [value]="tree.visibleRows()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields.group" (onFilter)="onFiltered('group', $event.filteredValue)">
+          [globalFilterFields]="filterFields.group" (onFilter)="onFiltered('group', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-code">{{ i18n.t('fn.groupCode') }}</th>
@@ -122,7 +122,7 @@
                   {{ row.code }}
                 </span>
               </td>
-              <td><span class="cell-clamp">{{ row.name }}</span></td>
+              <td><span class="cell-clamp" [title]="row.name">{{ row.name }}</span></td>
               <td class="col-desc">
                 @if (row.description) {
                   {{ row.description }}
@@ -161,7 +161,7 @@
       <div class="table-scroll">
         <p-table
           #functionTable [value]="functions()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields.function" (onFilter)="onFiltered('function', $event.filteredValue)">
+          [globalFilterFields]="filterFields.function" (onFilter)="onFiltered('function', $event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-code">{{ i18n.t('fn.functionCode') }}</th>
@@ -171,8 +171,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedFunction()?.id === row.id"
                 (click)="selectFunction(row)" (dblclick)="openEdit('function')">
-              <td class="col-code"><span class="cell-clamp">{{ row.functionCode }}</span></td>
-              <td><span class="cell-clamp">{{ row.functionName }}</span></td>
+              <td class="col-code"><span class="cell-clamp" [title]="row.functionCode">{{ row.functionCode }}</span></td>
+              <td><span class="cell-clamp" [title]="row.functionName">{{ row.functionName }}</span></td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>

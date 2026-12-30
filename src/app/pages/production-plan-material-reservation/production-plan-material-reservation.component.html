@@ -87,12 +87,12 @@
                                 <td>
                                     <p-tableCheckbox [value]="row" />
                                 </td>
-                                <td class="col-code"><span class="cell-clamp">{{ row.reservationNo || '—' }}</span></td>
-                                <td class="col-code"><span class="cell-clamp">{{ calculationGroupLabel(row.calculationGroupId) || '—' }}</span></td>
-                                <td class="col-date"><span class="cell-clamp">{{ (row.reservationDate | date) || '—' }}</span></td>
-                                <td class="col-qty text-right"><span class="cell-clamp">{{ row.totalRequestedQty | number:'1.0-2' }}</span></td>
-                                <td class="col-qty text-right"><span class="cell-clamp">{{ row.totalReservedQty | number:'1.0-2' }}</span></td>
-                                <td class="col-qty text-right"><span class="cell-clamp">{{ row.totalReleasedQty | number:'1.0-2' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="row.reservationNo || ''">{{ row.reservationNo || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="calculationGroupLabel(row.calculationGroupId) || ''">{{ calculationGroupLabel(row.calculationGroupId) || '—' }}</span></td>
+                                <td class="col-date"><span class="cell-clamp" [title]="(row.reservationDate | date) || ''">{{ (row.reservationDate | date) || '—' }}</span></td>
+                                <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.totalRequestedQty | number:'1.0-2') || ''">{{ row.totalRequestedQty | number:'1.0-2' }}</span></td>
+                                <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.totalReservedQty | number:'1.0-2') || ''">{{ row.totalReservedQty | number:'1.0-2' }}</span></td>
+                                <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.totalReleasedQty | number:'1.0-2') || ''">{{ row.totalReleasedQty | number:'1.0-2' }}</span></td>
                                 <td class="col-status">
                                     @if (row.status) {
                                     <p-tag [severity]="materialReservationStatusSeverity(row.status)?.severity"
@@ -101,7 +101,7 @@
                                     <span class="muted">—</span>
                                     }
                                 </td>
-                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -150,14 +150,14 @@
                         <ng-template #body let-row>
                             <tr class="row" [class.row--selected]="selectedDetail()?.id === row.id"
                                 (click)="selectDetail(row)" (dblclick)="openEdit()">
-                                <td class="col-product"><span class="cell-clamp">{{ productLabel(row.productId) || '—' }}</span></td>
-                                <td class="col-warehouse"><span class="cell-clamp">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
-                                <td class="col-code"><span class="cell-clamp">{{ inventoryLotLabel(row.inventoryLotId) || '—' }}</span></td>
-                                <td class="col-code"><span class="cell-clamp">{{ inventoryReservationLabel(row.inventoryReservationId) || '—' }}</span></td>
-                                <td class="col-qty text-right"><span class="cell-clamp">{{ row.requestedQty | number:'1.0-2' }}</span></td>
-                                <td class="col-qty text-right"><span class="cell-clamp">{{ row.reservedQty | number:'1.0-2' }}</span></td>
-                                <td class="col-qty text-right"><span class="cell-clamp">{{ row.releasedQty | number:'1.0-2' }}</span></td>
-                                <td class="col-qty text-right"><span class="cell-clamp">{{ (row.activeReservedQty ?? 0) | number:'1.0-2' }}</span></td>
+                                <td class="col-product"><span class="cell-clamp" [title]="productLabel(row.productId) || ''">{{ productLabel(row.productId) || '—' }}</span></td>
+                                <td class="col-warehouse"><span class="cell-clamp" [title]="warehouseLabel(row.warehouseId) || ''">{{ warehouseLabel(row.warehouseId) || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="inventoryLotLabel(row.inventoryLotId) || ''">{{ inventoryLotLabel(row.inventoryLotId) || '—' }}</span></td>
+                                <td class="col-code"><span class="cell-clamp" [title]="inventoryReservationLabel(row.inventoryReservationId) || ''">{{ inventoryReservationLabel(row.inventoryReservationId) || '—' }}</span></td>
+                                <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.requestedQty | number:'1.0-2') || ''">{{ row.requestedQty | number:'1.0-2' }}</span></td>
+                                <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.reservedQty | number:'1.0-2') || ''">{{ row.reservedQty | number:'1.0-2' }}</span></td>
+                                <td class="col-qty text-right"><span class="cell-clamp" [title]="(row.releasedQty | number:'1.0-2') || ''">{{ row.releasedQty | number:'1.0-2' }}</span></td>
+                                <td class="col-qty text-right"><span class="cell-clamp" [title]="((row.activeReservedQty ?? 0) | number:'1.0-2') || ''">{{ (row.activeReservedQty ?? 0) | number:'1.0-2' }}</span></td>
                                 <td class="col-status">
                                     @if (row.status) {
                                     <p-tag [severity]="materialReservationDetailStatusSeverity(row.status)?.severity"
@@ -166,7 +166,7 @@
                                     <span class="muted">—</span>
                                     }
                                 </td>
-                                <td class="col-remark"><span class="cell-clamp">{{ row.remark || '—' }}</span></td>
+                                <td class="col-remark"><span class="cell-clamp" [title]="row.remark || ''">{{ row.remark || '—' }}</span></td>
                             </tr>
                         </ng-template>
                         <ng-template #emptymessage>
@@ -193,15 +193,15 @@
         <div class="form__error">{{ formError() }}</div>
         }
 
-        <div class="field-row">
-            <div class="field">
+        <div class="field-row field-row--24">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pmr-reservationNo">
                     {{ i18n.t('productionPlanMaterialReservation.reservationNo') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="pmr-reservationNo" name="reservationNo" [(ngModel)]="form.reservationNo" autocomplete="off" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pmr-calculationGroupId">
                     {{ i18n.t('productionPlanMaterialReservation.calculationGroup') }}
                     <span class="req">*</span>
@@ -211,14 +211,14 @@
                           appendTo="body" class="w-full"
                           [placeholder]="i18n.t('productionPlanMaterialReservation.calculationGroup.unset')" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pmr-reservationDate">
                     {{ i18n.t('productionPlanMaterialReservation.reservationDate') }}
                     <span class="req">*</span>
                 </label>
                 <input pInputText id="pmr-reservationDate" type="date" [(ngModel)]="form.reservationDate" />
             </div>
-            <div class="field">
+            <div class="field col-24 col-md-12 col-lg-6">
                 <label for="pmr-status">{{ i18n.t('productionPlanMaterialReservation.status') }}</label>
                 <p-select id="pmr-status" [options]="reservationStatusOptions()" optionLabel="label" optionValue="value"
                           [(ngModel)]="form.status" [filter]="true" filterBy="label" [showClear]="false"

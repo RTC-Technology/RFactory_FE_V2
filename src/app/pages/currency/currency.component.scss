@@ -1,1 +1,31 @@
 @use '../../shared/styles/master-detail';
+
+/* ─── Column widths & horizontal scrolling ─────────────────────────────── */
+.grid {
+	.col-currencyName {
+		width: 190px;
+		min-width: 160px;
+	}
+
+	.col-currencySymbol {
+		width: 95px;
+		min-width: 85px;
+		max-width: 105px;
+		text-align: center;
+	}
+
+	.col-decimalPlaces {
+		width: 95px;
+		min-width: 85px;
+		max-width: 105px;
+		text-align: center;
+	}
+}
+
+:host ::ng-deep {
+	.grid:not(.grid--edit) .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
+}

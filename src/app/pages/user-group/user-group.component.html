@@ -59,7 +59,7 @@
       <div class="table-scroll">
         <p-table
           #groupTable [value]="groups()" [showGridlines]="true" class="grid"
-          [globalFilterFields]="filterFields" (onFilter)="onFiltered($event.filteredValue)">
+          [globalFilterFields]="filterFields" (onFilter)="onFiltered($event.filteredValue)" [scrollable]="true" scrollHeight="flex">
           <ng-template #header>
             <tr>
               <th class="col-code">{{ i18n.t('ug.groupCode') }}</th>
@@ -69,8 +69,8 @@
           <ng-template #body let-row>
             <tr class="row" [class.row--selected]="selectedGroup()?.id === row.id"
                 (click)="selectGroup(row)" (dblclick)="openEdit()">
-              <td class="col-code"><span class="cell-clamp">{{ row.code }}</span></td>
-              <td><span class="cell-clamp">{{ row.name }}</span></td>
+              <td class="col-code"><span class="cell-clamp" [title]="row.code">{{ row.code }}</span></td>
+              <td><span class="cell-clamp" [title]="row.name">{{ row.name }}</span></td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -112,7 +112,7 @@
         </div>
 
         <div class="table-scroll">
-          <p-table [value]="assignedFunctions()" [showGridlines]="true" class="grid">
+          <p-table [value]="assignedFunctions()" [showGridlines]="true" class="grid" [scrollable]="true" scrollHeight="flex">
             <ng-template #header>
               <tr>
                 <th class="col-fn-code">{{ i18n.t('fn.functionCode') }}</th>
@@ -122,7 +122,7 @@
             <ng-template #body let-row>
               <tr>
                 <td class="col-fn-code"><code class="mono">{{ row.functionCode }}</code></td>
-                <td><span class="cell-clamp">{{ row.functionName }}</span></td>
+                <td><span class="cell-clamp" [title]="row.functionName">{{ row.functionName }}</span></td>
               </tr>
             </ng-template>
             <ng-template #emptymessage>
@@ -163,7 +163,7 @@
         </div>
 
         <div class="table-scroll">
-          <p-table [value]="members()" [showGridlines]="true" class="grid">
+          <p-table [value]="members()" [showGridlines]="true" class="grid" [scrollable]="true" scrollHeight="flex">
             <ng-template #header>
               <tr>
                 <th class="col-code">{{ i18n.t('org.userCode') }}</th>
@@ -174,8 +174,8 @@
             </ng-template>
             <ng-template #body let-row>
               <tr>
-                <td class="col-code"><span class="cell-clamp">{{ row.code }}</span></td>
-                <td><span class="cell-clamp">{{ row.fullName }}</span></td>
+                <td class="col-code"><span class="cell-clamp" [title]="row.code">{{ row.code }}</span></td>
+                <td><span class="cell-clamp" [title]="row.fullName">{{ row.fullName }}</span></td>
                 <td class="col-org">
                   @if (orgName(row.organizationId); as name) {
                     {{ name }}
@@ -330,9 +330,9 @@
                 (ngModelChange)="toggleUser(row.id, $event)"
               />
             </td>
-            <td class="col-code"><span class="cell-clamp">{{ row.code }}</span></td>
-            <td class="col-login"><span class="cell-clamp">{{ row.loginName }}</span></td>
-            <td><span class="cell-clamp">{{ row.fullName }}</span></td>
+            <td class="col-code"><span class="cell-clamp" [title]="row.code">{{ row.code }}</span></td>
+            <td class="col-login"><span class="cell-clamp" [title]="row.loginName">{{ row.loginName }}</span></td>
+            <td><span class="cell-clamp" [title]="row.fullName">{{ row.fullName }}</span></td>
             <td class="col-org">
               @if (orgName(row.organizationId); as name) {
                 {{ name }}

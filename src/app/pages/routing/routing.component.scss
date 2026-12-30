@@ -1,0 +1,234 @@
+@use '../../shared/styles/master-detail';
+
+@mixin col-width($w) {
+	width: $w;
+	min-width: $w;
+	max-width: $w;
+}
+
+/* ─── Read-only tables in .page ──────────────────────────────────────────── */
+.page .grid {
+	.col-version {
+		@include col-width(100px);
+		text-align: center;
+	}
+
+	.col-routingCode {
+		@include col-width(160px);
+	}
+
+	.col-routingName {
+		@include col-width(260px);
+	}
+
+	.col-dateEffective {
+		@include col-width(135px);
+		text-align: center;
+	}
+
+	.col-status {
+		@include col-width(140px);
+		text-align: center;
+	}
+
+	.col-product {
+		min-width: 220px;
+	}
+
+	.col-sequence {
+		@include col-width(85px);
+		text-align: center;
+	}
+
+	.col-operationCode {
+		@include col-width(130px);
+	}
+
+	.col-operationName {
+		width: 220px;
+		min-width: 180px;
+	}
+
+	.col-machine {
+		width: 130px;
+		min-width: 130px;
+	}
+
+	.col-isFinishOperation,
+	.col-isOutputOperation {
+		@include col-width(120px);
+		// text-align: center;
+	}
+
+	.col-description {
+		width: 240px;
+		min-width: 180px;
+	}
+}
+
+.check-ico {
+	width: 16px;
+	height: 16px;
+	color: #10b981;
+	display: inline-block;
+	vertical-align: middle;
+}
+
+/* ─── Edit grid in dialog ─────────────────────────────────────────────────── */
+.grid--edit {
+	.col-idx {
+		@include col-width(48px);
+		text-align: center;
+	}
+
+	.col-sequence {
+		@include col-width(105px);
+	}
+
+	.col-operationCode {
+		@include col-width(160px);
+	}
+
+	.col-operationName {
+		@include col-width(260px);
+	}
+
+	.col-machine {
+		@include col-width(180px);
+	}
+
+	.col-isFinishOperation,
+	.col-isOutputOperation {
+		@include col-width(150px);
+		text-align: center;
+	}
+
+	.col-description {
+		width: auto;
+		min-width: 240px;
+		max-width: none;
+		overflow: visible;
+
+		textarea,
+		.p-textarea {
+			display: block;
+			width: 100%;
+			min-width: 240px;
+			max-width: none;
+			resize: both;
+			overflow: auto;
+			box-sizing: border-box;
+		}
+	}
+
+	.col-routingProduct {
+		min-width: 260px;
+	}
+}
+
+:host ::ng-deep {
+	.page .grid .p-datatable-table {
+		table-layout: fixed;
+		width: max-content;
+		min-width: 100%;
+	}
+
+	/* Single-column read-only tables fit their panel directly (no horizontal scroll forced). */
+	.page .grid .p-datatable-table:has(> .p-datatable-thead > tr > th:only-child) {
+		width: 100%;
+		min-width: 0;
+
+		th:only-child,
+		td:only-child {
+			width: 100%;
+			min-width: 20px;
+		}
+	}
+
+	.grid--edit .p-datatable-table {
+		table-layout: auto;
+		width: max-content;
+		min-width: 100%;
+	}
+
+	/* Override _master-detail td overflow so dragging textarea expands the column right. */
+	.grid--edit td.col-description {
+		overflow: visible;
+	}
+
+	.grid--edit .p-inputnumber {
+		width: 100%;
+		min-width: 0;
+	}
+
+	/* Keep tabbed .grid--edit tables filling the dialog height with internal scrolling. */
+	.panel,
+	.lines {
+
+		p-tabs,
+		.p-tabs {
+			flex: 1;
+			min-height: 0;
+			display: flex;
+			flex-direction: column;
+		}
+
+		p-tablist,
+		.p-tablist {
+			flex: 0 0 auto;
+		}
+
+		p-tabpanels,
+		.p-tabpanels {
+			flex: 1;
+			min-height: 0;
+			display: flex;
+			flex-direction: column;
+			padding: 0;
+			overflow: hidden;
+		}
+
+		p-tabpanel,
+		.p-tabpanel {
+			flex: 1;
+			min-height: 0;
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+
+			&[hidden] {
+				display: none !important;
+			}
+		}
+	}
+
+	p-tabpanel>.panel.lines {
+		flex: 1;
+		min-height: 0;
+		border: 0;
+		border-radius: 0;
+	}
+
+	.lines__scroll {
+		flex: 1;
+		min-height: 0;
+		max-height: none;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+
+		>.p-datatable {
+			flex: 1;
+			min-height: 0;
+			height: 100%;
+			display: flex;
+			flex-direction: column;
+		}
+
+		>.p-datatable>.p-datatable-table-container {
+			flex: 1;
+			min-height: 0;
+			overflow: auto;
+		}
+	}
+}
